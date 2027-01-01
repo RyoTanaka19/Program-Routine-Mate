@@ -7,7 +7,7 @@ Rails.application.routes.draw do
     sessions: "users/sessions",
     passwords: "users/passwords"
   }
-resources :users, only: [ :show, :destroy ] do
+resources :users, only: [ :show ] do
   member do
     get "confirm_withdrawal"
     patch "withdraw"
@@ -33,7 +33,7 @@ end
   # Defines the root path route ("/")
   # root "posts#index"
   root "static_pages#top"
-  resources :study_genres do
+  resources :study_genres, except: [ :destroy ] do
     resources :study_logs, only: %i[ index show new create edit update destroy ] do
       collection do
         get :autocomplete
@@ -43,7 +43,6 @@ end
 
   match "/wp-admin/*path", to: proc { [ 404, {}, [ "" ] ] }, via: :all
 
-    get "user/:id/badges", to: "users#badges", as: "user_badges"
     get "privacy", to: "static_pages#privacy"
     get "terms", to: "static_pages#terms"
     get "images/ogp.png", to: "images#ogp", as: "images_ogp"
