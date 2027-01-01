@@ -374,7 +374,6 @@ ja:
     signup_link: '新規登録'
     or_text: 'または'
     google_login: 'Googleでログイン'
-    required: '必須'
 
   errors:
     count_suffix: '件のエラー'

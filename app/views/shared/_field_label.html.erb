@@ -1,0 +1,18 @@
+<%# アイコンと「（必須）」が付いた、入力欄の名前（ログインと新規登録で共通） %>
+<label for="<%= field_id %>" class="flex items-center text-sm font-medium text-gray-600 mb-1">
+  <svg class="w-5 h-5 mr-1 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+    <% case icon %>
+    <% when :mail %>
+      <path d="M4 4h16v16H4z"></path>
+      <polyline points="22,6 12,13 2,6"></polyline>
+    <% when :user %>
+      <circle cx="12" cy="7" r="4"></circle>
+      <path d="M5.5 21a7 7 0 0 1 13 0"></path>
+    <% when :lock %>
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    <% end %>
+  </svg>
+  <%= text %>
+  <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
+</label>

@@ -12,22 +12,18 @@
   <% end %>
 
   <!-- Deviseのセッション用ログインフォーム -->
-  <%= form_with model: @user, url: user_session_path, class: "space-y-4",
+  <%= form_with model: @user, url: user_session_path, class: "space-y-6",
         data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } do |form| %>
 
     <!-- メールアドレスの入力欄 -->
     <div>
-      <label for="user_email" class="block mb-1 text-sm font-medium text-gray-700">
-        <%= t('sessions.email_label') %><span class="text-red-500">(<%= t('sessions.required') %>)</span>
-      </label>
+      <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('sessions.email_label') %>
       <%= form.email_field :email, id: "user_email", autocomplete: "email", class: "border border-gray-300 rounded-lg p-3 w-full focus:ring-2 focus:ring-green-600 focus:outline-none text-base", placeholder: t('sessions.email_placeholder'), data: { required_fields_target: "field" } %>
     </div>
 
     <!-- パスワードの入力欄 -->
     <div>
-      <label for="user_password" class="block mb-1 text-sm font-medium text-gray-700">
-        <%= t('sessions.password_label') %><span class="text-red-500">(<%= t('sessions.required') %>)</span>
-      </label>
+      <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: t('sessions.password_label') %>
       <%= render "shared/password_input", f: form, name: :password, autocomplete: "current-password", placeholder: t('sessions.password_placeholder') %>
     </div>
 

@@ -18,14 +18,7 @@
 
       <!-- メールアドレス -->
       <div>
-        <label for="user_email" class="flex items-center text-sm font-medium text-gray-600 mb-1">
-          <svg class="w-5 h-5 mr-1 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-            <path d="M4 4h16v16H4z"></path>
-            <polyline points="22,6 12,13 2,6"></polyline>
-          </svg>
-          <%= t('users.email') %>
-          <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
-        </label>
+        <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('users.email') %>
         <div class="relative">
           <%= f.email_field :email, id: "user_email", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", autocomplete: "email", data: { required_fields_target: "field" } %>
         </div>
@@ -38,14 +31,7 @@
 
       <!-- ユーザー名 -->
       <div>
-        <label for="user_name" class="flex items-center text-sm font-medium text-gray-600 mb-1">
-          <svg class="w-5 h-5 mr-1 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-            <circle cx="12" cy="7" r="4"></circle>
-            <path d="M5.5 21a7 7 0 0 1 13 0"></path>
-          </svg>
-          <%= t('users.name') %>
-          <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
-        </label>
+        <%= render "shared/field_label", field_id: "user_name", icon: :user, text: t('users.name') %>
         <div class="relative">
           <%= f.text_field :name, id: "user_name", maxlength: User::NAME_MAX_LENGTH, autocomplete: "nickname", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.name_placeholder', count: User::NAME_MAX_LENGTH), data: { required_fields_target: "field" } %>
         </div>
@@ -58,14 +44,7 @@
 
       <!-- パスワード -->
       <div>
-        <label for="user_password" class="flex items-center text-sm font-medium text-gray-600 mb-1">
-          <svg class="w-5 h-5 mr-1 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <%= t('users.password') %>
-          <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
-        </label>
+        <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: t('users.password') %>
         <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
         <% if resource.errors[:password].any? %>
           <div class="text-red-500 text-xs mt-1">
@@ -76,14 +55,7 @@
 
       <!-- パスワード確認 -->
       <div>
-        <label for="user_password_confirmation" class="flex items-center text-sm font-medium text-gray-600 mb-1">
-          <svg class="w-5 h-5 mr-1 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <%= t('users.password_confirmation') %>
-          <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
-        </label>
+        <%= render "shared/field_label", field_id: "user_password_confirmation", icon: :lock, text: t('users.password_confirmation') %>
         <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password", placeholder: t('users.password_confirmation_placeholder') %>
         <% if resource.errors[:password_confirmation].any? %>
           <div class="text-red-500 text-xs mt-1">
