@@ -13,8 +13,8 @@ RSpec.describe "案内の画面", type: :request do
   describe "トップ画面" do
     let(:links) { get root_path; Nokogiri::HTML(response.body).css("main a").map { |a| a["href"] } }
 
-    it "ログイン前は、新規登録へ案内する" do
-      expect(links).to eq([ new_user_registration_path ])
+    it "ログイン前は、ヘッダーと重なるボタンを置かない" do
+      expect(links).to be_empty
       expect(response.body).to include("使い方は、3つだけ")
     end
 
