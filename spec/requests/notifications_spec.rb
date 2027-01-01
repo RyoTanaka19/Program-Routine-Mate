@@ -65,12 +65,48 @@ RSpec.describe "通知", type: :request do
       expect(page.at_css("#notification-count").text).to include("99+")
     end
 
-    it "押すと、読んだことにして投稿を開く" do
+    it "押すと、読んだことにして、そのコメントの場所を開く" do
       comment
       notification = owner.notifications.first
       patch notification_path(notification)
-      expect(response).to redirect_to(study_log_path(study_log))
+      anchor = "study_comment_#{notification.source_id}"
+      expect(response).to redirect_to(study_log_path(study_log, anchor: anchor))
+      follow_redirect!
+      expect(page.at_css("##{anchor}")).to be_present
       expect(notification.reload).to be_read
+    end
+
+    it "種類ごとに絵を付け、いいねは投稿を開く" do
+      comment
+      like = StudyLike.create!(user: friend, study_log: study_log)
+      get notifications_path
+      expect(page.title).to eq("通知 | ProgramRoutineMate")
+      expect(page.css("main [data-icon]").map { |icon| icon["data-icon"] }).to include("StudyComment", "StudyLike")
+      patch notification_path(like.notification)
+      expect(response).to redirect_to(study_log_path(study_log))
+    end
+
+    it "長い題名は、15文字と「…」に縮める（16文字なら、同じ長さなのでそのまま出す）" do
+      study_log.update!(content: "あ" * 17)
+      comment
+      expect(owner.notifications.first.message).to include("「#{'あ' * 15}…」")
+      study_log.update!(content: "あ" * 16)
+      expect(owner.notifications.reload.first.message).to include("「#{'あ' * 16}」")
+    end
+
+    it "ないページを開いたときは、最後のページを出す" do
+      11.times { comment }
+      get notifications_path(page: 99)
+      expect(page.css("main [data-notification]").size).to eq(1)
+      owner.notifications.delete_all
+      get notifications_path(page: 99)
+      expect(page.at_css("main").text).to include("通知はありません")
+    end
+
+    it "通知がないときは、投稿一覧へ案内する" do
+      owner.notifications.delete_all
+      get notifications_path
+      expect(page.at_css("main a[href='#{study_logs_path}']").text).to include("投稿一覧を見る")
     end
 
     it "バッジの通知を押すと、バッジの画面を開く" do

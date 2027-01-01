@@ -1,9 +1,13 @@
 <%# 通知1件（押すと読んだことにして、その投稿やバッジを開く） %>
 <li data-notification="<%= notification.id %>">
-  <%= button_to notification_path(notification), method: :patch,
-        class: "block w-full px-4 py-3 text-left break-words border-l-4 #{notification.read? ? 'border-transparent' : 'border-red-500'} hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-green-600" do %>
-    <span class="block <%= notification.read? ? 'text-gray-600' : 'font-bold text-gray-900' %>"><% unless notification.read? %><span class="sr-only"><%= t('notifications.unread') %></span><% end %><%= notification.message %></span>
-    <% if notification.detail %><span class="block mt-1 text-sm text-gray-600"><%= notification.detail %></span><% end %>
-    <time datetime="<%= notification.created_at.iso8601 %>" title="<%= l notification.created_at, format: :long %>" class="block mt-1 text-xs text-gray-600"><%= notification.created_at > 1.minute.ago ? t('notifications.just_now') : t('notifications.ago', time: time_ago_in_words(notification.created_at)) %></time>
+  <%# コメントの場所まで進むために、コメントの通知はページごと開く（Turboは、移った先の「#」を読み取れない） %>
+  <%= button_to notification_path(notification), method: :patch, form: { data: { turbo: notification.comment? ? false : nil }.compact },
+        class: "flex items-start gap-3 w-full px-4 py-3 text-left break-words border-l-4 #{notification.read? ? 'border-transparent' : 'border-red-500'} hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-green-600" do %>
+    <%= render "notifications/icon", type: notification.source_type %>
+    <span class="flex-1 min-w-0">
+      <span class="block <%= notification.read? ? 'text-gray-600' : 'font-bold text-gray-900' %>"><% unless notification.read? %><span class="sr-only"><%= t('notifications.unread') %></span><% end %><%= notification.message %></span>
+      <% if notification.detail %><span class="block mt-1 text-sm text-gray-600"><%= notification.detail %></span><% end %>
+      <time datetime="<%= notification.created_at.iso8601 %>" title="<%= l notification.created_at, format: :long %>" class="block mt-1 text-xs text-gray-600"><%= notification.created_at > 1.minute.ago ? t('notifications.just_now') : t('notifications.ago', time: time_ago_in_words(notification.created_at)) %></time>
+    </span>
   <% end %>
 </li>

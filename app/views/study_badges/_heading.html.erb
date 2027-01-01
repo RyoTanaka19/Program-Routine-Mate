@@ -1,0 +1,10 @@
+<%# どのジャンルの、何日目か（例：HTML：3日目） %>
+<% if card.genre %>
+  <p class="text-center text-xl sm:text-2xl font-bold text-green-700 break-words">
+    <%= card.genre.display_name %>：<span class="inline-block"><%=
+      if card.genre.achieved? then t('users.profile.achieved', goal: StudyBadgeService::GOAL)
+      elsif card.recorded_days.zero? then t('users.profile.not_started')
+      else t('study_badges.day', days: card.recorded_days) end
+    %></span>
+  </p>
+<% end %>

@@ -43,6 +43,7 @@ class StudyGenre < ApplicationRecord
   belongs_to :user
   has_many :study_logs, dependent: :destroy
   has_many :user_study_genres, dependent: :destroy
+  has_many :user_study_badges, dependent: :destroy
 
   validates :name, presence: true,
                    uniqueness: { scope: :user_id, message: "はすでに登録されています。" },
