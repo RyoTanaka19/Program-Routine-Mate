@@ -16,7 +16,7 @@
           <li>プロフィール画像、自己紹介</li>
           <li>学習記録（学習内容、学んだこと、画像）、学習ジャンル、学習の予定、コメント、いいね、AIの問題への回答</li>
           <li>退会のときに入力した退会理由</li>
-          <li>お問い合わせの内容</li>
+          <li>お問い合わせのときに入力したお名前、メールアドレス、内容</li>
           <li>Cookieやアクセスの記録（見た画面、使った端末やブラウザの種類など）</li>
         </ul>
       </section>
@@ -37,6 +37,7 @@
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">3. ほかの人に見える情報</h2>
         <p class="text-sm md:text-base mb-4">学習記録、コメント、ユーザー名、プロフィール画像などは、<strong>ほかの人にも表示されます。</strong>学習記録とコメントは、ログインしていない人も見ることができます。メールアドレスは表示されません。</p>
+        <p class="text-sm md:text-base mb-4">自己紹介は、ログインしている人が見ることができます。学習の予定を登録すると、始まる時間と終わる時間に、<strong>「〇〇さんが学習を開始しました！」のような通知が、ほかの利用者に届きます。</strong></p>
         <p class="text-sm md:text-base">学習記録や画像に、氏名・住所・勤務先の情報など、知られたくない内容を書かないようお願いします。</p>
       </section>
 
@@ -54,8 +55,9 @@
           <li>Render：本サービスの運用と、情報の保存</li>
           <li>Amazon Web Services（S3）：画像の保存</li>
           <li>Resend：メールの送信</li>
-          <li>Google：Googleでのログイン、アクセスの分析（Google アナリティクス）、お問い合わせの受付（Google フォーム）、退会理由の保存（Google スプレッドシート）</li>
+          <li>Google：Googleでのログイン、アクセスの分析（Google アナリティクス）、退会理由の保存（Google スプレッドシート）</li>
         </ul>
+        <p class="text-sm md:text-base mt-4">また、画面のデザインや図を出すための部品を、jsDelivr、cdnjsなどの外部の配信サービスから読み込みます。このとき、IPアドレスやブラウザの種類などが、それらのサービスに伝わります。</p>
       </section>
 
       <section>
@@ -65,7 +67,7 @@
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">7. アクセスの分析</h2>
-        <p class="text-sm md:text-base mb-4">本サービスは、使われ方を知るために、Google アナリティクスを利用しています。Google アナリティクスは、Cookieを使って情報を集めます。ブラウザの設定でCookieを無効にすると、集められないようにできます（ログインもできなくなります）。</p>
+        <p class="text-sm md:text-base mb-4">本サービスは、使われ方を知るために、Google アナリティクスを利用しています。Google アナリティクスは、Cookieを使って情報を集めます。集められたくない場合は、Googleが配布している<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener" class="link link-primary underline">分析を止めるための機能</a>を、ブラウザに追加してください。</p>
         <p class="text-sm md:text-base">詳しくは、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener" class="link link-primary underline">Googleの説明</a>をご覧ください。</p>
       </section>
 
@@ -73,11 +75,13 @@
         <h2 class="text-lg md:text-xl font-semibold mb-3">8. 情報の管理と削除</h2>
         <p class="text-sm md:text-base mb-4">情報が外に漏れたり失われたりしないよう、通信の暗号化などを行い、管理に努めます。</p>
         <p class="text-sm md:text-base">退会すると、登録情報、学習記録、コメントなどを削除します。退会理由は、改善のために、利用者の番号、メールアドレス、退会した日時と一緒に保存します。削除を希望する場合は、お問い合わせください。</p>
+        <p class="text-sm md:text-base mt-4">お問い合わせの内容は、運営者がメールで受け取り、本サービスのデータベースには保存しません。</p>
       </section>
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">9. 確認・訂正・削除の依頼</h2>
         <p class="text-sm md:text-base">自分の情報の確認、訂正、利用の停止、削除を希望する場合は、<%= link_to "お問い合わせフォーム", contact_path, class: "link link-primary underline" %>からご連絡ください。本人であることを確かめたうえで対応します。</p>
+        <p class="text-sm md:text-base mt-4">運営者の氏名と住所は、お問い合わせいただければ、遅れることなくお伝えします。</p>
       </section>
 
       <section>
