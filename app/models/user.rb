@@ -56,7 +56,6 @@ end
   has_many :study_likes, dependent: :destroy
   has_many :study_liked_study_logs, through: :study_likes, source: :study_log
   has_many :study_logs, dependent: :destroy
-  has_many :study_reminders, dependent: :destroy
   has_many :user_study_badges, dependent: :destroy
   has_many :study_badges, through: :user_study_badges
   has_many :study_comments, dependent: :destroy

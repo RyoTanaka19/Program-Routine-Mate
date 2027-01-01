@@ -55,11 +55,8 @@ end
     mount Sidekiq::Web => "/sidekiq"
     mount ActionCable.server => "/cable"
 
-    resources :study_reminders, only: [ :index, :new, :create ] do
-      collection do
-        get "events", to: "study_reminders#events"
-      end
-    end
+    get "calendar", to: "calendars#show"
+    get "study_reminders", to: redirect("/calendar") # 前のカレンダーの場所
 
 resources :study_logs do
   collection do

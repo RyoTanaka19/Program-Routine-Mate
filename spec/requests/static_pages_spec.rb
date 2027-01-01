@@ -20,7 +20,7 @@ RSpec.describe "案内の画面", type: :request do
 
     it "ログイン中は、よく使う4つの画面へ案内する" do
       sign_in create(:user)
-      expect(links).to eq([ study_logs_path, study_reminders_path, new_study_genre_path, new_study_log_path ])
+      expect(links).to eq([ study_logs_path, calendar_path, new_study_genre_path, new_study_log_path ])
     end
   end
 

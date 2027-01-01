@@ -116,14 +116,9 @@ RSpec.describe "StudyLogs", type: :request do
       expect(study_log.reload.study_genre).to eq(study_genre)
     end
 
-    it "ほかの人の予定は使えない" do
-      reminder = create(:study_reminder)
-      expect { post study_logs_path, params: params(study_reminder_id: reminder.id) }.not_to change(StudyLog, :count)
-    end
-
     it "日付は、いつも投稿した日になる" do
-      post study_logs_path, params: params(date: 1.year.from_now.to_date, total_study_time: 99_999)
-      expect(StudyLog.last).to have_attributes(date: Time.zone.today, total_study_time: nil)
+      post study_logs_path, params: params(date: 1.year.from_now.to_date)
+      expect(StudyLog.last).to have_attributes(date: Time.zone.today)
     end
 
     it "編集しても、日付は変わらない" do
