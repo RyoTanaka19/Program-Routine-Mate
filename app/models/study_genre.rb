@@ -48,6 +48,13 @@ class StudyGenre < ApplicationRecord
                    uniqueness: { scope: :user_id, message: "はすでに登録されています。" },
                    inclusion: { in: GENRES.values }
 
+  REQUIRED_DAYS = 21 # 次のジャンルに進むために必要な、記録した日数
+
+  # 21日分の記録を達成したか
+  def achieved?
+    study_logs.select("DATE(created_at)").distinct.count >= REQUIRED_DAYS
+  end
+
   def study_log_count
     study_logs.count
   end

@@ -25,6 +25,7 @@
             <li><%= link_to t('header.withdraw'), confirm_withdrawal_user_path(current_user), class: "text-green-600 hover:text-green-800" %></li>
           <% else %>
             <li><%= link_to t('header.login'), new_user_session_path, class: "text-lg text-green-600 no-underline" %></li>
+            <li><%= link_to t('header.sign_up'), new_user_registration_path, class: "text-lg text-green-600 no-underline" %></li>
           <% end %>
         </ul>
       </div>
@@ -80,6 +81,11 @@
         <span class="mt-1 text-xs text-white text-center"><%= t('header.login') %></span>
       <% end %>
     </div>
+
+    <% unless user_signed_in? %>
+      <%= link_to t('header.sign_up'), new_user_registration_path,
+            class: "bg-white text-green-700 text-sm font-bold px-4 py-2 rounded-full shadow hover:bg-green-50 whitespace-nowrap" %>
+    <% end %>
   </div>
 </div>
 

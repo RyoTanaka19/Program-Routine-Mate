@@ -26,7 +26,7 @@ class StudyLog < ApplicationRecord
   end
 
   def ai_prompt
-    "#{study_genre}#{content}\n#{text}"
+    "ジャンル: #{study_genre&.display_name}\n学習内容: #{content}\n学んだこと: #{text}"
   end
 
   private

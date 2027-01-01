@@ -89,10 +89,9 @@ RSpec.describe "StudyLogs", type: :request do
         }
       end
 
-      it "エラーメッセージを表示してnewテンプレート再表示" do
+      it "ジャンルを1つも設定していなければ、設定画面へ移る" do
         post study_logs_path, params: params_with_invalid_genre
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("指定された学習ジャンルが見つかりませんでした")
+        expect(response).to redirect_to(new_study_genre_path)
       end
     end
   end

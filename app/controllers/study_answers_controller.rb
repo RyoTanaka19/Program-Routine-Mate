@@ -66,13 +66,10 @@ class StudyAnswersController < ApplicationController
     @correct_answer = @study_answer.correct_answer
     @explanation = @study_answer.explanation
 
-    user_scores = all_challenges.map do |challenge|
-      latest = answers_by_challenge[challenge.id]&.first
-      latest&.user_answer == latest&.correct_answer ? 1 : 0
-    end
-
-    @score = user_scores.sum
-    @total = all_challenges.count
+    # 答えた問題だけを、いちばん新しい回答で採点する
+    latest_answers = answers_by_challenge.values.map(&:first)
+    @score = latest_answers.count { |answer| answer.user_answer == answer.correct_answer }
+    @total = latest_answers.size
   end
 
   def history

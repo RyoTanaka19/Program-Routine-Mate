@@ -24,8 +24,7 @@ class StudyLogsController < ApplicationController
       @study_log = current_user.study_logs.new(study_log_params)
       respond_to do |format|
         format.html do
-          flash.now[:alert] = t("study_logs.alerts.genre_not_found")
-          render :new, status: :unprocessable_entity
+          redirect_to new_study_genre_path, alert: t("study_logs.alerts.set_genre_first")
         end
         format.json { render_json_errors(@study_log, [ t("study_logs.alerts.genre_not_found") ]) }
       end
@@ -57,7 +56,7 @@ class StudyLogsController < ApplicationController
   end
 
   def update
-    @study_genre = @study_log.study_genre
+    @study_genre = @study_log.study_genre || current_user.study_genres.last
     @study_log.remove_image! if params.dig(:study_log, :remove_image) == "1"
 
     respond_to do |format|

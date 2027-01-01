@@ -74,4 +74,7 @@ RSpec.configure do |config|
   # config.filter_gems_from_backtrace("gem name")
   config.include FactoryBot::Syntax::Methods
   config.include Devise::Test::IntegrationHelpers, type: :request
+
+  # 前のテストで予約した処理を残さない
+  config.before { ActiveJob::Base.queue_adapter.enqueued_jobs.clear }
 end

@@ -20,11 +20,7 @@ class StudyGenresController < ApplicationController
 
   def new
     @study_genre = current_user.study_genres.new
-    @study_genres = current_user.study_genres.order(created_at: :desc)
-    @last_genre = @study_genres.first
-
-    @has_21_days_of_logs = current_user.study_logs
-                               .select("DATE(created_at)").distinct.count >= 21
+    set_study_genres
   end
 
   def create
@@ -49,34 +45,32 @@ class StudyGenresController < ApplicationController
   end
 
   def edit
+    set_study_genres
     @study_genre = current_user.study_genres.find(params[:id])
   end
 
   def update
     @study_genre = current_user.study_genres.find(params[:id])
-    new_name = params[:study_genre][:name]
+    new_name = study_genre_params[:name]
 
     if @study_genre.name == new_name
       return add_flash_and_respond(t("study_genres.errors.no_change"), :respond_with_update_error)
     end
 
-    if current_user.study_genres.exists?(name: new_name)
-      return add_flash_and_respond(t("study_genres.errors.duplicate_name"), :respond_with_update_error)
+    same_genre = current_user.study_genres.find_by(name: new_name)
+    if same_genre
+      key = active_study_genres.include?(same_genre) ? "duplicate_name" : "used_before"
+      return add_flash_and_respond(t("study_genres.errors.#{key}"), :respond_with_update_error)
     end
 
-    StudyGenre.transaction do
-      @study_genre.study_logs.update_all(study_genre_id: nil)
-      unless @study_genre.update(study_genre_params)
-        flash.now[:alert] = t("study_genres.errors.update_failed")
-        raise ActiveRecord::Rollback
-      end
-    end
+    # 記録があるジャンルは残し、新しいジャンルを作って1日目から始める
+    @study_genre = current_user.study_genres.new if @study_genre.study_logs.exists?
 
-    if flash.now[:alert].present?
-      respond_with_update_error
-    else
+    if @study_genre.update(name: new_name)
       flash[:notice] = t("study_genres.notices.updated")
       redirect_to new_study_log_path(study_genre_id: @study_genre.id)
+    else
+      add_flash_and_respond(t("study_genres.errors.update_failed"), :respond_with_update_error)
     end
   end
 
@@ -123,19 +117,24 @@ class StudyGenresController < ApplicationController
     # 今後他にあればここに追加可能
   }.freeze
 
-  def can_create_new_genre?
-    return true if current_user.study_genres.empty?
+  def set_study_genres
+    @study_genres = active_study_genres
+    @can_add_genre = @study_genres.size < 3 && can_create_new_genre?
+  end
 
-    last_genre = current_user.study_genres.order(created_at: :desc).first
-    last_genre.present? && has_21_days_of_logs?(last_genre)
+  # 今取り組んでいるジャンルと、21日を達成したジャンル（途中で変更した前のジャンルは除く）
+  def active_study_genres
+    current, *others = current_user.study_genres.order(created_at: :desc, id: :desc).to_a
+    [ current, *others.select(&:achieved?) ].compact
+  end
+
+  def can_create_new_genre?
+    last_genre = current_user.study_genres.order(created_at: :desc, id: :desc).first
+    last_genre.nil? || last_genre.achieved?
   end
 
   def genre_name_exists?(name)
     current_user.study_genres.exists?(name: name)
-  end
-
-  def has_21_days_of_logs?(genre)
-    genre.study_logs.select("DATE(created_at)").distinct.count >= 21
   end
 
   def add_flash_and_respond(alert_message, method)
@@ -144,6 +143,7 @@ class StudyGenresController < ApplicationController
   end
 
   def respond_with_create_error
+    set_study_genres
     respond_to do |format|
       format.html { render :new, status: :unprocessable_entity }
       format.turbo_stream { render turbo_stream: turbo_stream.replace("flash_messages", partial: "shared/flash_messages") }
@@ -152,6 +152,7 @@ class StudyGenresController < ApplicationController
   end
 
   def respond_with_update_error
+    set_study_genres
     respond_to do |format|
       format.html { render :edit, status: :unprocessable_entity }
       format.turbo_stream { render "study_genres/update" }

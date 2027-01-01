@@ -1,172 +1,166 @@
 require 'rails_helper'
 
 RSpec.describe "StudyGenres", type: :request do
-  let(:user) { create(:user) }                     # ログインユーザー用
-  let(:other_user) { create(:user) }               # 別ユーザー用
+  let(:user) { create(:user) }
+  let(:other_user) { create(:user) }
   let!(:study_genre) { create(:study_genre, user: user, name: "Ruby") }
-  let!(:other_study_genre) { create(:study_genre, user: other_user, name: "プログラミング") }
+  let!(:other_study_genre) { create(:study_genre, user: other_user, name: "SQL") }
 
-  describe "GET /index" do
-    it "正常にレスポンスが返ること" do
+  # 1日1件ずつ、指定した日数分の記録を作る
+  def record(genre, days)
+    days.times { |i| create(:study_log, user: user, study_genre: genre, created_at: i.days.ago) }
+  end
+
+  def change_to(name, genre = study_genre)
+    patch study_genre_path(genre), params: { study_genre: { name: name } }
+  end
+
+  describe "ジャンル一覧" do
+    it "投稿のあるジャンルを、ログインしていなくても見られる" do
+      create(:study_log, user: user, study_genre: study_genre)
       get study_genres_path
       expect(response).to have_http_status(:ok)
-    end
-
-    it "ジャンルの統計情報がassignされていること" do
-      get study_genres_path
-      expect(assigns(:genre_stats)).to be_present
+      expect(response.body).to include('"name":"Ruby","post_count":1,"user_count":1')
     end
   end
 
-  describe "GET /new" do
-    context "ログインユーザーの場合" do
-      before do
-        sign_in user
-      end
-
-      it "正常にレスポンスが返ること" do
-        get new_study_genre_path
-        expect(response).to have_http_status(:ok)
-      end
-
-      it "@study_genresがユーザーのものを含むこと" do
-        get new_study_genre_path
-        expect(assigns(:study_genres)).to include(study_genre)
-      end
+  describe "ジャンルの設定画面" do
+    it "自分のジャンルが出る" do
+      sign_in user
+      get new_study_genre_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(study_genre_path(study_genre))
+      expect(response.body).not_to include(study_genre_path(other_study_genre))
     end
 
-    context "未ログインユーザーの場合" do
-      it "ログインページへリダイレクトされること" do
-        get new_study_genre_path
-        expect(response).to redirect_to(new_user_session_path)
-        expect(flash[:alert]).to eq("ログインが必要です。")
-      end
+    it "ログインしていなければ、ログイン画面へ移る" do
+      get new_study_genre_path
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to eq("ログインが必要です。")
+    end
+
+    it "今のジャンルで21日記録すると、新しいジャンルを足す欄が出る" do
+      sign_in user
+      record(study_genre, 20)
+      get new_study_genre_path
+      expect(response.body).not_to include("新しいジャンルを追加")
+
+      create(:study_log, user: user, study_genre: study_genre, created_at: 20.days.ago)
+      get new_study_genre_path
+      expect(response.body).to include("新しいジャンルを追加")
     end
   end
 
-  describe "POST /create" do
+  describe "ジャンルを足す" do
     before { sign_in user }
 
-    context "条件を満たして新規作成可能な場合" do
-      before do
-        # userに21日分以上のstudy_logsを用意して条件クリア
-        21.times do |i|
-          create(:study_log, user: user, study_genre: study_genre, created_at: i.days.ago)
-        end
-      end
+    it "21日記録していれば足せる" do
+      record(study_genre, 21)
 
-      it "ジャンルが作成されリダイレクトされること" do
-        expect {
-          post study_genres_path, params: { study_genre: { name: "JavaScript" } }
-        }.to change(StudyGenre, :count).by(1)
-
-        expect(response).to redirect_to(new_study_log_path(study_genre_id: StudyGenre.last.id))
-        expect(flash[:notice]).to eq("ジャンルが設定されました。")
-      end
+      expect { post study_genres_path, params: { study_genre: { name: "JavaScript" } } }.to change(user.study_genres, :count).by(1)
+      expect(response).to redirect_to(new_study_log_path(study_genre_id: StudyGenre.last.id))
+      expect(flash[:notice]).to eq("ジャンルが設定されました。")
     end
 
-    context "既に同じ名前のジャンルがある場合" do
-      it "エラーメッセージが表示されること" do
-        post study_genres_path, params: { study_genre: { name: "Ruby" } }
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("すでに設定しているジャンルは設定できません。")
-      end
+    it "21日に足りなければ足せない" do
+      post study_genres_path, params: { study_genre: { name: "JavaScript" } }
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("新しいジャンルを設定する条件が満たされていません。")
     end
 
-    context "21日分のログ条件を満たさない場合" do
-      it "エラーメッセージが表示されること" do
-        post study_genres_path, params: { study_genre: { name: "NewGenre" } }
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("新しいジャンルを設定する条件が満たされていません。")
-      end
+    it "すでにあるジャンルは足せない" do
+      record(study_genre, 21)
+      post study_genres_path, params: { study_genre: { name: "Ruby" } }
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("すでに設定しているジャンルは設定できません。")
     end
   end
 
-  describe "GET /edit" do
-    context "自分のジャンルの場合" do
-      before { sign_in user }
-
-      it "正常にレスポンスが返ること" do
-        get edit_study_genre_path(study_genre)
-        expect(response).to have_http_status(:ok)
-      end
-    end
-
-    context "他人のジャンルの場合" do
-      before { sign_in user }
-
-      it "リダイレクトされること" do
-        get edit_study_genre_path(other_study_genre)
-        expect(response).to redirect_to(study_genres_path)
-        expect(flash[:alert]).to eq("アクセス権限がありません。")
-      end
-    end
-  end
-
-  describe "PATCH /update" do
+  describe "ジャンルを変える" do
     before { sign_in user }
 
-    context "正常に更新できる場合" do
-      it "名前が変更されリダイレクトされること" do
-        patch study_genre_path(study_genre), params: { study_genre: { name: "NewName" } }
-
-        expect(response).to redirect_to(new_study_log_path(study_genre_id: study_genre.id))
-        expect(flash[:notice]).to eq("ジャンルが更新されました。")
-
-        study_genre.reload
-        expect(study_genre.name).to eq("NewName")
-      end
+    it "記録がなければ、名前だけが変わる" do
+      expect { change_to("Git") }.not_to change(StudyGenre, :count)
+      expect(response).to redirect_to(new_study_log_path(study_genre_id: study_genre.id))
+      expect(study_genre.reload.name).to eq("Git")
     end
 
-    context "他のジャンルと名前が重複する場合" do
-      it "エラーが表示されること" do
-        patch study_genre_path(study_genre), params: { study_genre: { name: other_study_genre.name } }
+    it "記録があれば、記録は元のジャンルに残し、新しいジャンルで1日目から始める" do
+      study_log = create(:study_log, user: user, study_genre: study_genre)
 
+      expect { change_to("Git") }.to change(user.study_genres, :count).by(1)
+
+      new_genre = user.study_genres.find_by!(name: "Git")
+      expect(response).to redirect_to(new_study_log_path(study_genre_id: new_genre.id))
+      expect(study_log.reload.study_genre).to eq(study_genre)
+      expect(study_genre.reload.name).to eq("Ruby")
+      expect(new_genre.study_logs).to be_empty
+    end
+
+    it "変えたあとも、前の記録を編集できる" do
+      study_log = create(:study_log, user: user, study_genre: study_genre)
+      change_to("Git")
+
+      patch study_log_path(study_log), params: { study_log: { content: "書き直した" } }
+      expect(response).to redirect_to(study_logs_path)
+      expect(study_log.reload).to have_attributes(content: "書き直した", study_genre: study_genre)
+    end
+
+    it "変える前のジャンルは設定画面に出ず、投稿画面では選べる" do
+      create(:study_log, user: user, study_genre: study_genre)
+      change_to("Git")
+
+      get new_study_genre_path
+      expect(response.body).not_to include(study_genre_path(study_genre))
+
+      get new_study_log_path
+      options = Nokogiri::HTML(response.body).css("#study_log_study_genre_id option").map(&:text)
+      expect(options).to contain_exactly("Ruby", "Git")
+    end
+
+    it "前に使っていたジャンルを選ぶと、続け方を知らせる" do
+      create(:study_log, user: user, study_genre: study_genre)
+      change_to("Git")
+      change_to("Ruby", user.study_genres.find_by!(name: "Git"))
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("前に設定したジャンルです。")
+    end
+
+    it "同じジャンルや、選べない名前には変えられない" do
+      { "Ruby" => "現在のジャンルでの更新はできません。", "存在しないジャンル" => "ジャンルの更新に失敗しました。" }.each do |name, message|
+        change_to(name)
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("他で設定しているジャンルと同じ名前は設定できません。")
+        expect(response.body).to include(message)
       end
+      expect(study_genre.reload.name).to eq("Ruby")
     end
 
-    context "アクセス権限がない場合" do
-      it "リダイレクトされること" do
-        patch study_genre_path(other_study_genre), params: { study_genre: { name: "Hoge" } }
+    it "他人のジャンルの編集画面は開けない" do
+      get edit_study_genre_path(other_study_genre)
+      expect(response).to have_http_status(:not_found)
+    end
 
-        expect(response).to redirect_to(study_genres_path)
-        expect(flash[:alert]).to eq("アクセス権限がありません。")
-      end
+    it "他人のジャンルは変えられない" do
+      change_to("Git", other_study_genre)
+      expect(response).to have_http_status(:not_found)
+      expect(other_study_genre.reload.name).to eq("SQL")
     end
   end
 
-  describe "GET /show" do
-    context "自分のジャンルの場合" do
-      before { sign_in user }
+  describe "ジャンルの詳細" do
+    before { allow(WikipediaFetcher).to receive(:fetch_summary).and_return("概要です") }
 
-      it "正常に表示されること" do
-        get study_genre_path(study_genre)
-        expect(response).to have_http_status(:ok)
-      end
+    it "他人のジャンルも見られる" do
+      get study_genre_path(other_study_genre)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("概要です")
     end
 
-    context "ジャンルが存在しない場合" do
-      before { sign_in user }
-
-      it "リダイレクトされること" do
-        get study_genre_path(9999)
-        expect(response).to redirect_to(study_genres_path)
-        expect(flash[:alert]).to eq("指定されたジャンルは見つかりません。")
-      end
-    end
-
-    context "アクセス権限がない場合" do
-      before { sign_in user }
-
-      it "indexがrenderされること" do
-        get study_genre_path(other_study_genre)
-        expect(response).to render_template(:index)
-        expect(flash[:alert]).to eq("アクセス権限がありません。")
-      end
+    it "ないジャンルなら、一覧へ移る" do
+      get study_genre_path(0)
+      expect(response).to redirect_to(study_genres_path)
+      expect(flash[:alert]).to eq("指定されたジャンルは見つかりません。")
     end
   end
 end

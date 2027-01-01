@@ -1,5 +1,5 @@
 <% if @study_genres.present? %>
-  <% @study_genres.limit(3).each do |genre| %>
+  <% @study_genres.first(3).each do |genre| %>
     <% if genre.study_logs.any? %>
       <div class="bg-blue-50 p-4 rounded-md shadow-md mb-4 md:max-w-md mx-auto">
         <%= link_to genre.display_name, study_genre_path(genre), class: "text-green-600 hover:text-green-600 hover:underline font-semibold" %>
@@ -58,7 +58,7 @@
       </div>
     <% end %>
   </div>
-<% elsif @study_genres.count < 3 && @has_21_days_of_logs %>
+<% elsif @can_add_genre %>
   <div class="bg-green-50 p-4 rounded-md shadow-md mt-6 md:max-w-md mx-auto">
     <h3 class="text-xl font-semibold text-green-500"><%= t('study_genres.labels.add_new_genre') %></h3>
 

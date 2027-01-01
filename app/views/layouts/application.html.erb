@@ -67,7 +67,7 @@
     <div id="notification-area" style="position: fixed; top: 10px; right: 10px; z-index: 9999;"></div>
 
     <!-- メインコンテンツ -->
-    <main class="flex-1">
+    <main class="flex-1 <%= yield :main_class %>">
       <%= yield %>
     </main>
 

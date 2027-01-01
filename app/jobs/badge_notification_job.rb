@@ -29,7 +29,7 @@ class BadgeNotificationJob < ApplicationJob
 
   def send_line_notification(message, user)
     # LINEユーザーIDが未設定の場合はスキップ（LINE連携未実施）
-    return if user.uid.blank?
+    return unless user.from_line_oauth? # LINEの番号を持つのは、LINEで登録した人だけ
 
     # LINE_BOT_API は config/initializers/line_bot.rb 等で定義された LINE Bot クライアント
     client = LINE_BOT_API

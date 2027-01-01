@@ -3,7 +3,8 @@ class User < ApplicationRecord
          :recoverable, :rememberable,
          :omniauthable, omniauth_providers: %i[ google_oauth2 line github ]
 
-  validates :uid, uniqueness: { scope: :provider, message: "このアカウントはすでに登録されています。" }
+  # メールアドレスで登録した人は uid が空なので、空どうしは比べない
+  validates :uid, uniqueness: { scope: :provider, message: "このアカウントはすでに登録されています。" }, allow_nil: true
 
 
 
@@ -15,10 +16,11 @@ class User < ApplicationRecord
 
   # メールアドレスが提供されている場合、メールアドレスでユーザーを探す
   if auth.info.email.present?
-    user = find_by(email: auth.info.email)
+    user = find_by(email: auth.info.email.downcase)
 
     if user.present?
       # メールアドレスが一致した場合、同じユーザーを返す
+      user.link_provider!(auth) if user.provider.blank?
       return user
     end
   end
@@ -34,6 +36,20 @@ class User < ApplicationRecord
   end
   user
 end
+
+  # メールアドレスとパスワードで作られた登録に、Googleなどのアカウントをつなぐ
+  #
+  # メールアドレスを確かめていない登録は、他人が先に作ったものかもしれない。
+  # そのため、前のパスワードを使えなくしてからつなぐ
+  # （Deviseは、パスワードが変わると、ログイン中の端末もログアウトにする）
+  def link_provider!(auth)
+    update!(
+      provider: auth.provider,
+      uid: auth.uid,
+      password: Devise.friendly_token,
+      remember_created_at: nil
+    )
+  end
 
   mount_uploader :profile_image, ProfileImageUploader
 

@@ -63,7 +63,7 @@ class ReminderNotificationJob < ApplicationJob
   end
 
   def send_line_notification(message, user)
-    return if user.uid.blank?
+    return unless user.from_line_oauth? # LINEの番号を持つのは、LINEで登録した人だけ
 
     client = LINE_BOT_API
     client.push_message(user.uid, { type: "text", text: message })
