@@ -1,6 +1,5 @@
 class StudyLogsController < ApplicationController
   before_action :authenticate_user!, except: [ :show, :index, :autocomplete ]
-  before_action :set_latest_study_reminder, only: [ :new, :create ]
   before_action :set_study_log, only: [ :edit, :update, :destroy ]
   before_action :set_study_genre_from_log_or_user, only: [ :new, :edit ]
   rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
@@ -11,10 +10,7 @@ class StudyLogsController < ApplicationController
       return
     end
 
-    @study_log = StudyLog.new(
-      study_genre_id: @study_genre.id,
-      study_reminder_id: @study_reminder&.id
-    )
+    @study_log = StudyLog.new(study_genre_id: @study_genre.id)
   end
 
   def create
@@ -36,10 +32,7 @@ class StudyLogsController < ApplicationController
 
     respond_to do |format|
       if @study_log.save
-        notice = t("study_logs.notices.created")
-        notice += t("study_logs.notices.out_of_study_time") if @study_log.total_study_time.nil?
-
-        format.html { redirect_to new_study_log_study_challenge_path(@study_log), notice: notice }
+        format.html { redirect_to new_study_log_study_challenge_path(@study_log), notice: t("study_logs.notices.created") }
         format.json { render json: { success: true } }
       else
         format.html do
@@ -110,10 +103,6 @@ class StudyLogsController < ApplicationController
 
   private
 
-  def set_latest_study_reminder
-    @study_reminder = current_user.study_reminders.last
-  end
-
   def set_study_log
     @study_log = current_user.study_logs.find(params[:id])
   end
@@ -143,7 +132,7 @@ class StudyLogsController < ApplicationController
   end
 
   def study_log_params
-    params.require(:study_log).permit(:content, :text, :image, :image_cache, :study_genre_id, :study_reminder_id, :remove_image)
+    params.require(:study_log).permit(:content, :text, :image, :image_cache, :study_genre_id, :remove_image)
   end
 
   def prepare_meta_tags(study_log)

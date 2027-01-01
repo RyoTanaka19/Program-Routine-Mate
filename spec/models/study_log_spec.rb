@@ -1,8 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe StudyLog, type: :model do
-  include ActiveSupport::Testing::TimeHelpers
-
   let(:user) { create(:user) }
   let(:study_genre) { create(:study_genre, user: user) }
 
@@ -63,36 +61,6 @@ RSpec.describe StudyLog, type: :model do
       genre = create(:study_genre, user: user, name: "Ruby_on_Rails")
       log = build(:study_log, user: user, study_genre: genre, content: "配列", text: "mapを学んだ")
       expect(log.ai_prompt).to eq("ジャンル: Ruby on Rails\n学習内容: 配列\n学んだこと: mapを学んだ")
-    end
-  end
-
-  describe '#calculate_study_duration（コールバック）' do
-    it 'study_reminderがない場合はtotal_study_timeがnilのまま' do
-      log = build(:study_log, study_reminder: nil, user: user, study_genre: study_genre)
-      log.save
-      expect(log.total_study_time).to be_nil
-    end
-
-    it '現在時刻がリマインダー時間内ならtotal_study_timeが設定される' do
-      start_time = Time.current + 1.minute
-      end_time = Time.current + 10.minutes
-      reminder = create(:study_reminder, user: user, start_time: start_time, end_time: end_time)
-
-      travel_to(start_time + 1.minute) do
-        log = create(:study_log, study_reminder: reminder, user: user, study_genre: study_genre)
-        expect(log.total_study_time).to be >= 0
-      end
-    end
-
-    it '現在時刻がリマインダー時間外ならtotal_study_timeはnilになる' do
-      start_time = Time.current + 10.minutes
-      end_time = Time.current + 20.minutes
-      reminder = create(:study_reminder, user: user, start_time: start_time, end_time: end_time)
-
-      travel_to(Time.current) do
-        log = create(:study_log, study_reminder: reminder, user: user, study_genre: study_genre)
-        expect(log.total_study_time).to be_nil
-      end
     end
   end
 end

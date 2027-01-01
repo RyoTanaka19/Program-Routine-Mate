@@ -45,13 +45,13 @@ RSpec.describe "マイページでの編集", type: :request do
     expect(user.reload.name).to eq("花子")
   end
 
-  it "メールアドレスは、今のパスワードが正しいときだけ変えられる" do
+  it "メールアドレスは、現在のパスワードが正しいときだけ変えられる" do
     [ nil, "", "wrong-password" ].each do |password|
       save("email", email: "new@example.com", current_password: password)
       expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.email).to eq("hanako@example.com")
     end
-    expect(page.at_css("#profile_email [role=alert]").text.strip).to eq("今のパスワードが違います")
+    expect(page.at_css("#profile_email [role=alert]").text.strip).to eq("現在のパスワードが違います")
     save("email", email: "new@example.com", current_password: "password123")
     expect(user.reload.email).to eq("new@example.com")
   end
@@ -65,7 +65,7 @@ RSpec.describe "マイページでの編集", type: :request do
     expect(user.reload.email).to eq("hanako@example.com")
   end
 
-  it "パスワードは、今のパスワードが正しいときだけ変えられ、ログインしたままになる" do
+  it "パスワードは、現在のパスワードが正しいときだけ変えられ、ログインしたままになる" do
     save("password", password: "newpassword1", password_confirmation: "newpassword1", current_password: "wrong-password")
     save("password", password: "newpassword1", password_confirmation: "different1", current_password: "password123")
     save("password", password: "newpassword1", current_password: "password123")

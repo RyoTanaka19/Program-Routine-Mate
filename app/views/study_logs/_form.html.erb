@@ -20,8 +20,6 @@
       <%= f.select :study_genre_id, current_user.study_genres.collect { |genre| [genre.name, genre.id] }, class: "form-select text-blue-600 border-blue-300 focus:ring-2 focus:ring-blue-500" %>
     </section>
 
-    <%= f.hidden_field :study_reminder_id, value: @study_reminder&.id %>
-
     <!-- 学習内容 -->
     <section class="mb-8">
       <%= f.label :content, nil, class: "block mb-1 text-red-600 font-semibold" %>

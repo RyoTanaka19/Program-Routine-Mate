@@ -15,8 +15,7 @@ RSpec.describe "退会", type: :request do
 
   it "本人の記録をすべて消し、ログアウトする" do
     genre = create(:study_genre, user: user)
-    reminder = create(:study_reminder, user: user)
-    study_log = create(:study_log, user: user, study_genre: genre, study_reminder: reminder)
+    study_log = create(:study_log, user: user, study_genre: genre)
     other = create(:user)
     StudyComment.create!(user: other, study_log: study_log, text: "すごい")
     StudyLike.create!(user: other, study_log: study_log)
@@ -27,7 +26,7 @@ RSpec.describe "退会", type: :request do
 
     expect(response).to redirect_to(root_path)
     expect(User.all).to contain_exactly(other)
-    [ StudyLog, StudyGenre, StudyReminder, StudyComment, StudyLike, StudyChallenge, StudyAnswer, UserStudyBadge ].each do |model|
+    [ StudyLog, StudyGenre, StudyComment, StudyLike, StudyChallenge, StudyAnswer, UserStudyBadge ].each do |model|
       expect(model.count).to eq(0), "#{model}が残っている"
     end
 
@@ -42,12 +41,12 @@ RSpec.describe "退会", type: :request do
     expect(User.exists?(other.id)).to be true
   end
 
-  it "今のパスワードが違うと、退会できない" do
+  it "現在のパスワードが違うと、退会できない" do
     sign_in user
     [ "wrong-password", "" ].each do |password|
       withdraw(user, current_password: password)
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("今のパスワードが違います")
+      expect(response.body).to include("現在のパスワードが違います")
     end
     expect(User.exists?(user.id)).to be true
   end

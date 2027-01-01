@@ -57,7 +57,7 @@ ja:
         description: '他の仲間の学習記録を見てみよう!'
       study_calendar:
         label: '学習カレンダー'
-        description: '学習時間を設定しよう!'
+        description: '学習した日を見てみよう!'
       create_genre:
         label: '学習ジャンル作成'
         description: '続けたいジャンルを設定しよう!'
@@ -142,12 +142,7 @@ ja:
       unauthenticated: 'ログインしてください。'
 
   study_log:
-    helper:
-      unset: '未設定'
-      minutes: '分'
-      seconds: '秒'
     labels:
-      study_time: '学習時間'
       study_genre: '学習ジャンル'
       genre_not_selected: '未選択(変更のため)'
       study_content: '学習内容'
@@ -230,7 +225,6 @@ ja:
       search_error: '検索中にエラーが発生しました。'
     notices:
       created: '学習記録が作成されました！'
-      out_of_study_time: '（投稿時刻が学習時間外のため、学習時間は記録されませんでした）'
       updated: '学習記録の変更をしました。'
       destroyed: '学習記録の削除をしました。'
     meta:
@@ -287,24 +281,23 @@ ja:
       unsupported_type: 'サポートされていない質問タイプです: %{type}'
       api_error: 'OpenAIエラー: %{message}'
 
-  study_reminders:
-    calendar_title: '学習カレンダー'
-    alerts:
-      past_date: '過去の日付には学習リマインダーを追加できません。'
-      empty_title: '（タイトルなし）'
-      event_time: '学習開始時間 - 学習終了時間'
-    errors:
-      render_failed: 'カレンダーのレンダリングに失敗しました:'
-    form:
-      title: '学習リマインダー設定'
-      title_label: '学習タイトル'
-      title_placeholder: '学習タイトルを入力してください'
-      start_time_label: '学習開始日時'
-      end_time_label: '学習終了日時'
-      submit_button: 'リマインダーを設定'
-    create:
-      notification_schedule_failed: '学習リマインダーは保存されましたが、通知の設定に失敗しました。管理者にお問い合わせください。'
-      set_times_success: '学習開始時間と学習終了時間が設定されました'
+  calendar:
+    title: '学習カレンダー'
+    month: '%{year}年%{month}月'
+    days_count: '%{count}日記録しました'
+    weekdays: ['月', '火', '水', '木', '金', '土', '日']
+    today: '今日'
+    previous: '前の月'
+    next: '次の月'
+    see_day: '%{date}の投稿を見る'
+    day_posts: '%{date}の投稿'
+    hint: '✓の日を押すと、その日の投稿を見られます。'
+    no_genre: 'まず、21日間学習するジャンルを決めましょう。'
+    choose_genre: 'ジャンルを決める'
+    next_genre: '次のジャンルを決める'
+    first_day: '最初の1日を記録しましょう。'
+    done_today: '今日の記録ができました。また明日も書きましょう。'
+    write_today: '今日の記録を書く'
 
   study_answers:
     result_page:
@@ -438,7 +431,7 @@ ja:
       image_rule: 'JPEG・PNG（2MBまで）'
       new_password: '新しいパスワード'
       new_password_confirmation: '新しいパスワード（確認用）'
-      current_password: '今のパスワード'
+      current_password: '現在のパスワード'
       google_hint: 'Googleで登録し、パスワードを決めていない方は、先にメールからパスワードを決めてください。'
       send_password_mail: 'パスワードを決めるメールを送る'
       posts: '%{name}さんの投稿'
@@ -454,16 +447,16 @@ ja:
   withdrawal:
     link: '退会'
     title: '退会'
-    lead: '退会すると、次のものがすべて消えます。'
+    lead: '退会すると、次のものがすべて削除されます。'
     items:
       - '登録した情報（メールアドレス、ユーザー名、画像など）'
-      - '学習記録、ジャンル、学習の予定'
+      - '学習記録、ジャンル'
       - 'バッジ、コメント、いいね、AIの問題と回答'
-    irreversible: '消えたものは、元に戻せません。'
-    agree: 'すべて消えて、元に戻せないことを確認しました'
+    irreversible: '削除したものは、元に戻せません。'
+    agree: 'すべて削除され、元に戻せないことを確認しました'
     submit: '退会する'
     confirm: '本当に退会しますか？'
-    wrong_password: '今のパスワードが違います'
+    wrong_password: '現在のパスワードが違います'
     not_agreed: '確認のチェックを入れてください'
     completed: '退会が完了しました。ご利用ありがとうございました。'
 

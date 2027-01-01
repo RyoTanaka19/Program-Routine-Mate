@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_080000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,23 +80,10 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_080000) do
     t.string "image"
     t.bigint "user_id"
     t.date "date"
-    t.integer "total_study_time"
     t.bigint "study_genre_id"
     t.integer "count"
-    t.integer "study_reminder_id"
     t.index ["study_genre_id"], name: "index_study_logs_on_study_genre_id"
-    t.index ["study_reminder_id"], name: "index_study_logs_on_study_reminder_id"
     t.index ["user_id"], name: "index_study_logs_on_user_id"
-  end
-
-  create_table "study_reminders", force: :cascade do |t|
-    t.datetime "start_time"
-    t.datetime "end_time"
-    t.bigint "user_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "title"
-    t.index ["user_id"], name: "index_study_reminders_on_user_id"
   end
 
   create_table "user_study_badges", force: :cascade do |t|
@@ -147,9 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_080000) do
   add_foreign_key "study_likes", "study_logs"
   add_foreign_key "study_likes", "users"
   add_foreign_key "study_logs", "study_genres"
-  add_foreign_key "study_logs", "study_reminders"
   add_foreign_key "study_logs", "users"
-  add_foreign_key "study_reminders", "users"
   add_foreign_key "user_study_badges", "study_badges"
   add_foreign_key "user_study_badges", "users"
   add_foreign_key "user_study_genres", "study_genres"

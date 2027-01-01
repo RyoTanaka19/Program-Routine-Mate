@@ -16,12 +16,6 @@ ja:
           attributes:
             content:
               blank: '学習内容を入力してください'
-            hour:
-              blank: '学習時間(時間)を入力してください'
-            minute:
-              blank: '学習時間(分)を入力してください'
-            second:
-              blank: '学習時間(秒)を入力してください'
             text:
               blank: '学習内容から学んだことを入力してください'
 
