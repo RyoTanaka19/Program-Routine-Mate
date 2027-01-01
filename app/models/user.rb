@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable,
-         :omniauthable, omniauth_providers: %i[ google_oauth2 line github ]
+         :omniauthable, omniauth_providers: %i[ google_oauth2 ]
 
   # メールアドレスで登録した人は uid が空なので、空どうしは比べない
   validates :uid, uniqueness: { scope: :provider, message: "このアカウントはすでに登録されています。" }, allow_nil: true
@@ -81,23 +81,6 @@ end
   # 新規登録の画面で、規約への同意にチェックを入れたか（画面から登録したときだけ確かめる）
   attr_accessor :terms_agreed
   validates :terms_agreed, acceptance: { message: "に同意してください" }, on: :create
-
-  # OAuth認証元を判別
-  def from_oauth?
-    from_google_oauth? || from_line_oauth? || from_github_oauth?
-  end
-
-  def from_google_oauth?
-    provider == "google_oauth2"
-  end
-
-  def from_line_oauth?
-    provider == "line"
-  end
-
-  def from_github_oauth?
-    provider == "github"
-  end
 
   # オブジェクトが自身かどうかを確認
   def own?(object)

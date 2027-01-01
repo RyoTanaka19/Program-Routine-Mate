@@ -11,8 +11,6 @@ ja:
       failure: "認証に失敗しました。再度お試しください。"
     providers:
       google: "Google"
-      line: "LINE"
-      github: "GitHub"
 
   home:
     title: 'プログラミング学習、続けたいけどなかなか難しい…'
@@ -78,14 +76,6 @@ ja:
     privacy_policy: 'プライバシーポリシー'
     contact: 'お問い合わせ'
     github: 'GitHub'
-
-  friend_add_modal:
-    button_label: '友だち追加ボタン'
-    button_alt: '友だち追加'
-    button_text: 'LINE友だち追加'
-    qr_code_alt: 'LINE友だち追加QRコード'
-    thank_you_message: '友だち申請ありがとう!!'
-    close_button: '閉じる'
 
   study_genres:
     user_count:
@@ -373,7 +363,6 @@ ja:
 
   sessions:
     login_title: 'ログイン'
-    tagline: '仲間と一緒に、21日間の学習を続けよう'
     email_label: 'メールアドレス'
     email_placeholder: 'メールアドレスを入力してください'
     password_label: 'パスワード'
@@ -385,8 +374,6 @@ ja:
     signup_link: '新規登録'
     or_text: 'または'
     google_login: 'Googleでログイン'
-    line_login: 'LINEでログイン'
-    github_login: 'GitHubでログイン'
     required: '必須'
 
   errors:

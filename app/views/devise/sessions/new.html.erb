@@ -2,10 +2,7 @@
 <div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
 
   <!-- ログインページのタイトル -->
-  <div class="text-center space-y-2">
-    <h1 class="text-2xl sm:text-3xl font-bold text-green-700"><%= t('sessions.login_title') %></h1>
-    <p class="text-sm sm:text-base text-gray-600"><%= t('sessions.tagline') %></p>
-  </div>
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('sessions.login_title') %></h1>
 
   <!-- フラッシュメッセージ（alert）がある場合にエラーメッセージとして表示 -->
   <% if flash[:alert].present? %>
@@ -60,33 +57,5 @@
     <%= link_to t('sessions.signup_link'), new_user_registration_path, class: "text-green-700 font-medium hover:underline", data: { action: "click->loading#show" }  %>
   </p>
 
-  <!-- OAuthログイン -->
-  <% if devise_mapping.omniauthable? %>
-    <div class="space-y-3 mt-6">
-
-      <!-- 区切り文言 -->
-      <div class="text-center text-sm text-gray-500 font-medium"><%= t('sessions.or_text') %></div>
-
-      <!-- Googleログイン -->
-      <%= link_to user_google_oauth2_omniauth_authorize_path, class: "flex items-center justify-center w-full gap-2 py-3 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-700", data: { action: "click->loading#show" } do %>
-        <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="Google logo">
-        <span><%= t('sessions.google_login') %></span>
-      <% end %>
-
-      <!-- LINEログイン -->
-      <%= link_to user_line_omniauth_authorize_path, class: "flex items-center justify-center w-full gap-2 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm font-medium", data: { action: "click->loading#show" } do %>
-        <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/LINE_logo.svg" class="w-5 h-5" alt="LINE logo">
-        <span><%= t('sessions.line_login') %></span>
-      <% end %>
-
-      <!-- GitHubログイン -->
-      <%= link_to user_github_omniauth_authorize_path, class: "flex items-center justify-center w-full gap-2 py-3 bg-black text-white rounded-lg hover:bg-gray-900 transition text-sm font-medium", data: { action: "click->loading#show" } do %>
-        <span class="flex items-center justify-center bg-black rounded-full w-6 h-6">
-          <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" alt="GitHub logo" class="w-4 h-4" />
-        </span>
-        <span><%= t('sessions.github_login') %></span>
-      <% end %>
-
-    </div>
-  <% end %>
+  <%= render "shared/google_button", label: t('sessions.google_login') %>
 </div>

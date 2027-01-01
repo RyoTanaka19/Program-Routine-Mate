@@ -17,7 +17,6 @@ class ReminderNotificationJob < ApplicationJob
 
     return if personal_message.nil? || broadcast_message.nil?
 
-    send_line_notification(personal_message, user)
     broadcast_browser_notification(user.id, personal_message)
     broadcast_to_other_users(user.id, broadcast_message)
   end
@@ -60,15 +59,6 @@ class ReminderNotificationJob < ApplicationJob
   # 6. nil安全なstrftime
   def safe_strftime(time)
     time&.strftime("%Y-%m-%d %H:%M:%S")
-  end
-
-  def send_line_notification(message, user)
-    return unless user.from_line_oauth? # LINEの番号を持つのは、LINEで登録した人だけ
-
-    client = LINE_BOT_API
-    client.push_message(user.uid, { type: "text", text: message })
-  rescue StandardError => e
-    Rails.logger.error("LINE通知送信エラー: #{e.class} #{e.message}\n#{e.backtrace.join("\n")}")
   end
 
   def broadcast_browser_notification(user_id, message)
