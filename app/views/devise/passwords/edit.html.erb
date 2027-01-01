@@ -18,10 +18,7 @@
       <%= f.label :password, class: "block mb-1 text-sm font-medium text-gray-700" do %>
         新しいパスワード<span class="text-red-500">(必須)</span>
       <% end %>
-      <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", autofocus: true %>
-      <% if @minimum_password_length %>
-        <p class="mt-1 text-xs text-gray-500">(<%= @minimum_password_length %>文字以上)</p>
-      <% end %>
+      <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", autofocus: true, placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
     </div>
 
     <div>

@@ -32,7 +32,7 @@ class User < ApplicationRecord
     u.email = auth.info.email.presence || "#{auth.uid}-#{auth.provider}@example.com"
     u.password = Devise.friendly_token[0, 20]
     u.password_confirmation = u.password
-    u.name = auth.info.name.presence || "Guest"
+    u.name = auth.info.name.presence&.first(NAME_MAX_LENGTH) || "Guest"
   end
   user
 end
@@ -64,15 +64,23 @@ end
   has_many :study_answers, dependent: :destroy
   has_many :study_challenges, through: :study_logs
 
+  NAME_MAX_LENGTH = 20
+
   validates :name, presence: true
+  validates :name, length: { maximum: NAME_MAX_LENGTH }, if: :name_changed?
   validates :email, presence: true, uniqueness: { case_sensitive: false }
 
   # パスワードバリデーションをスキップするためのアクセサ
   attr_accessor :skip_password_validation
   validates :password, presence: true, on: :create, unless: :skip_password_validation
 
+  validates :password, length: { in: Devise.password_length }, allow_blank: true
   validates :password, confirmation: { message: "が一致しません" }, on: [ :create, :update ], unless: :skip_password_validation
   validates :password_confirmation, presence: true, on: [ :create ], unless: :skip_password_validation
+
+  # 新規登録の画面で、規約への同意にチェックを入れたか（画面から登録したときだけ確かめる）
+  attr_accessor :terms_agreed
+  validates :terms_agreed, acceptance: { message: "に同意してください" }, on: :create
 
   # OAuth認証元を判別
   def from_oauth?

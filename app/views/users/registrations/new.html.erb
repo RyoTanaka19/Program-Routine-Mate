@@ -11,7 +11,10 @@
     </div>
   <% end %>
 
-  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700 mb-6"><%= t('users.sign_up_title') %></h1>
+  <div class="text-center space-y-2">
+    <h1 class="text-2xl sm:text-3xl font-bold text-green-700"><%= t('users.sign_up_title') %></h1>
+    <p class="text-sm sm:text-base text-gray-600"><%= t('sessions.tagline') %></p>
+  </div>
 
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { multipart: true, autocomplete: "on", data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } }) do |f| %>
     <div class="space-y-6">
@@ -27,7 +30,7 @@
           <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
         </label>
         <div class="relative">
-          <%= f.email_field :email, id: "user_email", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.email_placeholder'), data: { required_fields_target: "field" } %>
+          <%= f.email_field :email, id: "user_email", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", autocomplete: "email", data: { required_fields_target: "field" } %>
         </div>
         <% if resource.errors[:email].any? %>
           <div class="text-red-500 text-xs mt-1">
@@ -47,7 +50,7 @@
           <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
         </label>
         <div class="relative">
-          <%= f.text_field :name, id: "user_name", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.name_placeholder'), data: { required_fields_target: "field" } %>
+          <%= f.text_field :name, id: "user_name", maxlength: User::NAME_MAX_LENGTH, autocomplete: "nickname", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.name_placeholder', count: User::NAME_MAX_LENGTH), data: { required_fields_target: "field" } %>
         </div>
         <% if resource.errors[:name].any? %>
           <div class="text-red-500 text-xs mt-1">
@@ -66,7 +69,7 @@
           <%= t('users.password') %>
           <span class="text-red-500 ml-1">（<%= t('forms.required') %>）</span>
         </label>
-        <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", placeholder: t('users.password_placeholder') %>
+        <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
         <% if resource.errors[:password].any? %>
           <div class="text-red-500 text-xs mt-1">
             <%= resource.errors[:password].join(", ") %>
@@ -92,6 +95,12 @@
         <% end %>
       </div>
 
+      <!-- 規約への同意 -->
+      <label class="flex items-start justify-center gap-2 text-sm text-gray-700">
+        <%= f.check_box :terms_agreed, class: "mt-1 rounded border-gray-300 text-green-700 focus:ring-green-600", data: { required_fields_target: "field" } %>
+        <span><%= link_to "利用規約", terms_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>と<%= link_to "プライバシーポリシー", privacy_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>に同意する</span>
+      </label>
+
       <!-- 送信ボタン -->
       <div>
         <%= f.submit t('users.sign_up_button'), class: "w-full bg-green-700 text-white font-semibold py-3 rounded-lg hover:bg-green-800 transition-colors text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-700", data: { required_fields_target: "submit" } %>
@@ -99,8 +108,10 @@
     </div>
   <% end %>
 
-  <div class="text-center mt-6">
-    <p class="text-gray-600"><%= t('users.already_have_account') %></p>
-    <%= link_to t('users.login_link'), new_user_session_path, class: "text-green-700 hover:underline", data: { action: "click->loading#show" } %>
-  </div>
+  <p class="text-sm text-center text-gray-600">
+    <%= t('users.already_have_account') %>
+    <%= link_to t('users.login_link'), new_user_session_path, class: "text-green-700 font-medium hover:underline", data: { action: "click->loading#show" } %>
+  </p>
+
+  <%= render "shared/google_button", label: t('users.google_sign_up') %>
 </div>

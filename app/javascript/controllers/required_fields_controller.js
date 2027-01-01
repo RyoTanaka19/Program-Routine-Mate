@@ -16,8 +16,12 @@ export default class extends Controller {
 
   check() {
     this.submitTarget.disabled = !this.fieldTargets.every(
-      (field) => field.value.trim() !== '' || this.autofilled(field)
+      (field) => this.filled(field) || this.autofilled(field)
     );
+  }
+
+  filled(field) {
+    return field.type === 'checkbox' ? field.checked : field.value.trim() !== '';
   }
 
   // 自動で入った内容は、利用者が画面に触れるまで読み取れないことがある

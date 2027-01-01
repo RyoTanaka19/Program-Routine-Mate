@@ -63,7 +63,6 @@ ja:
     notifications: '通知'
     profile: 'プロフィール'
     no_notifications: '通知がありません'
-    login_label: 'ログイン'
   notifications:
     new_notification: '新しい通知があります'
     read_more: 'もっと見る'
@@ -402,16 +401,16 @@ ja:
   users:
     sign_up_title: '新規登録'
     email: 'メールアドレス'
-    email_placeholder: 'メールアドレスを入力してください'
     name: 'ユーザー名'
-    name_placeholder: 'ユーザー名を入力してください'
+    name_placeholder: '%{count}文字まで'
     password: 'パスワード'
-    password_placeholder: 'パスワード(6文字以上)'
-    password_confirmation: 'パスワード確認'
-    password_confirmation_placeholder: 'パスワード確認(6文字以上)'
+    password_placeholder: '%{count}文字以上'
+    password_confirmation: 'パスワード（確認用）'
+    password_confirmation_placeholder: 'もう一度、同じパスワードを入力してください'
     sign_up_button: '新規登録'
-    already_have_account: '既にアカウントを持っている？'
+    already_have_account: 'すでにアカウントをお持ちの方は'
     login_link: 'ログイン'
+    google_sign_up: 'Googleで登録'
 
     edit_profile_title: 'プロフィール情報編集'
     attributes:

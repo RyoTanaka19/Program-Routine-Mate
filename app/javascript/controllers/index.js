@@ -13,6 +13,9 @@ application.register('loading', LoadingController);
 import FriendAddModalController from './friend_add_modal_controller';
 application.register('friend-add-modal', FriendAddModalController);
 
+import DropdownController from './dropdown_controller';
+application.register('dropdown', DropdownController);
+
 import PasswordToggleController from './password_toggle_controller';
 application.register('password-toggle', PasswordToggleController);
 
