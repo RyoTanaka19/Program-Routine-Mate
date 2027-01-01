@@ -144,7 +144,7 @@ ja:
 
   devise:
     failure:
-      unauthenticated: 'ログインが必要です。'
+      unauthenticated: 'ログインしてください。'
 
   study_log:
     helper:
@@ -389,6 +389,7 @@ ja:
 
   sessions:
     login_title: 'ログイン'
+    login_failed: 'ログインできませんでした。'
     email_label: 'メールアドレス'
     password_label: 'パスワード'
     login_button: 'ログイン'
@@ -409,6 +410,7 @@ ja:
 
   users:
     sign_up_title: '新規登録'
+    sign_up_failed: '新規登録できませんでした。'
     email: 'メールアドレス'
     name: 'ユーザー名'
     name_placeholder: '%{count}文字まで'

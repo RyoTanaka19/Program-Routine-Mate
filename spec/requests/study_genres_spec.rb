@@ -36,7 +36,7 @@ RSpec.describe "StudyGenres", type: :request do
     it "ログインしていなければ、ログイン画面へ移る" do
       get new_study_genre_path
       expect(response).to redirect_to(new_user_session_path)
-      expect(flash[:alert]).to eq("ログインが必要です。")
+      expect(flash[:alert]).to eq("ログインしてください。")
     end
 
     it "今のジャンルで21日記録すると、新しいジャンルを足す欄が出る" do

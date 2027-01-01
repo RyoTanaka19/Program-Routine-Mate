@@ -1,6 +1,13 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   before_action :authenticate_user!, only: [ :edit, :update ]
 
+  # 登録できなかったときは、通知でも知らせる（理由は入力欄の上に出す）
+  def create
+    super do |user|
+      flash.now[:alert] = t("users.sign_up_failed") unless user.persisted?
+    end
+  end
+
   protected
 
   # チェックの情報が送られてこなければ、同意していないとみなす
