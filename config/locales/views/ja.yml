@@ -6,6 +6,7 @@ ja:
       title: '掲示板詳細'
     new:
       title: '掲示板作成'
-  pagination:
-    previous: '前へ'
-    next: '次へ'
+  views:
+    pagination:
+      previous: '前へ'
+      next: '次へ'

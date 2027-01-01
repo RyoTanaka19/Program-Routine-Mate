@@ -32,9 +32,8 @@ class ContactsController < ApplicationController
     Rails.cache.increment(key, 1, expires_in: period).to_i > max
   end
 
-  # 公開先（Render）では間にCloudflareが入るため、本人の接続元は CF-Connecting-IP で受け取る
   def sender_key
-    "contact:#{current_user&.id || request.headers['CF-Connecting-IP'].presence || request.remote_ip}"
+    "contact:#{current_user&.id || client_ip}"
   end
 
   # 書いた文章を残したまま知らせる

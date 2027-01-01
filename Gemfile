@@ -80,7 +80,8 @@ gem "resend"
 
 gem "redis", "~> 5.0"
 
-gem "ruby-openai"
+# AIの問題を作る（Claude）
+gem "anthropic"
 gem "ransack"
 gem "carrierwave", "~> 3.0"
 gem "fog-aws"

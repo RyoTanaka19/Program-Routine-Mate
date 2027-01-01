@@ -32,11 +32,70 @@ RSpec.describe "ログインまわりの画面", type: :request do
     expect(label.call).to eq("新規登録")
   end
 
-  it "ログインと新規登録のどちらにも、Googleのボタンだけがある" do
-    [ new_user_session_path, new_user_registration_path ].each do |path|
+  it "Googleのボタンは、ログイン画面だけにある" do
+    buttons = -> { Nokogiri::HTML(response.body).css("form[action^='/users/auth/']").map { |f| [ f["action"], f["method"] ] } }
+
+    get new_user_session_path
+    expect(buttons.call).to eq([ [ user_google_oauth2_omniauth_authorize_path, "post" ] ])
+    get new_user_registration_path
+    expect(buttons.call).to be_empty
+  end
+
+  it "タブの名前は画面ごとに違い、日本語のページだと伝える" do
+    {
+      new_user_registration_path => "新規登録", new_user_session_path => "ログイン",
+      new_user_password_path => "パスワードの再設定", terms_path => "利用規約", privacy_path => "プライバシーポリシー",
+      contact_path => "お問い合わせ"
+    }.each do |path, name|
       get path
-      expect(Nokogiri::HTML(response.body).css("form[action^='/users/auth/']").map { |f| [ f["action"], f["method"] ] })
-        .to eq([ [ user_google_oauth2_omniauth_authorize_path, "post" ] ])
+      html = Nokogiri::HTML(response.body)
+      expect(html.title).to eq("#{name} | ProgramRoutineMate")
+      expect(html.at_css("html")["lang"]).to eq("ja")
+    end
+  end
+
+  it "（必須）と書いた欄には、必須の設定もある" do
+    [ new_user_registration_path, new_user_session_path, new_user_password_path, contact_path, edit_user_password_path(reset_password_token: create(:user).send(:set_reset_password_token)) ].each do |path|
+      get path
+      fields = Nokogiri::HTML(response.body).css("main [data-required-fields-target=field]")
+      expect(fields).to be_present
+      expect(fields).to all(satisfy { |field| field.key?("required") })
+    end
+  end
+
+  describe "ログインしたあとの行き先" do
+    let!(:user) { create(:user, email: "taro@example.com") }
+
+    def log_in
+      post user_session_path, params: { user: { email: "taro@example.com", password: "password123" } }
+    end
+
+    it "開こうとしていた画面に戻る" do
+      [ calendar_path(month: "2026-12"), new_study_genre_path ].each do |path|
+        get path
+        expect(response).to redirect_to(new_user_session_path)
+        log_in
+        expect(response).to redirect_to(path)
+        delete destroy_user_session_path
+      end
+    end
+
+    it "パスワードを間違えたあとでも戻れて、2回目からは投稿一覧に移る" do
+      get calendar_path
+      post user_session_path, params: { user: { email: "taro@example.com", password: "wrong-password" } }
+      log_in
+      expect(response).to redirect_to(calendar_path)
+      delete destroy_user_session_path
+      log_in
+      expect(response).to redirect_to(study_logs_path)
+    end
+
+    it "通知の取得・先読み・送信だけでは、行き先にしない" do
+      get latest_notifications_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      get calendar_path, headers: { "X-Sec-Purpose" => "prefetch" }
+      patch read_all_notifications_path
+      log_in
+      expect(response).to redirect_to(study_logs_path)
     end
   end
 

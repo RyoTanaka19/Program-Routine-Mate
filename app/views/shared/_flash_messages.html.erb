@@ -12,7 +12,7 @@
       onmouseenter="clearTimeout(window.flashTimeout)" onmouseleave="startFlashTimeout()"
       >
       
-      <span class="flex-grow break-words"><%= message %></span>
+      <span class="whitespace-pre-line flex-grow break-words"><%= message %></span>
       
       <button 
         onclick="this.parentElement.remove();" 
@@ -26,6 +26,7 @@
 
   <script>
     function startFlashTimeout() {
+      clearTimeout(window.flashTimeout); // 前の画面で始めた分が残っていると、新しい通知まで早く消えてしまう
       window.flashTimeout = setTimeout(() => {
         document.querySelectorAll('#flash_messages_container .fade-out').forEach(el => {
           el.classList.add('slide-out-right');

@@ -129,11 +129,4 @@ class StudyGenresController < ApplicationController
   def study_genre_params
     params.require(:study_genre).permit(:name)
   end
-
-  # Deviseを使っていない場合は以下も実装
-  def authenticate_user!
-    unless current_user
-      redirect_to new_user_session_path, alert: t("devise.failure.unauthenticated")
-    end
-  end
 end

@@ -17,6 +17,8 @@ export default class extends Controller {
   }
 
   show(open) {
+    // 中を選んでいる途中で閉じたら、ボタンに戻す（キーボードで使う人が、今の場所を見失わないように）
+    if (!open && this.menuTarget.contains(document.activeElement)) this.buttonTarget.focus();
     this.menuTarget.classList.toggle('hidden', !open);
     this.buttonTarget.setAttribute('aria-expanded', open);
   }

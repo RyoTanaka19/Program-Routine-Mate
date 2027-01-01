@@ -6,7 +6,7 @@ class Notification < ApplicationRecord
   SOURCES = {
     "StudyComment" => [ :user, :study_log ],
     "StudyLike" => [ :user, :study_log ],
-    "UserStudyBadge" => [ :study_badge ]
+    "UserStudyBadge" => [ :study_badge, :study_genre ]
   }.freeze
 
   belongs_to :user
@@ -35,15 +35,22 @@ class Notification < ApplicationRecord
     source_type == "UserStudyBadge"
   end
 
-  def message
-    return I18n.t("notifications.messages.badge", name: source.study_badge.name) if badge?
+  def comment?
+    source_type == "StudyComment"
+  end
 
-    key = source_type == "StudyComment" ? :comment : :like
-    I18n.t("notifications.messages.#{key}", name: source.user.name, content: source.study_log.content.truncate(30))
+  def message
+    if badge?
+      text = I18n.t("notifications.messages.badge", name: source.study_badge.name)
+      return source.study_genre ? I18n.t("notifications.messages.in_genre", genre: source.study_genre.display_name, text: text) : text
+    end
+
+    key = comment? ? :comment : :like
+    I18n.t("notifications.messages.#{key}", name: source.user.name, content: source.study_log.content.truncate(16, omission: "…"))
   end
 
   # コメントの中身
   def detail
-    source.text.truncate(60) if source_type == "StudyComment"
+    source.text.truncate(60) if comment?
   end
 end

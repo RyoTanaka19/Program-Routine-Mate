@@ -1,8 +1,9 @@
+<% title "パスワードの再設定" %>
 <% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
 <div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
   <div class="text-center space-y-3">
-    <h1 class="text-2xl sm:text-3xl font-bold text-green-700">パスワードをお忘れですか？</h1>
-    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">ご登録のメールアドレスに、パスワードを決め直すためのメールをお送りします。</p>
+    <h1 class="text-xl sm:text-3xl font-bold text-green-700"><span class="inline-block">パスワードを</span><span class="inline-block">お忘れですか？</span></h1>
+    <p class="text-sm sm:text-base text-gray-600 leading-relaxed"><span class="inline-block">ご登録のメールアドレスに、</span><span class="inline-block">再設定のメールをお送りします。</span></p>
   </div>
 
   <%= form_for(resource, as: resource_name, url: password_path(resource_name),
@@ -11,7 +12,7 @@
 
     <div>
       <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('users.email') %>
-      <%= f.email_field :email, autofocus: true, autocomplete: "email",
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true,
             class: "w-full border border-gray-300 rounded-lg p-3 text-base focus:ring-2 focus:ring-green-600 focus:outline-none",
             data: { required_fields_target: "field" } %>
     </div>

@@ -1,0 +1,15 @@
+<%# 通知の種類が、文を読まなくても分かる絵（コメント＝吹き出し、いいね＝ハート、バッジ＝メダル） %>
+<% color = { "StudyComment" => "text-green-700 bg-green-100", "StudyLike" => "text-red-600 bg-red-100", "UserStudyBadge" => "text-yellow-700 bg-yellow-100" }.fetch(type) %>
+<span class="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center <%= color %>" data-icon="<%= type %>">
+  <svg class="w-5 h-5" fill="<%= type == 'StudyLike' ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+    <% case type %>
+    <% when "StudyComment" %>
+      <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    <% when "StudyLike" %>
+      <path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z"></path>
+    <% when "UserStudyBadge" %>
+      <circle cx="12" cy="9" r="6"></circle>
+      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"></path>
+    <% end %>
+  </svg>
+</span>

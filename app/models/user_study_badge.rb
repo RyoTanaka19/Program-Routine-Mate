@@ -3,6 +3,7 @@ class UserStudyBadge < ApplicationRecord
 
   belongs_to :user
   belongs_to :study_badge
+  belongs_to :study_genre, optional: true # どのジャンルでもらったか
 
   private
 

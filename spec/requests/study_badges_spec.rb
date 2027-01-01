@@ -10,7 +10,7 @@ RSpec.describe "学習バッジ", type: :request do
   end
 
   def badges
-    page.css("[data-badge]").to_h { |li| [ li["data-badge"].to_i, li["data-earned"] == "true" ] }
+    page.css("#current_badges [data-badge]").to_h { |li| [ li["data-badge"].to_i, li["data-earned"] == "true" ] }
   end
 
   it "0個のときは、目標をすべて見せて、ジャンル決めへ案内する" do
@@ -31,13 +31,43 @@ RSpec.describe "学習バッジ", type: :request do
     get study_badges_path
     expect(badges).to eq(1 => true, 3 => true, 7 => false, 14 => false, 21 => false)
     expect(page.at_css("[data-badge='7']").text).to include("あと3日")
-    expect(page.at_css("section").text).not_to include("今日の記録を書く")
+    expect(page.title).to eq("学習バッジ | ProgramRoutineMate")
+    expect(page.at_css("#current_badges").text.squish).to include("#{genre.display_name}：4日目", "次のバッジまで、あと3日")
   end
 
   it "前にもらった2日のバッジは、持っている人にだけ見せる" do
-    old = StudyBadge.create!(name: "2日学習記録達成!", description: "説明", icon: "icon2.png")
-    user.user_study_badges.create!(study_badge: old, earned_at: Time.current)
+    old = StudyBadge.create!(name: "2日達成", description: "説明", icon: "icon2.png")
+    user.user_study_badges.create!(study_badge: old, study_genre: create(:study_genre, user: user), earned_at: Time.current)
     get study_badges_path
     expect(badges.keys).to eq([ 1, 2, 3, 7, 14, 21 ])
+  end
+
+  it "今日の記録がまだなら、書くボタンをいつも出す" do
+    genre = create(:study_genre, user: user)
+    create(:study_log, user: user, study_genre: genre, date: Time.zone.yesterday)
+    get study_badges_path
+    expect(page.at_css("#current_badges a[href='#{new_study_log_path}']")).to be_present
+
+    create(:study_log, user: user, study_genre: genre, date: Time.zone.today)
+    get study_badges_path
+    expect(page.at_css("#current_badges a")).to be_nil
+    expect(page.at_css("#current_badges").text).to include("今日の記録ができました")
+  end
+
+  it "21日達成したら次のジャンルへ案内し、次のジャンルでは1日目からもらえる。前のバッジも残る" do
+    first = create(:study_genre, user: user, name: "HyperText_Markup_Language", created_at: 2.months.ago)
+    21.times { |i| create(:study_log, user: user, study_genre: first, date: 30.days.ago.to_date + i) }
+    get study_badges_path
+    expect(page.at_css("#current_badges").text).to include("21日達成！", "すべてのバッジがそろいました")
+    expect(page.at_css("#current_badges a[href='#{new_study_genre_path}']").text).to include("次のジャンルを決める")
+
+    second = create(:study_genre, user: user, name: "Ruby")
+    create(:study_log, user: user, study_genre: second, date: Time.zone.today)
+    get study_badges_path
+    expect(badges).to eq(1 => true, 3 => false, 7 => false, 14 => false, 21 => false)
+    past = page.at_css("[data-past-genre='#{first.id}']")
+    expect(past.text).to include("HTML")
+    expect(past.css("[data-earned='true']").size).to eq(5)
+    expect(user.notifications.newest.first.message).to eq("Rubyの「はじめの一歩」バッジを獲得しました！")
   end
 end

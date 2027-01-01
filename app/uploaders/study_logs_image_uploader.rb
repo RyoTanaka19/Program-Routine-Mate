@@ -1,5 +1,10 @@
 class StudyLogsImageUploader < CarrierWave::Uploader::Base
   include CarrierWave::MiniMagick
+  include PhotoPrivacy
+
+  CONTENT_TYPES = %w[ image/jpeg image/png image/gif ].freeze
+  TYPE_NAMES = "JPEG・PNG・GIF".freeze # 画面に出す名前
+  MAX_SIZE = 10.megabytes
 
 
   def store_dir
@@ -17,5 +22,15 @@ class StudyLogsImageUploader < CarrierWave::Uploader::Base
   end
 
 
-  process resize_to_limit: [ 300, 200 ]
+  def content_type_allowlist
+    CONTENT_TYPES
+  end
+
+  def size_range
+    0..MAX_SIZE
+  end
+
+
+  # コードの写真の文字が読める大きさで残す
+  process resize_to_limit: [ 1600, 1600 ]
 end

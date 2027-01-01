@@ -3,15 +3,16 @@ class UsersController < ApplicationController
 
   def show
     @user = User.find(params[:id]) # ユーザーが見つからなければ例外が発生
-    @study_logs = @user.study_logs
+    @study_logs = @user.study_logs.newest.page(params[:page]).per(10)
     @editing = params[:edit] if @user == current_user
   rescue ActiveRecord::RecordNotFound
     redirect_to(root_path, alert: t("users.not_found"))
   end
 
-  # 今週、一緒に学習している仲間
+  # 今週学習した人
   def companions
     @companions = WeeklyCompanions.new(page: params[:page])
+    @recorded_today = current_user.study_logs.exists?(date: Time.zone.today)
   end
 
   # 退会の確認画面

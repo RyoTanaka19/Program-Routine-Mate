@@ -1,3 +1,4 @@
+<% title t('users.sign_up_title') %>
 <% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
 <div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
   <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('users.sign_up_title') %></h1>
@@ -10,7 +11,7 @@
       <div>
         <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('users.email') %>
         <div class="relative">
-          <%= f.email_field :email, id: "user_email", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", autocomplete: "email", data: { required_fields_target: "field" } %>
+          <%= f.email_field :email, id: "user_email", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", autocomplete: "email", required: true, data: { required_fields_target: "field" } %>
         </div>
       </div>
 
@@ -18,7 +19,7 @@
       <div>
         <%= render "shared/field_label", field_id: "user_name", icon: :user, text: t('users.name') %>
         <div class="relative">
-          <%= f.text_field :name, id: "user_name", maxlength: User::NAME_MAX_LENGTH, autocomplete: "nickname", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.name_placeholder', count: User::NAME_MAX_LENGTH), data: { required_fields_target: "field" } %>
+          <%= f.text_field :name, id: "user_name", maxlength: User::NAME_MAX_LENGTH, autocomplete: "nickname", required: true, class: "border border-gray-300 rounded-lg p-3 w-full text-base placeholder-gray-500 focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.name_placeholder', count: User::NAME_MAX_LENGTH), data: { required_fields_target: "field" } %>
         </div>
       </div>
 
@@ -35,9 +36,9 @@
       </div>
 
       <!-- 規約への同意 -->
-      <label class="flex items-start justify-center gap-2 text-sm text-gray-700">
-        <%= f.check_box :terms_agreed, class: "mt-1 rounded border-gray-300 text-green-700 focus:ring-green-600", data: { required_fields_target: "field" } %>
-        <span><%= link_to "利用規約", terms_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>と<%= link_to "プライバシーポリシー", privacy_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>に同意する</span>
+      <label class="flex items-start justify-center gap-2 text-sm text-gray-700 cursor-pointer">
+        <%= f.check_box :terms_agreed, required: true, class: "w-5 h-5 flex-shrink-0 rounded border-gray-300 text-green-700 focus:ring-green-600", data: { required_fields_target: "field" } %>
+        <span><%= link_to "利用規約", terms_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>と<%= link_to "プライバシーポリシー", privacy_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %><span class="inline-block">に同意する</span></span>
       </label>
 
       <!-- 送信ボタン -->
@@ -51,6 +52,4 @@
     <%= t('users.already_have_account') %>
     <%= link_to t('users.login_link'), new_user_session_path, class: "text-green-700 font-medium hover:underline", data: { action: "click->loading#show" } %>
   </p>
-
-  <%= render "shared/google_button", label: t('users.google_sign_up') %>
 </div>

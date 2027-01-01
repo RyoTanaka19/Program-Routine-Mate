@@ -6,9 +6,7 @@
     </h2>
 
     <!-- 問題文 -->
-    <div class="bg-green-50 p-6 rounded-md text-left whitespace-pre-wrap break-words overflow-auto mb-8 text-base sm:text-lg font-mono leading-relaxed max-h-[28rem] shadow-inner border border-green-200">
-      <%= @study_challenge.question_text %>
-    </div>
+    <div class="bg-green-50 p-6 rounded-md text-left whitespace-pre-wrap break-words overflow-auto mb-8 text-base sm:text-lg font-mono leading-relaxed max-h-[28rem] shadow-inner border border-green-200"><%= @study_challenge.question_body %></div>
 
     <%= form_with model: @study_answer, url: submit_answer_study_log_study_challenge_study_answers_path(@study_challenge.study_log, @study_challenge), method: :post, local: true do |f| %>
 
@@ -29,11 +27,11 @@
           <%= t('study_answers.answer_page.select_prompt') %>
         </p>
 
-        <div class="flex flex-col items-start gap-4 max-w-xs mx-auto <%= 'border border-red-500 p-2 rounded' if @study_answer.errors[:user_answer].any? %>">
+        <div class="flex flex-col items-start gap-4 max-w-md mx-auto <%= 'border border-red-500 p-2 rounded' if @study_answer.errors[:user_answer].any? %>">
           <% @study_challenge.choices.each do |key, description| %>
-            <label class="flex items-center gap-3 cursor-pointer select-none" for="user_answer_<%= key %>">
-              <%= f.radio_button :user_answer, key, class: "accent-green-500 w-5 h-5", id: "user_answer_#{key}" %>
-              <span class="text-base sm:text-lg">
+            <label class="flex items-start gap-3 text-left cursor-pointer select-none" for="user_answer_<%= key %>">
+              <%= f.radio_button :user_answer, key, class: "accent-green-500 w-5 h-5 mt-1 flex-shrink-0", id: "user_answer_#{key}" %>
+              <span class="min-w-0 text-base sm:text-lg break-words">
                 <strong><%= key %>.</strong> <%= description %>
               </span>
             </label>

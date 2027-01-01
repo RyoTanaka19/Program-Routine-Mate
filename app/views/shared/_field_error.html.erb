@@ -1,0 +1,4 @@
+<%# 入力の間違いを、その欄のすぐ下に出す %>
+<% if record.errors[attribute].any? %>
+  <p role="alert" class="text-red-600 text-xs mt-1"><%= record.errors.full_messages_for(attribute).join("、") %></p>
+<% end %>

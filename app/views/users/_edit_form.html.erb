@@ -8,7 +8,7 @@
   behavior = {}
   if field == "profile_image"
     submit_data = { image_input_target: "submit" }
-    behavior = { controller: "image-input", image_input_types_value: ProfileImageUploader::CONTENT_TYPES,
+    behavior = { controller: "image-input", image_input_types_value: ProfileImageUploader::CONTENT_TYPES, image_input_type_names_value: ProfileImageUploader::TYPE_NAMES,
                  image_input_max_bytes_value: ProfileImageUploader::MAX_SIZE, image_input_saved_value: user.profile_image? }
   elsif needs_password || field == "name"
     submit_data = { required_fields_target: "submit" }
@@ -18,14 +18,15 @@
 
 <%= form_for form_user, as: :user, url: user_registration_path,
       html: { method: :put, multipart: true, class: "space-y-4 text-left", id: "edit_#{field}",
-              data: { turbo_frame: "_top" }.merge(behavior) } do |f| %>
+              data: { turbo_frame: "_top", profile_edit_target: "form", label: t("users.profile.fields.#{field}"), unsaved: form_user.errors.any? || nil }.merge(behavior) } do |f| %>
   <%= hidden_field_tag :field, field, id: nil %>
 
   <%= render "shared/form_errors", record: form_user %>
 
   <% case field %>
   <% when "profile_image" %>
-    <%= render "users/image_input", f: f, user: user %>
+    <%= render "shared/image_input", f: f, record: user, field: :profile_image, url: user.profile_image? ? user.profile_image.url : nil, round: true,
+          rule: t('users.profile.image_rule', types: ProfileImageUploader::TYPE_NAMES, size: ProfileImageUploader::MAX_SIZE / 1.megabyte) %>
   <% when "name" %>
     <div>
       <%= render "shared/field_label", field_id: "user_name", icon: :user, text: t('users.profile.fields.name') %>
@@ -61,7 +62,7 @@
 
   <div class="flex flex-wrap gap-3">
     <%= f.submit t('users.profile.save'), class: "#{button} bg-green-700 text-white hover:bg-green-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed", data: submit_data %>
-    <%= link_to t('users.profile.cancel'), user_path(user), class: "#{button} border border-gray-300 text-gray-700 hover:bg-gray-50" %>
+    <%= link_to t('users.profile.cancel'), user_path(user), data: { profile_edit_cancel: true }, class: "#{button} border border-gray-300 text-gray-700 hover:bg-gray-50" %>
   </div>
 <% end %>
 

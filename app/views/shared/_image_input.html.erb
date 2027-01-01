@@ -1,23 +1,29 @@
-<%# プロフィール画像を選ぶ欄（image_input_controller.js が動かす） %>
-<% saved = user.profile_image? %>
+<%# 画像を1枚選ぶ欄（image_input_controller.js が動かす。プロフィール画像と、学習の記録で共通） %>
+<%
+  removed = record.public_send("remove_#{field}").to_s == "1" # 外したあとで、保存できずに出し直したとき
+  saved = record.public_send("#{field}?") && !removed
+  name = record.class.human_attribute_name(field)
+  input_id = "#{record.model_name.param_key}_#{field}"
+  shape = round ? "w-24 h-24 rounded-full object-cover" : "max-w-full sm:max-w-xs max-h-60 rounded-lg object-contain"
+%>
 <% small_button = "block w-full px-4 py-2 text-sm text-center font-bold rounded-lg border bg-white cursor-pointer" %>
-<div role="group" aria-label="<%= t('users.profile.fields.profile_image') %>">
-  <%= f.file_field :profile_image, accept: ProfileImageUploader::CONTENT_TYPES.join(","), class: "sr-only peer",
-        "aria-label": t('users.profile.fields.profile_image'), data: { image_input_target: "input", action: "change->image-input#choose" } %>
-  <%= f.hidden_field :remove_profile_image, value: "0", data: { image_input_target: "remove" } %>
+<div role="group" aria-label="<%= name %>">
+  <%= f.file_field field, accept: record.public_send(field).class::CONTENT_TYPES.join(","), class: "sr-only peer",
+        "aria-label": name, data: { image_input_target: "input", action: "change->image-input#choose" } %>
+  <%= f.hidden_field "remove_#{field}", value: removed ? "1" : "0", data: { image_input_target: "remove" } %>
 
   <div data-image-input-target="chosen" class="rounded-lg peer-focus:ring-2 peer-focus:ring-green-600 <%= 'hidden' unless saved %>">
-    <div class="flex items-center justify-center gap-5 py-2">
-      <%= image_tag saved ? user.profile_image.url : "default_study_logs_image.png", alt: "選んだ画像", class: "w-24 h-24 flex-shrink-0 rounded-full border border-gray-300 object-cover", data: { image_input_target: "preview" } %>
+    <div class="flex flex-wrap items-center justify-center gap-5 py-2">
+      <%= image_tag url || "default_user_icon.svg", alt: "選んだ画像", class: "#{shape} border border-gray-300", data: { image_input_target: "preview" } %>
       <div class="space-y-2">
-        <label for="user_profile_image" class="<%= small_button %> border-green-700 text-green-700 hover:bg-green-50"><%= t('users.profile.change_image') %></label>
+        <label for="<%= input_id %>" class="<%= small_button %> border-green-700 text-green-700 hover:bg-green-50"><%= t('users.profile.change_image') %></label>
         <button type="button" data-action="image-input#clear" class="<%= small_button %> border-gray-400 text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-green-600"><%= t('users.profile.remove_image') %></button>
       </div>
     </div>
   </div>
 
   <div data-image-input-target="empty" class="rounded-lg peer-focus:ring-2 peer-focus:ring-green-600 <%= 'hidden' if saved %>">
-    <label for="user_profile_image" data-action="dragover->image-input#dragOver dragleave->image-input#dragLeave drop->image-input#drop"
+    <label for="<%= input_id %>" data-action="dragover->image-input#dragOver dragleave->image-input#dragLeave drop->image-input#drop"
            class="flex flex-col items-center justify-center gap-1 px-4 py-8 text-center rounded-lg border-2 border-dashed border-gray-400 cursor-pointer hover:bg-gray-50">
       <svg class="w-7 h-7 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
@@ -28,7 +34,7 @@
       <span class="font-bold text-gray-700 pointer-events-none">
         <span class="sm:hidden"><%= t('users.profile.tap_to_add') %></span><span class="hidden sm:inline"><%= t('users.profile.drag_to_add') %></span>
       </span>
-      <span class="text-sm text-gray-600 pointer-events-none"><%= t('users.profile.image_rule') %></span>
+      <span class="text-sm text-gray-600 pointer-events-none"><%= rule %></span>
     </label>
   </div>
 

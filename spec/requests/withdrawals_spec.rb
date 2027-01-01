@@ -77,4 +77,12 @@ RSpec.describe "退会", type: :request do
     get user_path(user)
     expect(Nokogiri::HTML(response.body).css(link).size).to eq(1)
   end
+
+  it "ほかの人が書いたコメントも消えることを、前もって伝える" do
+    sign_in user
+    get confirm_withdrawal_user_path(user)
+    page = Nokogiri::HTML(response.body)
+    expect(page.title).to eq("退会 | ProgramRoutineMate")
+    expect(page.at_css("main").text).to include("自分の投稿に付いた、ほかの人のコメントといいね")
+  end
 end

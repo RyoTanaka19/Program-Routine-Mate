@@ -1,4 +1,4 @@
-<tr id="study_comment_<%= study_comment.id %>">
+<tr id="study_comment_<%= study_comment.id %>" class="scroll-mt-64 md:scroll-mt-28">
   <td>
     <div class="flex items-start space-x-4 my-4">
       <!-- プロフィール画像 -->
@@ -7,13 +7,13 @@
         <% if comment_user.present? %>
           <%= link_to user_path(comment_user) do %>
             <%= image_tag(
-              comment_user.profile_image? ? comment_user.profile_image.url : asset_path("default_study_logs_image.png"),
+              user_icon(comment_user),
               class: "w-12 h-12 rounded-full object-cover"
             ) %>
           <% end %>
         <% else %>
           <%= image_tag(
-            asset_path("default_study_logs_image.png"),
+            user_icon(nil),
             class: "w-12 h-12 rounded-full object-cover"
           ) %>
         <% end %>

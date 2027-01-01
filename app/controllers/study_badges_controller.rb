@@ -2,6 +2,7 @@ class StudyBadgesController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @badges = StudyBadgeService.new(current_user).items
+    @current, *@past = StudyBadgeService.cards(current_user)
+    @recorded_today = current_user.study_logs.exists?(date: Time.zone.today)
   end
 end

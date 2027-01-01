@@ -6,6 +6,11 @@ module ApplicationHelper
     end
   end
 
+  # プロフィール画像（決めていない人は、人の形の絵）
+  def user_icon(user)
+    user&.profile_image? ? user.profile_image.url : "default_user_icon.svg"
+  end
+
   def default_meta_tags
     {
       site: "ProgramRoutineMate",

@@ -4,11 +4,11 @@ import { Controller } from '@hotwired/stimulus';
 // 外すときは画面から消すだけで、保存した画像は「保存する」を押したときにサーバーで消す
 export default class extends Controller {
   static targets = ['input', 'remove', 'empty', 'chosen', 'preview', 'error', 'submit'];
-  static values = { types: Array, maxBytes: Number, saved: Boolean };
+  static values = { types: Array, typeNames: String, maxBytes: Number, saved: Boolean };
 
   connect() {
     this.file = null;
-    this.submitTarget.disabled = true; // 何も変えていないうちは、保存できない
+    this.allowSubmit(false); // 何も変えていないうちは、保存できない
   }
 
   disconnect() {
@@ -41,7 +41,7 @@ export default class extends Controller {
     this.removeTarget.value = '1';
     this.chosenTarget.classList.add('hidden');
     this.emptyTarget.classList.remove('hidden');
-    this.submitTarget.disabled = !this.savedValue; // 保存した画像がなければ、消すものもない
+    this.allowSubmit(this.savedValue); // 保存した画像がなければ、消すものもない
     this.inputTarget.focus();
   }
 
@@ -62,13 +62,18 @@ export default class extends Controller {
     this.previewTarget.src = this.url;
     this.emptyTarget.classList.add('hidden');
     this.chosenTarget.classList.remove('hidden');
-    this.submitTarget.disabled = false;
+    this.allowSubmit(true);
   }
 
   problem(file) {
-    if (!this.typesValue.includes(file.type)) return 'JPEG・PNGの画像を選んでください';
-    if (file.size > this.maxBytesValue) return '2MBまでの画像を選んでください';
+    if (!this.typesValue.includes(file.type)) return `${this.typeNamesValue}の画像を選んでください`;
+    if (file.size > this.maxBytesValue) return `${this.maxBytesValue / 1024 / 1024}MBまでの画像を選んでください`;
     return '';
+  }
+
+  // 画像だけを変える画面では、変えたときに保存できるようにする（ほかの欄もある画面では、何もしない）
+  allowSubmit(allowed) {
+    if (this.hasSubmitTarget) this.submitTarget.disabled = !allowed;
   }
 
   // ドラッグした画像も、ふつうに選んだときと同じように送れるようにする

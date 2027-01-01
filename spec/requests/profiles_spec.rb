@@ -109,7 +109,7 @@ RSpec.describe "マイページでの編集", type: :request do
     allow(Devise).to receive(:mailer_sender).and_return("from@example.com")
     user.update!(provider: "google_oauth2", uid: "1")
     get user_path(user, edit: "email")
-    expect(response.body).to include("パスワードを決めるメールを送る")
+    expect(response.body).to include("パスワード設定")
 
     post user_password_path, params: { user: { email: user.email } }
     expect(response).to redirect_to(user_path(user))
@@ -127,16 +127,56 @@ RSpec.describe "マイページでの編集", type: :request do
     expect(response).to redirect_to(user_path(user))
   end
 
-  it "21日チャレンジの日数と、投稿がないときの次の一歩を見せる" do
+  it "投稿がないときは、次の一歩を見せる" do
     get user_path(user)
     expect(page.at_css("main a[href='#{new_study_genre_path}']").text).to include("ジャンルを決める")
 
-    genre = create(:study_genre, user: user)
+    create(:study_genre, user: user)
     get user_path(user)
     expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("今日の記録を書く")
+  end
 
-    5.times { |i| create(:study_log, user: user, study_genre: genre, date: Date.new(2027, 1, 1 + i)) }
+  it "投稿は、学習した日の新しい順に10件ずつ、日付とジャンルを添えて出す" do
+    genre = create(:study_genre, user: user)
+    12.times { |i| create(:study_log, user: user, study_genre: genre, content: "記録#{i + 1}", date: Date.new(2027, 1, 12) - i) }
+    posts = -> { page.css("#profile_posts li").map { |li| li.css("span").map { |span| span.text.strip } } }
+
     get user_path(user)
-    expect(page.at_css("#profile_challenge").text).to include("21日中、5日目")
+    expect(posts.call.size).to eq(10)
+    expect(posts.call.first).to eq([ "2027年01月12日(火)・#{genre.display_name}", "記録1" ])
+    expect(page.css("#profile_posts nav").text).to include("次へ")
+    get user_path(user, page: 2)
+    expect(posts.call.map(&:last)).to eq([ "記録11", "記録12" ])
+
+    # 保存できなかった画面のリンクに、入力したパスワードが入らない
+    save("password", password: "secret-input1", password_confirmation: "different1", current_password: "password123")
+    links = page.css("#profile_posts nav a").map { |a| a["href"] }
+    expect(links).to all(start_with(user_path(user)))
+    expect(links.join).not_to match(/secret|password|field/)
+  end
+
+  it "「保存して次の編集」を選ぶと、保存したあとに次の項目を開く" do
+    put user_registration_path, params: { field: "name", next: "email", user: { name: "はなこ" } }
+    expect(response).to redirect_to(user_path(user, edit: "email"))
+    expect(user.reload.name).to eq("はなこ")
+
+    put user_registration_path, params: { field: "name", next: "admin", user: { name: "はなこ" } }
+    expect(response).to redirect_to(user_path(user))
+  end
+
+  it "タブの名前は、自分とほかの人で変わる" do
+    get user_path(user)
+    expect(page.title).to eq("マイページ | ProgramRoutineMate")
+    other = create(:user, name: "太郎")
+    get user_path(other)
+    expect(page.title).to eq("太郎さんのプロフィール | ProgramRoutineMate")
+  end
+
+  it "画像のない人は人の形の絵で、メニューはキーボードでも開けるボタンになっている" do
+    get user_path(user)
+    expect(page.at_css("#profile_profile_image img")["src"]).to include("default_user_icon")
+    button = page.at_css("button[aria-controls='user-menu']")
+    expect(button.text.strip).to eq("メニュー")
+    expect(page.css("#user-menu a").map(&:text)).to eq([ "マイページ", "学習バッジ", "今週学習した人", "ログアウト" ])
   end
 end

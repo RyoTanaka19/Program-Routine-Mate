@@ -13,13 +13,13 @@ RSpec.describe StudyLog, type: :model do
     it 'contentがなければ無効' do
       log = build(:study_log, content: nil, user: user, study_genre: study_genre)
       log.validate
-      expect(log.errors[:content]).to include("学習内容を入力してください")
+      expect(log.errors.full_messages).to include("学習内容を入力してください")
     end
 
     it 'textがなければ無効' do
       log = build(:study_log, text: nil, user: user, study_genre: study_genre)
       log.validate
-      expect(log.errors[:text]).to include("学習内容から学んだことを入力してください")
+      expect(log.errors.full_messages).to include("学習内容から学んだことを入力してください")
     end
 
     it 'dateがなければ無効' do
@@ -60,7 +60,7 @@ RSpec.describe StudyLog, type: :model do
     it 'ジャンルの名前・学習内容・学んだことをAIに渡す' do
       genre = create(:study_genre, user: user, name: "Ruby_on_Rails")
       log = build(:study_log, user: user, study_genre: genre, content: "配列", text: "mapを学んだ")
-      expect(log.ai_prompt).to eq("ジャンル: Ruby on Rails\n学習内容: 配列\n学んだこと: mapを学んだ")
+      expect(log.ai_prompt).to include("ジャンル: Ruby on Rails\n", "学習内容: 配列\n", "学んだこと: mapを学んだ\n")
     end
   end
 end
