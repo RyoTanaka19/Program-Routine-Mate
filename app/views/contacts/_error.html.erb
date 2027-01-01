@@ -1,0 +1,3 @@
+<% if @contact.errors[attribute].any? %>
+  <p class="text-red-500 text-xs mt-1"><%= @contact.errors.full_messages_for(attribute).join("、") %></p>
+<% end %>

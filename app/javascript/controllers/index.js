@@ -13,6 +13,9 @@ application.register('loading', LoadingController);
 import DropdownController from './dropdown_controller';
 application.register('dropdown', DropdownController);
 
+import CharacterCountController from './character_count_controller';
+application.register('character-count', CharacterCountController);
+
 import HeatmapController from './heatmap_controller';
 application.register('heatmap', HeatmapController);
 

@@ -1,4 +1,17 @@
 ja:
+  activemodel:
+    attributes:
+      contact:
+        name: 'お名前'
+        email: 'メールアドレス'
+        message: 'お問い合わせ内容'
+
+  contacts:
+    sent: 'お問い合わせを送信しました'
+    too_many: '送信の回数が多すぎます。1分ほど待ってから、もう一度お試しください。'
+    daily_limit: '1日に受け付けられるお問い合わせの数が、上限に達しました。明日以降に、もう一度お試しください。'
+    failed: 'お問い合わせを送信できませんでした。時間をおいて、もう一度お試しください。'
+
   defaults:
     anonymous: '匿名'
     no_content: '内容なし'
