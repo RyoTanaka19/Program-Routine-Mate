@@ -56,10 +56,6 @@ class StudyGenre < ApplicationRecord
     continuous_days >= REQUIRED_DAYS
   end
 
-  def study_log_count
-    study_logs.count
-  end
-
   # 記録した日数（休んでも減らない）
   def continuous_days
     study_logs.select(:date).distinct.count

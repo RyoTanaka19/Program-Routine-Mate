@@ -63,14 +63,7 @@
       <%# ページを変えても、左で編集している内容が消えないように、一覧だけを入れ替える %>
       <%= turbo_frame_tag "profile_posts", class: "block", autoscroll: true, data: { autoscroll_block: "start", turbo_action: "advance" } do %>
         <ul class="mt-6 space-y-3 scroll-mt-64 md:scroll-mt-28">
-          <% @study_logs.each do |study_log| %>
-            <li>
-              <%= link_to study_log_path(study_log), data: { turbo_frame: "_top" }, class: "block p-4 rounded-lg border border-gray-200 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600" do %>
-                <span class="block text-xs text-gray-600"><%= [ (l(study_log.date, format: :long) if study_log.date), study_log.study_genre.display_name ].compact.join("・") %></span>
-                <span class="block mt-1 text-green-700 font-bold break-words"><%= study_log.content %></span>
-              <% end %>
-            </li>
-          <% end %>
+          <%= render partial: "study_logs/row", collection: @study_logs, as: :study_log, locals: { show_genre: true } %>
         </ul>
         <%# 保存できずに出し直した画面でも、入力した内容がリンクに入らないようにする %>
         <%= paginate @study_logs, params: { controller: "/users", action: "show", id: @user.id, user: nil, field: nil, next: nil, edit: nil } %>

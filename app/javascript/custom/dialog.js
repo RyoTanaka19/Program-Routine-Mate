@@ -82,6 +82,3 @@ function element(tag, properties) {
 document.addEventListener('turbo:before-cache', () => {
   document.querySelectorAll('.app-dialog').forEach((dialog) => dialog.remove());
 });
-
-// 画面のHTMLの中に書いたプログラムからも使えるようにする
-window.showDialog = showDialog;

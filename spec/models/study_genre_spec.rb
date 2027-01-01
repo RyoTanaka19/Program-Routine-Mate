@@ -36,13 +36,4 @@ RSpec.describe StudyGenre, type: :model do
       expect(genre.errors[:name]).to include("は一覧にありません")
     end
   end
-
-  describe '#study_log_count' do
-    it '関連するstudy_logsの数を返すこと' do
-      genre = create(:study_genre, user: user)
-      create_list(:study_log, 3, study_genre: genre, user: user)
-
-      expect(genre.study_log_count).to eq(3)
-    end
-  end
 end
