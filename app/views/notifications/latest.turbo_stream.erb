@@ -1,0 +1,10 @@
+<%= turbo_stream.replace "notification-count" do %>
+  <%= render "notifications/count", count: current_user.notifications.unread.count %>
+<% end %>
+<%= turbo_stream.update "notification-list" do %>
+  <% if @notifications.any? %>
+    <ul class="divide-y divide-gray-200"><%= render partial: "notifications/item", collection: @notifications, as: :notification %></ul>
+  <% else %>
+    <p class="p-4 text-gray-600"><%= t('notifications.empty') %></p>
+  <% end %>
+<% end %>

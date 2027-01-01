@@ -38,7 +38,7 @@ RSpec.describe StudyBadgeService do
   it "同じ日に何度記録しても、バッジも通知も増えない" do
     3.times { record(Date.new(2027, 1, 1)) }
     expect(user.study_badges.count).to eq(1)
-    expect(BadgeNotificationJob).to have_been_enqueued.once.with(user.study_badges.first.id, user.id)
+    expect(user.notifications.map(&:message)).to eq([ "「初めての学習記録達成!」バッジを獲得しました！" ])
   end
 
   it "ほかの人と同じバッジを使い回す" do

@@ -12,13 +12,6 @@ ja:
     daily_limit: '1日に受け付けられるお問い合わせの数が、上限に達しました。明日以降に、もう一度お試しください。'
     failed: 'お問い合わせを送信できませんでした。時間をおいて、もう一度お試しください。'
 
-  defaults:
-    anonymous: '匿名'
-    no_content: '内容なし'
-
-  like_notification:
-    message: "%{liker_name}さんがあなたの学習記録「%{content}」にいいねしました！"
-
   omniauth:
     callbacks:
       failure: "認証に失敗しました。再度お試しください。"
@@ -80,10 +73,22 @@ ja:
     post: '投稿'
     notifications: '通知'
     profile: 'プロフィール'
-    no_notifications: '通知がありません'
   notifications:
-    new_notification: '新しい通知があります'
-    read_more: 'もっと見る'
+    title: '通知'
+    empty: '通知はありません'
+    empty_hint: 'コメントやいいね、バッジが届くと、ここに表示されます。'
+    loading: '読み込んでいます…'
+    see_all: 'すべての通知を見る'
+    read_all: 'すべて既読にする'
+    unread: '未読 '
+    unread_count: '未読%{count}件'
+    ago: '%{time}前'
+    just_now: 'たった今'
+    gone: 'この通知は、もう開けません。'
+    messages:
+      comment: '%{name}さんがあなたの学習記録「%{content}」にコメントしました！'
+      like: '%{name}さんがあなたの学習記録「%{content}」にいいねしました！'
+      badge: '「%{name}」バッジを獲得しました！'
   study_log:
     post: '投稿'
     calendar: 'カレンダー'
@@ -495,4 +500,3 @@ ja:
     write_today: '今日の記録を書く'
     choose_genre: 'ジャンルを決める'
 
-  comment_notification: "%{commenter_name}さんがあなたの学習記録「%{content}」にコメントしました！"

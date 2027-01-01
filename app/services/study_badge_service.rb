@@ -58,8 +58,7 @@ class StudyBadgeService
     return if @user.user_study_badges.exists?(study_badge_id: badge.id)
 
     @user.user_study_badges.create!(study_badge: badge, earned_at: Time.current)
-    BadgeNotificationJob.perform_later(badge.id, @user.id)
   rescue StandardError => e
-    Rails.logger.error("[StudyBadgeService] バッジ付与または通知ジョブエラー: #{e.message}")
+    Rails.logger.error("[StudyBadgeService] バッジ付与のエラー: #{e.message}")
   end
 end

@@ -12,7 +12,7 @@ RSpec.describe "いいね", type: :request do
   it "いいねすると、通知を予約する。同じ投稿に2回はできない" do
     sign_in user
     expect { 2.times { post study_log_study_like_path(study_log) } }.to change(study_log.study_likes, :count).by(1)
-    expect(LikeNotificationJob).to have_been_enqueued.once.with(study_log.id, user.id)
+    expect(NotificationJob).to have_been_enqueued.with(StudyLike.last.notification.id).once
   end
 
   it "取り消せるのは、自分のいいねだけ" do

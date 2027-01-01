@@ -9,7 +9,6 @@ class StudyCommentsController < ApplicationController
 
     if @study_comment.save
       flash[:notice] = t("study_comments.created")
-      CommentNotificationJob.perform_later(@study_comment.id) if @study_comment.study_log.user != current_user
 
       respond_to do |format|
         format.turbo_stream { render :create }
