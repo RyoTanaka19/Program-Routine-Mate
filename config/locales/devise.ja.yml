@@ -1,15 +1,23 @@
 ja:
   activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            current_password:
+              invalid: が違います
     attributes:
       user:
         confirmation_sent_at: パスワード確認送信時刻
         confirmation_token: パスワード確認用トークン
         confirmed_at: パスワード確認時刻
         created_at: 作成日
-        current_password: 現在のパスワード
+        current_password: 今のパスワード
         current_sign_in_at: 現在のログイン時刻
         current_sign_in_ip: 現在のログインIPアドレスc
         name: ユーザー名
+        profile_image: プロフィール画像
+        self_introduction: 自己紹介
         email: メールアドレス
         encrypted_password: 暗号化パスワード
         failed_attempts: 失敗したログイン試行回数

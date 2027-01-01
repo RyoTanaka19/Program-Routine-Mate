@@ -4,6 +4,7 @@ class UsersController < ApplicationController
   def show
     @user = User.find(params[:id]) # ユーザーが見つからなければ例外が発生
     @study_logs = @user.study_logs
+    @editing = params[:edit] if @user == current_user
   rescue ActiveRecord::RecordNotFound
     redirect_to(root_path, alert: t("users.not_found"))
   end

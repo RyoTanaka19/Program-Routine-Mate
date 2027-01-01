@@ -15,16 +15,5 @@ class ApplicationController < ActionController::Base
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :name, :terms_agreed ])
-
-    devise_parameter_sanitizer.permit(
-      :account_update,
-      keys: [
-        :name,
-        :self_introduction,
-        :profile_image,
-        :profile_image_cache,
-        :remove_profile_image
-      ]
-    )
   end
 end
