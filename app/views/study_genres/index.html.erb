@@ -1,142 +1,43 @@
-<h1 class="text-3xl font-semibold text-center text-green-500 mb-8">
-  <%= t('study_genres.user_count.title') %>
-</h1>
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('study_genres.catalog.title') %></h1>
+  <p class="mt-3 text-center text-gray-600"><%= t('study_genres.catalog.lead') %></p>
 
-<div class="max-w-full md:max-w-4xl mx-auto p-4 sm:p-6 bg-white shadow-lg rounded-lg border border-gray-200 overflow-x-auto">
-  <% if @genre_stats.present? %>
-    <div class="mb-6">
-      <!-- canvasの高さをデバイス幅に応じて調整 -->
-      <div class="relative w-full chart-container">
-        <canvas id="genreChart" class="w-full h-96 sm:h-80 md:h-96"></canvas>
-      </div>
-    </div>
-
-    <script>
-      const GENRES = <%= raw StudyGenre::GENRES.invert.to_json %>;
-
-      function createChart() {
-        const genreStats = <%= raw @genre_stats.to_json %>;
-
-        if (!genreStats || genreStats.length === 0) return;
-
-        const ctx = document.getElementById('genreChart');
-        if (!ctx) return;
-
-        const labels = genreStats.map(stat => GENRES[stat.name] || stat.name);
-        const userCounts = genreStats.map(stat => stat.user_count);
-
-        if (window.genreChartInstance) {
-          window.genreChartInstance.destroy();
-        }
-
-        window.genreChartInstance = new Chart(ctx.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: labels,
-            datasets: [{
-              label: '<%= j t("study_genres.user_count.chart_label") %>',
-              data: userCounts,
-              backgroundColor: 'rgba(34, 197, 94, 0.8)',
-              borderColor: 'rgba(34, 197, 94, 1)',
-              borderWidth: 2,
-              barThickness: window.innerWidth < 640 ? 30 : 50
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              title: {
-                display: true,
-                text: '<%= j t("study_genres.user_count.chart_title") %>',
-                font: {
-                  size: window.innerWidth < 640 ? 18 : 24,
-                  weight: 'bold'
-                },
-                padding: { top: 20, bottom: 20 },
-                color: '#4ade80'
-              },
-              datalabels: {
-                anchor: 'end',
-                align: 'start',
-                formatter: value => `${value}人`,
-                font: {
-                  weight: 'bold',
-                  size: window.innerWidth < 640 ? 12 : 16
-                },
-                color: '#000',
-                offset: 8
-              }
-            },
-            indexAxis: 'y',
-            scales: {
-              x: {
-                beginAtZero: true,
-                title: {
-                  display: true,
-                  text: '<%= j t("study_genres.user_count.x_axis") %>',
-                  font: {
-                    size: window.innerWidth < 640 ? 12 : 16,
-                    weight: 'bold'
-                  },
-                  color: '#666'
-                },
-                ticks: {
-                  stepSize: 5,
-                  min: 0,
-                  font: {
-                    size: window.innerWidth < 640 ? 10 : 14,
-                    weight: 'bold'
-                  }
-                }
-              },
-              y: {
-                title: {
-                  display: true,
-                  text: '<%= j t("study_genres.user_count.y_axis") %>',
-                  font: {
-                    size: window.innerWidth < 640 ? 12 : 16,
-                    weight: 'bold'
-                  },
-                  color: '#666'
-                },
-                ticks: {
-                  font: {
-                    size: window.innerWidth < 640 ? 10 : 14
-                  }
-                }
-              }
-            }
-          },
-          plugins: [ChartDataLabels]
-        });
-      }
-
-      function initializeChart() {
-        try {
-          createChart();
-        } catch (error) {
-          console.error('<%= j t("study_genres.user_count.error_chart_render") %>', error);
-        }
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        requestAnimationFrame(initializeChart);
-      });
-      document.addEventListener('turbo:load', () => {
-        requestAnimationFrame(initializeChart);
-      });
-      document.addEventListener('turbo:frame-load', () => {
-        requestAnimationFrame(initializeChart);
-      });
-
-      window.addEventListener('resize', () => {
-        if (window.genreChartInstance) {
-          window.genreChartInstance.resize();
-        }
-      });
-    </script>
-  <% else %>
-    <p class="text-center text-blue-600 text-lg"><%= t('study_genres.user_count.no_data') %></p>
+  <% if @current_genre %>
+    <section id="current_genre" class="mt-8 max-w-xl mx-auto bg-white rounded-xl shadow p-5 text-center">
+      <p class="text-sm text-gray-600"><%= t('study_genres.catalog.current') %></p>
+      <p class="mt-1 text-xl font-bold text-green-700">
+        <%= link_to @current_genre.display_name, study_genre_path(@current_genre), class: "underline hover:text-green-800" %>
+        <span class="ml-2 text-base text-gray-700">
+          <% days = @current_genre.continuous_days %>
+          <%= if @can_add_genre then t('users.profile.achieved', goal: StudyGenre::REQUIRED_DAYS)
+              elsif days.zero? then t('users.profile.not_started')
+              else t('users.profile.day', goal: StudyGenre::REQUIRED_DAYS, days: days) end %>
+        </span>
+      </p>
+      <p class="mt-2 text-sm text-gray-600"><%= t(@can_add_genre ? 'study_genres.catalog.can_add' : 'study_genres.catalog.change_note') %></p>
+      <% unless @can_add_genre %>
+        <%= link_to t('study_genres.catalog.write_today'), new_study_log_path, class: "mt-4 inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+      <% end %>
+    </section>
   <% end %>
+
+  <div class="mt-8 space-y-4">
+    <% @groups.each_with_index do |(title, items), index| %>
+      <%# 一度に全部見せると迷うので、最初のまとまりだけを開いておく %>
+      <details class="group bg-white rounded-xl shadow" <%= "open" if index.zero? %>>
+        <summary class="flex items-center justify-between gap-3 p-5 cursor-pointer rounded-xl hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600">
+          <h2 class="text-lg sm:text-xl font-bold text-green-700"><%= title %></h2>
+          <span class="flex items-center gap-2 flex-shrink-0 text-sm text-gray-600">
+            <%= t('study_genres.catalog.size', count: items.size) %>
+            <svg class="w-5 h-5 transform transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </span>
+        </summary>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-5 pb-5">
+          <% items.each do |item| %>
+            <%= render "study_genres/card", item: item %>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  </div>
 </div>

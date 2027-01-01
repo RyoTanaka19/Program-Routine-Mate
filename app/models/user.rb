@@ -101,14 +101,6 @@ end
     id == object&.user_id
   end
 
-
- def self.studied_logs_days_ranking
-    joins(:study_logs)
-      .select("users.*, COUNT(DISTINCT DATE(study_logs.date)) AS posted_days_count")
-      .group("users.id")
-      .order("posted_days_count DESC")
-  end
-
   # 今取り組んでいるジャンル（最後に設定したもの）
   def current_genre
     study_genres.order(created_at: :desc, id: :desc).first

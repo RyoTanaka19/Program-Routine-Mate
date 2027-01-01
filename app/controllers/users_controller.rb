@@ -9,43 +9,32 @@ class UsersController < ApplicationController
     redirect_to(root_path, alert: t("users.not_found"))
   end
 
-  def ranking
-    @ranking = User.studied_logs_days_ranking
+  # 今週、一緒に学習している仲間
+  def companions
+    @companions = WeeklyCompanions.new(page: params[:page])
   end
 
-  # 退会理由入力フォームの表示
+  # 退会の確認画面
   def confirm_withdrawal
-    # 特に何もしなくてOK（ビューが表示される）
   end
 
-  # 退会理由を保存して退会処理（物理削除）
+  # 本人だと確かめてから、登録と記録をすべて消す
   def withdraw
-    if update_withdrawal_reason
-      send_withdrawal_reason_to_google_sheets
-      perform_user_withdrawal
-    else
-      flash.now[:alert] = t("users.withdrawal_reason_invalid")
-      render :confirm_withdrawal
-    end
+    @withdrawal_error = withdrawal_error
+    return render :confirm_withdrawal, status: :unprocessable_content if @withdrawal_error
+
+    current_user.destroy!
+    reset_session
+    redirect_to root_path, notice: t("withdrawal.completed"), status: :see_other
   end
 
   private
 
-  def update_withdrawal_reason
-    withdrawal_reason = params.dig(:user, :withdrawal_reason)
-    current_user.update(withdrawal_reason: withdrawal_reason)
-  end
-
-  def send_withdrawal_reason_to_google_sheets
-    GoogleSheetsService.new.append_withdrawal_reason(current_user)
-  rescue => e
-    Rails.logger.error "Google Sheets 連携エラー: #{e.message}"
-    # 失敗しても処理は継続
-  end
-
-  def perform_user_withdrawal
-    current_user.destroy
-    reset_session
-    redirect_to root_path, notice: t("users.withdrawal_completed")
+  def withdrawal_error
+    if current_user.provider.present?
+      t("withdrawal.not_agreed") unless params[:agreed] == "1"
+    elsif !current_user.valid_password?(params[:current_password].to_s)
+      t("withdrawal.wrong_password")
+    end
   end
 end

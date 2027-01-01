@@ -1,13 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe "退会", type: :request do
-  let(:user) { create(:user) }
-  let(:sheets) { instance_double(GoogleSheetsService, append_withdrawal_reason: nil) }
+  let(:user) { create(:user, provider: nil, uid: nil) }
 
-  before { allow(GoogleSheetsService).to receive(:new).and_return(sheets) }
-
-  def withdraw(target)
-    patch withdraw_user_path(target), params: { user: { withdrawal_reason: "時間が取れない" } }
+  def withdraw(target, **values)
+    patch withdraw_user_path(target), params: { current_password: "password123" }.merge(values)
   end
 
   it "ログインしていなければ、退会できない" do
@@ -45,10 +42,40 @@ RSpec.describe "退会", type: :request do
     expect(User.exists?(other.id)).to be true
   end
 
-  it "退会理由を外に記録できなくても、退会はできる" do
-    allow(sheets).to receive(:append_withdrawal_reason).and_raise("接続できない")
+  it "今のパスワードが違うと、退会できない" do
     sign_in user
-    withdraw(user)
-    expect(User.exists?(user.id)).to be false
+    [ "wrong-password", "" ].each do |password|
+      withdraw(user, current_password: password)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("今のパスワードが違います")
+    end
+    expect(User.exists?(user.id)).to be true
+  end
+
+  it "Googleで登録した人は、確認のチェックを入れると退会できる" do
+    google_user = create(:user)
+    sign_in google_user
+    withdraw(google_user, current_password: nil, agreed: "0")
+    expect(response.body).to include("確認のチェックを入れてください")
+    expect(User.exists?(google_user.id)).to be true
+
+    withdraw(google_user, agreed: "1")
+    expect(User.exists?(google_user.id)).to be false
+  end
+
+  it "確認の画面を通さずに、退会することはできない" do
+    sign_in user
+    delete user_registration_path
+    expect(response).to redirect_to(confirm_withdrawal_user_path(user))
+    expect(User.exists?(user.id)).to be true
+  end
+
+  it "退会への入り口は、自分のマイページにだけある" do
+    sign_in user
+    link = "a[href='#{confirm_withdrawal_user_path(user)}']"
+    get study_logs_path
+    expect(Nokogiri::HTML(response.body).css(link)).to be_empty
+    get user_path(user)
+    expect(Nokogiri::HTML(response.body).css(link).size).to eq(1)
   end
 end

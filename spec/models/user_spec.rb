@@ -69,7 +69,7 @@ end
   it "前から長い名前の人も、名前以外は変えられる" do
     user = create(:user)
     user.update_column(:name, "あ" * 30)
-    expect(user.update(withdrawal_reason: "理由")).to be true
+    expect(user.update(self_introduction: "自己紹介")).to be true
   end
 
   it "uidが空の人は、何人でも登録できる" do

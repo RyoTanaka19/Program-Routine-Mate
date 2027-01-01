@@ -1,0 +1,25 @@
+<li data-genre="<%= item.label %>" class="flex flex-col p-4 rounded-lg border <%= item.status == :current ? 'border-green-600 bg-green-50' : 'border-gray-200' %>">
+  <h3 class="font-bold text-gray-800"><%= item.label %></h3>
+  <p class="mt-1 text-sm text-gray-600"><%= item.description %></p>
+  <p class="mt-2 mb-3 text-sm">
+    <% if item.people.positive? %><span class="font-bold text-green-700 mr-2"><%= t('study_genres.catalog.people', count: item.people) %></span><% end %>
+    <% if item.posts.positive? %><%= link_to t('study_genres.catalog.posts', count: item.posts), study_logs_path(q: { study_genre_name_eq: item.name }), class: "text-green-700 underline hover:text-green-800" %><% end %>
+  </p>
+
+  <div class="mt-auto">
+    <% solid = "w-full h-11 rounded-lg font-bold bg-green-700 text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+    <% outline = "w-full h-11 rounded-lg font-bold bg-white border border-green-700 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600" %>
+    <% if item.status %>
+      <p class="h-11 flex items-center justify-center text-sm font-bold text-gray-600"><%= t("study_genres.catalog.status.#{item.status}") %></p>
+    <% elsif !user_signed_in? %>
+      <%= link_to t('study_genres.catalog.login'), new_user_session_path, class: "#{outline} flex items-center justify-center" %>
+    <% elsif @current_genre.nil? || @can_add_genre %>
+      <%= button_to t('study_genres.catalog.choose'), study_genres_path, params: { study_genre: { name: item.name } }, class: solid, "aria-label": t('study_genres.catalog.choose_label', name: item.label) %>
+    <% else %>
+      <% days = @current_genre.continuous_days %>
+      <% confirm = t('study_genres.catalog.confirm', from: @current_genre.display_name, days: days, to: item.label) if days.positive? %>
+      <%= button_to t('study_genres.catalog.change'), study_genre_path(@current_genre), method: :patch, params: { study_genre: { name: item.name } },
+            form: { data: { turbo_confirm: confirm }.compact }, class: outline, "aria-label": t('study_genres.catalog.change_label', name: item.label) %>
+    <% end %>
+  </div>
+</li>

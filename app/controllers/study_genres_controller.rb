@@ -1,26 +1,14 @@
 class StudyGenresController < ApplicationController
   before_action :authenticate_user!, only: [ :new, :create, :edit, :update ]
 
+  # ジャンルを見比べて、その場で決める画面
   def index
-    raw_stats = StudyGenre
-                  .joins(:study_logs)
-                  .select("study_genres.name, COUNT(study_logs.id) AS post_count, COUNT(DISTINCT study_logs.user_id) AS user_count")
-                  .group("study_genres.name")
-
-    @genre_stats = raw_stats.map do |record|
-      display_name = DISPLAY_NAME_MAP[record.name] || record.name
-
-      {
-        name: display_name,
-        post_count: record.post_count,
-        user_count: record.user_count
-      }
-    end.sort_by { |stat| -stat[:user_count] }
+    set_catalog
   end
 
   def new
-    @study_genre = current_user.study_genres.new
-    set_study_genres
+    set_catalog
+    render :index
   end
 
   def create
@@ -45,8 +33,9 @@ class StudyGenresController < ApplicationController
   end
 
   def edit
-    set_study_genres
-    @study_genre = current_user.study_genres.find(params[:id])
+    current_user.study_genres.find(params[:id])
+    set_catalog
+    render :index
   end
 
   def update
@@ -59,7 +48,7 @@ class StudyGenresController < ApplicationController
 
     same_genre = current_user.study_genres.find_by(name: new_name)
     if same_genre
-      key = active_study_genres.include?(same_genre) ? "duplicate_name" : "used_before"
+      key = same_genre.achieved? ? "duplicate_name" : "used_before"
       return add_flash_and_respond(t("study_genres.errors.#{key}"), :respond_with_update_error)
     end
 
@@ -81,13 +70,6 @@ class StudyGenresController < ApplicationController
       flash[:alert] = t("study_genres.errors.not_found")
       redirect_to study_genres_path
       return
-    end
-
-    @wikipedia_summary = begin
-      WikipediaFetcher.fetch_summary(@study_genre.name)
-    rescue StandardError => e
-      Rails.logger.error("[WikipediaFetcher] Failed to fetch summary for #{@study_genre.name}: #{e.message}")
-      nil
     end
 
     respond_to do |format|
@@ -112,20 +94,10 @@ class StudyGenresController < ApplicationController
 
   private
 
-  DISPLAY_NAME_MAP = {
-    "PHP_(プログラミング言語)" => "PHP"
-    # 今後他にあればここに追加可能
-  }.freeze
-
-  def set_study_genres
-    @study_genres = active_study_genres
-    @can_add_genre = @study_genres.size < 3 && can_create_new_genre?
-  end
-
-  # 今取り組んでいるジャンルと、21日を達成したジャンル（途中で変更した前のジャンルは除く）
-  def active_study_genres
-    current, *others = current_user.study_genres.order(created_at: :desc, id: :desc).to_a
-    [ current, *others.select(&:achieved?) ].compact
+  def set_catalog
+    @current_genre = current_user&.current_genre
+    @can_add_genre = @current_genre&.achieved?
+    @groups = GenreCatalog.new(current_user).groups
   end
 
   def can_create_new_genre?
@@ -143,20 +115,15 @@ class StudyGenresController < ApplicationController
   end
 
   def respond_with_create_error
-    set_study_genres
     respond_to do |format|
-      format.html { render :new, status: :unprocessable_content }
-      format.turbo_stream { render turbo_stream: turbo_stream.replace("flash_messages", partial: "shared/flash_messages") }
+      format.html { respond_with_update_error }
       format.json { render json: { success: false, errors: [ flash.now[:alert] ] }, status: :unprocessable_content }
     end
   end
 
   def respond_with_update_error
-    set_study_genres
-    respond_to do |format|
-      format.html { render :edit, status: :unprocessable_content }
-      format.turbo_stream { render "study_genres/update" }
-    end
+    set_catalog
+    render :index, status: :unprocessable_content
   end
 
   def study_genre_params

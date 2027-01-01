@@ -14,7 +14,8 @@ resources :users, only: [ :show, :destroy ] do
   end
 
   collection do
-    get "ranking"  # ← これを追加！
+    get "companions"
+    get "ranking", to: redirect("/users/companions") # 前の投稿日数ランキングの場所
   end
 end
 
@@ -63,7 +64,6 @@ end
 resources :study_logs do
   collection do
     get :autocomplete
-    get "ranking"
   end
 
   resources :study_challenges, only: [ :new, :create, :show ] do

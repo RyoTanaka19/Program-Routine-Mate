@@ -43,6 +43,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
+  # 退会は、本人の確認がある画面だけで受け付ける
+  def destroy
+    redirect_to confirm_withdrawal_user_path(current_user), status: :see_other
+  end
+
   protected
 
   # チェックの情報が送られてこなければ、同意していないとみなす
