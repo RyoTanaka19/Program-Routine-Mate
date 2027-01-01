@@ -42,12 +42,12 @@ RSpec.describe "退会", type: :request do
     expect(User.exists?(other.id)).to be true
   end
 
-  it "今のパスワードが違うと、退会できない" do
+  it "現在のパスワードが違うと、退会できない" do
     sign_in user
     [ "wrong-password", "" ].each do |password|
       withdraw(user, current_password: password)
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("今のパスワードが違います")
+      expect(response.body).to include("現在のパスワードが違います")
     end
     expect(User.exists?(user.id)).to be true
   end

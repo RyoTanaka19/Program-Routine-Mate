@@ -8,7 +8,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     "password" => %i[ password password_confirmation current_password ]
   }.freeze
 
-  # ログインに使う情報は、今のパスワードを確かめてから変える
+  # ログインに使う情報は、現在のパスワードを確かめてから変える
   PASSWORD_REQUIRED_FIELDS = %w[ email password ].freeze
 
   before_action :authenticate_user!, only: [ :edit, :update ]
