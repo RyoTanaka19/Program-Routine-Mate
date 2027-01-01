@@ -73,6 +73,9 @@ RSpec.configure do |config|
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
   config.include FactoryBot::Syntax::Methods
+
+  # テストでは、メールの宛先を外へ調べに行かない
+  config.before { allow(MailDomain).to receive(:accepts_mail?).and_return(true) }
   config.include Devise::Test::IntegrationHelpers, type: :request
 
   # 前のテストで予約した処理を残さない

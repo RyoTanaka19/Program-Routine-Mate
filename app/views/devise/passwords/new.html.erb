@@ -16,9 +16,7 @@
     <% end %>
 
     <div>
-      <%= f.label :email, class: "block mb-1 text-sm font-medium text-gray-700" do %>
-        メールアドレス<span class="text-red-500">(必須)</span>
-      <% end %>
+      <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('users.email') %>
       <%= f.email_field :email, autofocus: true, autocomplete: "email",
             class: "w-full border border-gray-300 rounded-lg p-3 text-base focus:ring-2 focus:ring-green-600 focus:outline-none",
             data: { required_fields_target: "field" } %>

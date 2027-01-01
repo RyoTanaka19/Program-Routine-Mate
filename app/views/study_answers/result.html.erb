@@ -74,12 +74,6 @@
 
   <%# アクションボタン %>
   <div class="flex justify-center gap-6">
-    <%= form_with url: study_log_study_challenges_path(@study_log), method: :post do %>
-      <%= submit_tag t('study_answers.result_page.try_another'),
-          data: { action: "click->loading#show" },
-          class: "bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded shadow transition" %>
-    <% end %>
-
     <%= link_to t('study_answers.result_page.back_to_study_logs'), study_logs_path,
         data: { action: "click->loading#show" },
         class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded shadow transition" %>

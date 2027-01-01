@@ -69,6 +69,7 @@ end
   validates :name, presence: true
   validates :name, length: { maximum: NAME_MAX_LENGTH }, if: :name_changed?
   validates :email, presence: true, uniqueness: { case_sensitive: false }
+  validate :email_must_be_deliverable, if: :email_changed?
 
   # パスワードバリデーションをスキップするためのアクセサ
   attr_accessor :skip_password_validation
@@ -81,6 +82,19 @@ end
   # 新規登録の画面で、規約への同意にチェックを入れたか（画面から登録したときだけ確かめる）
   attr_accessor :terms_agreed
   validates :terms_agreed, acceptance: { message: "に同意してください" }, on: :create
+
+  AI_QUESTIONS_PER_DAY = 5
+
+  # 今日、あと何問をAIに作ってもらえるか
+  def ai_questions_left
+    used = ai_questions_on == Time.zone.today ? ai_questions_count : 0
+    [ AI_QUESTIONS_PER_DAY - used, 0 ].max
+  end
+
+  def count_ai_question!
+    used = AI_QUESTIONS_PER_DAY - ai_questions_left
+    update_columns(ai_questions_on: Time.zone.today, ai_questions_count: used + 1)
+  end
 
   # オブジェクトが自身かどうかを確認
   def own?(object)
@@ -102,5 +116,22 @@ end
       .order("DATE(created_at)")
       .count
       .map { |date, total_study_time| { date: date.to_s, total: total_study_time } }
+  end
+
+  private
+
+  # 届かないメールアドレスでは、パスワードを忘れたときに決め直せない
+  def email_must_be_deliverable
+    return if email.blank?
+
+    if !email.match?(Devise.email_regexp)
+      errors.add(:email, "の形が正しくありません")
+    elsif !(new_record? && from_google?) && !MailDomain.accepts_mail?(email.split("@").last)
+      errors.add(:email, "に届かない可能性があります。@の後ろをご確認ください")
+    end
+  end
+
+  def from_google?
+    provider == "google_oauth2"
   end
 end

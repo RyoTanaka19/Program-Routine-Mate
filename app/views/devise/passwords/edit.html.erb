@@ -15,17 +15,13 @@
     <%= f.hidden_field :reset_password_token %>
 
     <div>
-      <%= f.label :password, class: "block mb-1 text-sm font-medium text-gray-700" do %>
-        新しいパスワード<span class="text-red-500">(必須)</span>
-      <% end %>
+      <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: "新しいパスワード" %>
       <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", autofocus: true, placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
     </div>
 
     <div>
-      <%= f.label :password_confirmation, class: "block mb-1 text-sm font-medium text-gray-700" do %>
-        新しいパスワードの確認<span class="text-red-500">(必須)</span>
-      <% end %>
-      <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password" %>
+      <%= render "shared/field_label", field_id: "user_password_confirmation", icon: :lock, text: "新しいパスワード（確認用）" %>
+      <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password", placeholder: t('users.password_confirmation_placeholder') %>
     </div>
 
     <%= f.submit "パスワードを変更する", class: "w-full bg-green-700 text-white font-semibold py-3 rounded-lg hover:bg-green-800 transition-colors text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-700", data: { required_fields_target: "submit" } %>

@@ -39,6 +39,23 @@ it 'パスワードと確認が一致しないと無効' do
 end
   end
 
+  it "届かない形のメールアドレスは無効" do
+    [ "abc@abc", "abc", "abc@", "@example.com", "a b@example.com", "abc@example.c", "abc@.com", "abc@example..com" ].each do |email|
+      user = build(:user, email: email)
+      expect(user).not_to be_valid, email
+      expect(user.errors[:email]).to include("の形が正しくありません")
+    end
+    [ "abc@example.com", "a.b+c@mail.example.co.jp", "abc..d.@docomo.ne.jp" ].each { |email| expect(build(:user, email: email)).to be_valid, email }
+  end
+
+  it "@の後ろがメールを受け取れない宛先なら無効（変えないときは調べない）" do
+    user = create(:user)
+    allow(MailDomain).to receive(:accepts_mail?).and_return(false)
+    expect(build(:user, provider: nil, uid: nil)).not_to be_valid
+    expect(user.update(name: "新しい名前")).to be true
+    expect(user.update(email: "new@gmial.con")).to be false
+  end
+
   it "パスワードは8文字以上でなければ無効" do
     expect(build(:user, password: "a" * 7, password_confirmation: "a" * 7)).not_to be_valid
     expect(build(:user, password: "a" * 8, password_confirmation: "a" * 8)).to be_valid

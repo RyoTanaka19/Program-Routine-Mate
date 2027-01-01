@@ -4,28 +4,19 @@ class StudyChallengesController < ApplicationController
 
   def new
     # 「挑戦しますか？」と尋ねる画面
+    @questions_left = current_user.ai_questions_left
   end
 
   def create
-    ai_prompt = @study_log.ai_prompt
-    user_response_text = OpenAiService.generate_question(ai_prompt, type: :multiple_choice)
-
-    if user_response_text.blank?
-      Rails.logger.warn("[AI生成失敗] study_log_id=#{@study_log.id}, prompt=#{ai_prompt}")
-      redirect_to study_logs_path, alert: I18n.t("study_challenges.create.fail_generate")
-      return
-    end
-
-    study_challenge = @study_log.study_challenges.build(
-      ai_question: ai_prompt,
-      user_response: user_response_text
-    )
-
-    if study_challenge.save
-      redirect_to study_challenge_path(study_challenge), notice: I18n.t("study_challenges.create.success")
-    else
-      Rails.logger.error("[保存失敗] study_challenge=#{study_challenge.inspect}")
-      redirect_to study_logs_path, alert: I18n.t("study_challenges.create.fail_save")
+    # 続けて押されても数え間違えないよう、本人の分は1つずつ順番に進める
+    current_user.with_lock do
+      if (made = @study_log.study_challenges.last)
+        redirect_to study_challenge_path(made), notice: t("study_challenges.create.already_made")
+      elsif current_user.ai_questions_left.zero?
+        redirect_to study_logs_path, alert: t("study_challenges.create.limit", count: User::AI_QUESTIONS_PER_DAY)
+      else
+        make_question
+      end
     end
   end
 
@@ -36,6 +27,20 @@ class StudyChallengesController < ApplicationController
   end
 
   private
+
+  def make_question
+    ai_prompt = @study_log.ai_prompt
+    question = OpenAiService.generate_question(ai_prompt, type: :multiple_choice)
+
+    if question.blank?
+      Rails.logger.warn("[AI生成失敗] study_log_id=#{@study_log.id}")
+      return redirect_to(study_logs_path, alert: t("study_challenges.create.fail_generate"))
+    end
+
+    current_user.count_ai_question!
+    study_challenge = @study_log.study_challenges.create!(ai_question: ai_prompt, user_response: question)
+    redirect_to study_challenge_path(study_challenge), notice: t("study_challenges.create.success")
+  end
 
   def set_study_log
     @study_log = current_user.study_logs.find(params[:study_log_id])

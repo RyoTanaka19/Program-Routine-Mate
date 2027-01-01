@@ -39,11 +39,28 @@ RSpec.describe "StudyAnswers", type: :request do
       expect(response).to redirect_to(answer_path)
     end
 
-    it "選択肢を選んでいなければ保存しない" do
+    it "A〜D以外は、AIに渡さず保存もしない" do
+      expect(OpenAiService).not_to receive(:explain_answer)
+
+      [ "", "E", "自由な文章" ].each do |user_answer|
+        expect { post submit_path, params: { study_answer: { user_answer: user_answer } } }.not_to change(StudyAnswer, :count)
+        expect(response).to redirect_to(answer_path)
+      end
+    end
+
+    it "同じ答えを選び直したときは、前の解説を使う" do
       allow(OpenAiService).to receive(:explain_answer).and_return("解説です")
 
-      expect { post submit_path, params: { study_answer: { user_answer: "" } } }.not_to change(StudyAnswer, :count)
-      expect(response).to have_http_status(:unprocessable_content)
+      2.times { post submit_path, params: { study_answer: { user_answer: "A" } } }
+      expect(StudyAnswer.pluck(:explanation)).to eq([ "解説です", "解説です" ])
+      expect(OpenAiService).to have_received(:explain_answer).once
+    end
+
+    it "ほかの人の問題には答えられない" do
+      other = create(:study_challenge, user_response: "問題\n正解: A")
+      expect(OpenAiService).not_to receive(:explain_answer)
+      post submit_answer_study_log_study_challenge_study_answers_path(other.study_log, other), params: { study_answer: { user_answer: "A" } }
+      expect(response).to redirect_to(study_logs_path)
     end
   end
 

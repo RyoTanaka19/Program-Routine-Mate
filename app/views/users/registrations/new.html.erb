@@ -24,7 +24,7 @@
         </div>
         <% if resource.errors[:email].any? %>
           <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors[:email].join(", ") %>
+            <%= resource.errors.full_messages_for(:email).join("、") %>
           </div>
         <% end %>
       </div>
@@ -37,7 +37,7 @@
         </div>
         <% if resource.errors[:name].any? %>
           <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors[:name].join(", ") %>
+            <%= resource.errors.full_messages_for(:name).join("、") %>
           </div>
         <% end %>
       </div>
@@ -48,7 +48,7 @@
         <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
         <% if resource.errors[:password].any? %>
           <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors[:password].join(", ") %>
+            <%= resource.errors.full_messages_for(:password).join("、") %>
           </div>
         <% end %>
       </div>
@@ -59,7 +59,7 @@
         <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password", placeholder: t('users.password_confirmation_placeholder') %>
         <% if resource.errors[:password_confirmation].any? %>
           <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors[:password_confirmation].join(", ") %>
+            <%= resource.errors.full_messages_for(:password_confirmation).join("、") %>
           </div>
         <% end %>
       </div>

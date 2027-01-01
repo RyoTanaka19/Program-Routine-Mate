@@ -301,7 +301,6 @@ ja:
       question: '問題'
       your_answer: 'あなたの回答'
       explanation: '解説'
-      try_another: '別の問題に挑戦する'
       back_to_study_logs: '学習記録一覧へ'
       history_link: '過去の回答一覧'
 
@@ -313,6 +312,7 @@ ja:
     explanation_fetch_failed: '解説の取得に失敗しました（エラー: %{error}）'
     explanation_missing: '解説の取得に失敗しました。'
     answer_not_found: '回答が見つかりません。'
+    choose_answer: '回答を選んでください。'
 
     history:
       title: '過去の回答一覧'
@@ -340,7 +340,10 @@ ja:
     create:
       fail_generate: '問題の生成に失敗しました。'
       success: 'あなたに合った問題を出題しました！'
-      fail_save: '問題の保存に失敗しました。'
+      already_made: 'この記録の問題は、もう作られています。'
+      limit: 'AIの問題を作れるのは、1日%{count}回までです。また明日挑戦してください。'
+    questions_left: '今日は、あと%{count}回挑戦できます'
+    no_questions_left: '今日のAIの問題は、すべて挑戦しました。また明日挑戦してください。'
 
   study_badges:
     names:
@@ -364,10 +367,7 @@ ja:
   sessions:
     login_title: 'ログイン'
     email_label: 'メールアドレス'
-    email_placeholder: 'メールアドレスを入力してください'
     password_label: 'パスワード'
-    password_placeholder: 'パスワードを入力してください'
-    remember_me: 'ログイン状態を保持する'
     login_button: 'ログイン'
     forgot_password_link: 'パスワードを忘れた方はこちら'
     no_account_text: 'アカウントをお持ちでない場合は'

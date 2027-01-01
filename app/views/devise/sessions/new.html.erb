@@ -18,19 +18,13 @@
     <!-- メールアドレスの入力欄 -->
     <div>
       <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('sessions.email_label') %>
-      <%= form.email_field :email, id: "user_email", autocomplete: "email", class: "border border-gray-300 rounded-lg p-3 w-full focus:ring-2 focus:ring-green-600 focus:outline-none text-base", placeholder: t('sessions.email_placeholder'), data: { required_fields_target: "field" } %>
+      <%= form.email_field :email, id: "user_email", autocomplete: "email", class: "border border-gray-300 rounded-lg p-3 w-full focus:ring-2 focus:ring-green-600 focus:outline-none text-base", data: { required_fields_target: "field" } %>
     </div>
 
     <!-- パスワードの入力欄 -->
     <div>
       <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: t('sessions.password_label') %>
-      <%= render "shared/password_input", f: form, name: :password, autocomplete: "current-password", placeholder: t('sessions.password_placeholder') %>
-    </div>
-
-    <!-- ✅ ログイン状態を保持するチェックボックス -->
-    <div class="flex items-center space-x-2 text-sm text-gray-700">
-      <%= form.check_box :remember_me, class: "rounded border-gray-300 text-green-700 focus:ring-green-600" %>
-      <%= form.label :remember_me, t('sessions.remember_me') %>
+      <%= render "shared/password_input", f: form, name: :password, autocomplete: "current-password" %>
     </div>
 
     <!-- ログインボタン -->

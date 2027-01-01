@@ -79,7 +79,8 @@
                 data-dropdown-target="button" data-action="dropdown#toggle">
           <%= image_tag "login.png", alt: "", class: "w-12 h-12 p-1 object-contain" %>
           <span class="mt-1 text-xs text-white flex items-center">
-            <%= t('header.login') %>
+            <%# 新規登録の画面にいる間は「新規登録」と出す %>
+            <%= controller_path == "users/registrations" ? t('header.sign_up') : t('header.login') %>
             <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
           </span>
         </button>
