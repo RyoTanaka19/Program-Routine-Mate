@@ -3,162 +3,21 @@
 
 <br>
 
-<div class="w-full flex lg:items-center flex-col">
-  <!-- ヒートマップの表示領域 -->
-  <div id="cal-heatmap" class="overflow-auto md:overflow-scroll"></div>
+<!-- 色のつくカレンダー（日付を押すと、その日の記録を出す） -->
+<div data-controller="heatmap" data-heatmap-data-value="<%= @contribution_graph.to_json %>">
+  <div class="w-full flex lg:items-center flex-col">
+    <div id="cal-heatmap" data-heatmap-target="calendar" class="overflow-auto md:overflow-scroll"></div>
+  </div>
+
+  <div data-heatmap-target="modal" class="fixed z-50 inset-0 bg-black bg-opacity-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl mx-auto mt-20">
+      <h2 class="text-lg font-semibold mb-4" data-heatmap-target="title"></h2>
+      <ul class="space-y-2 text-gray-700 max-h-[50vh] overflow-y-auto" data-heatmap-target="list"></ul>
+      <button type="button" data-action="heatmap#close" class="mt-4 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">閉じる</button>
+    </div>
+  </div>
 </div>
 
-<script>
-let cal = null; // グローバルに保持する CalHeatmap インスタンス
-
-document.addEventListener("turbo:load", () => {
-  initHeatmap();         // ヒートマップ初期化
-  registerCloseModal();  // 閉じるボタンのイベント再登録
-});
-
-function registerCloseModal() {
-  const closeBtn = document.getElementById("modal-close-btn");
-  if (closeBtn) {
-    // 毎回イベントを上書きすることで多重登録を防ぐ
-    closeBtn.onclick = () => {
-      const modal = document.getElementById("logs-modal");
-      if (modal) modal.classList.add("hidden");
-    };
-  }
-}
-
-function initHeatmap() {
-  console.log("initHeatmap called");
-  const container = document.getElementById("cal-heatmap");
-  if (!container) return;
-
-  set_heatmap();
-}
-
-function set_heatmap() {
-  if (cal !== null) {
-    cal.destroy();
-    cal = null;
-  }
-
-  const container = document.getElementById("cal-heatmap");
-  if (container) container.innerHTML = "";
-
-  let startDate = new Date();
-  startDate.setMonth(startDate.getMonth() - 2);
-
-  let data = <%= @contribution_graph.to_json.html_safe %>;
-
-  data = data.map(item => ({
-    date: new Date(item.date).toISOString(),
-    total: item.total
-  }));
-
-  cal = new CalHeatmap();
-
-  cal.paint({
-    itemSelector: '#cal-heatmap',
-    domain: {
-      type: 'month',
-      gutter: 4,
-      label: {
-        text: 'MMM',
-        textAlign: 'start',
-        position: 'top',
-      },
-    },
-    subDomain: {
-      type: 'ghDay',
-      radius: 2,
-      width: 11,
-      height: 11,
-      gutter: 4,
-    },
-    date: { start: startDate },
-    range: 12,
-    data: {
-      source: data,
-      x: 'date',
-      y: 'total'
-    },
-    type: 'json',
-    scale: {
-      color: {
-        type: 'linear',
-        range: ['#d0f0c0', '#a8e6a2', '#6abf4f', '#337d2b', '#175e17'],
-        domain: [0, 0.5, 1, 2, 4],
-      },
-    },
-  });
-
-  cal.on('click', (event, timestamp, value) => {
-    if (!timestamp) {
-      console.log('クリックしたセルに日付がありません');
-      return;
-    }
-    const clickedDate = new Date(timestamp).toISOString().slice(0, 10);
-    fetchStudyLogsByDate(clickedDate);
-  });
-}
-
-function fetchStudyLogsByDate(date) {
-  fetch(`/study_logs/logs_by_date?date=${date}`, {
-    headers: { 'Accept': 'application/json' }
-  })
-  .then(response => {
-    if (response.status === 401) {
-      alert("ログインが必要です。ログインページに移動します。");
-      window.location.href = "/users/sign_in";
-      return Promise.reject("Unauthorized");
-    }
-
-    if (!response.ok) {
-      throw new Error(`サーバーエラー: ${response.statusText}`);
-    }
-    return response.json();
-  })
-  .then(data => {
-    if (data) showLogsModal(date, data);
-  })
-  .catch(error => {
-    // 予期しないエラーを表示しないように削除
-    if (error === "Unauthorized") {
-      // 401の場合はここで処理されるため、それ以外のエラーは無視
-      return;
-    }
-    // その他のエラーは無視して処理しない
-  });
-}
-
-function showLogsModal(date, logs) {
-  const modal = document.getElementById("logs-modal");
-  const list = document.getElementById("logs-list");
-  const title = document.getElementById("modal-title");
-
-  title.textContent = `${date} の学習記録`;
-  list.innerHTML = "";
-
-  if (logs.length === 0) {
-    list.innerHTML = "<li>この日の投稿はありません。</li>";
-  } else {
-    logs.forEach(log => {
-      const item = document.createElement("li");
-      item.innerHTML = `
-        <div class="p-3 border rounded shadow-sm bg-gray-50">
-          <div class="font-bold">${log.study_genre?.name || '未分類'}: ${log.content}</div>
-          <div class="text-sm text-gray-600 mt-1">${log.text || ''}</div>
-          <div class="text-xs text-gray-400 mt-1">投稿日: ${new Date(log.created_at).toLocaleString()}</div>
-        </div>
-      `;
-      list.appendChild(item);
-    });
-  }
-
-  modal.classList.remove("hidden");
-}
-</script>
-
-<!-- 以下略 -->
 
 
 <br>
@@ -237,14 +96,5 @@ function showLogsModal(date, logs) {
   <!-- `a` タグをクリックしたら loading#show が呼ばれる -->
   <div data-action="click->loading#show">
     <%= paginate @study_logs %>
-  </div>
-</div>
-
-<!-- ★ モーダルのHTML ★ -->
-<div id="logs-modal" class="fixed z-50 inset-0 bg-black bg-opacity-50 hidden">
-  <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl mx-auto mt-20">
-    <h2 class="text-lg font-semibold mb-4" id="modal-title"></h2>
-    <ul id="logs-list" class="space-y-2 text-gray-700 max-h-[50vh] overflow-y-auto"></ul>
-    <button id="modal-close-btn" class="mt-4 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">閉じる</button>
   </div>
 </div>

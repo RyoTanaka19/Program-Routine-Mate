@@ -1,16 +1,5 @@
 <% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
 <div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
-  <!-- エラーメッセージ -->
-  <% if resource.errors.any? %>
-    <div id="error_explanation" class="bg-red-100 text-red-800 p-4 rounded-md mb-4">
-      <ul>
-        <% resource.errors.full_messages.each do |msg| %>
-          <li><%= msg %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
   <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('users.sign_up_title') %></h1>
 
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { multipart: true, autocomplete: "on", data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } }) do |f| %>
@@ -69,6 +58,9 @@
         <%= f.check_box :terms_agreed, class: "mt-1 rounded border-gray-300 text-green-700 focus:ring-green-600", data: { required_fields_target: "field" } %>
         <span><%= link_to "利用規約", terms_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>と<%= link_to "プライバシーポリシー", privacy_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>に同意する</span>
       </label>
+      <% if resource.errors[:terms_agreed].any? %>
+        <div class="text-red-500 text-xs text-center"><%= resource.errors.full_messages_for(:terms_agreed).join("、") %></div>
+      <% end %>
 
       <!-- 送信ボタン -->
       <div>

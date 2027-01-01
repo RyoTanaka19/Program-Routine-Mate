@@ -18,53 +18,31 @@ document.addEventListener('turbo:load', () => {
 
 function subscribe() {
   return consumer.subscriptions.create('NotificationChannel', {
-    connected() {
-      console.log('Connected to NotificationChannel');
-    },
-
-    disconnected() {
-      console.log('Disconnected from NotificationChannel');
-    },
-
     received(data) {
-      const notificationArea = document.getElementById('notification-area');
-      const notification = document.createElement('div');
-
-      // 通知のスタイル設定
-      notification.style.backgroundColor = 'lightblue';
-      notification.style.padding = '10px';
-      notification.style.marginBottom = '10px';
-      notification.style.borderRadius = '5px';
-      notification.style.boxShadow = '0px 4px 6px rgba(0, 0, 0, 0.1)';
-      notification.innerText = data.message;
-
-      // 通知を追加
-      notificationArea.appendChild(notification);
-
-      // 通知数を更新
-      const notificationCount = document.getElementById('notification-count');
-      let currentCount = parseInt(notificationCount.innerText);
-      notificationCount.innerText = currentCount + 1;
-
-      // 通知アイコンへのクリックイベントを一度だけ登録
-      const notificationIcon = document.getElementById('notification-icon');
-      if (!notificationIcon.hasAttribute('data-clicked')) {
-        notificationIcon.setAttribute('data-clicked', 'true');
-        notificationIcon.addEventListener('click', function () {
-          const notificationArea = document.getElementById('notification-area');
-          notificationArea.style.display =
-            notificationArea.style.display === 'none' ? 'block' : 'none';
-        });
-      }
-
-      // 通知をクリックしたら非表示＆カウント減らす
-      notification.addEventListener('click', function () {
-        notification.style.display = 'none';
-        let currentCount = parseInt(notificationCount.innerText);
-        if (currentCount > 0) {
-          notificationCount.innerText = currentCount - 1;
-        }
-      });
+      show(data.message);
     },
   });
+}
+
+// 届いた通知を、ベルの中に足す（新しいものを上に出し、押すと消える）
+function show(message) {
+  const notification = document.createElement('button');
+  notification.type = 'button';
+  notification.className =
+    'notification block w-full text-left bg-blue-100 hover:bg-blue-200 p-3 mb-2 rounded';
+  notification.textContent = message;
+  notification.addEventListener('click', (event) => {
+    event.stopPropagation(); // 消したあとも、ベルの中身は開いたままにする
+    notification.remove();
+    count();
+  });
+
+  document.getElementById('notification-area').prepend(notification);
+  count();
+}
+
+function count() {
+  const total = document.querySelectorAll('#notification-area .notification').length;
+  document.getElementById('notification-count').textContent = total;
+  document.getElementById('notification-empty').classList.toggle('hidden', total > 0);
 }
