@@ -40,7 +40,7 @@ class StudyLogsController < ApplicationController
         notice += t("study_logs.notices.out_of_study_time") if @study_log.total_study_time.nil?
 
         format.html { redirect_to new_study_log_study_challenge_path(@study_log), notice: notice }
-        format.json { render json: { success: true, contribution_graph: [] } }
+        format.json { render json: { success: true } }
       else
         format.html do
           flash.now[:alert] = t("study_logs.alerts.creation_failed")
@@ -62,7 +62,7 @@ class StudyLogsController < ApplicationController
     respond_to do |format|
       if @study_log.update(study_log_params)
         format.html { redirect_to study_logs_path, notice: t("study_logs.notices.updated") }
-        format.json { render json: { success: true, contribution_graph: [] } }
+        format.json { render json: { success: true } }
       else
         format.html do
           flash.now[:alert] = t("study_logs.alerts.update_failed")
@@ -81,17 +81,17 @@ class StudyLogsController < ApplicationController
   def index
     @q = StudyLog.ransack(build_search_params)
     @study_logs = @q.result(distinct: true)
-                    .includes(:user)
+                    .includes(:user, :study_genre, :study_liked_users)
                     .order(created_at: :desc)
                     .page(params[:page])
-    @contribution_graph = current_user&.contribution_graph_data || []
-    @study_genres = StudyGenre.all
+    @searched = build_search_params.values.any?(&:present?)
+    @current_genre = current_user&.current_genre
   end
 
   def autocomplete
-    return render json: [] if params[:q].blank?
+    return render json: [] if build_search_params.empty?
 
-    @q = StudyLog.ransack(params[:q])
+    @q = StudyLog.ransack(build_search_params)
     begin
       @study_logs = @q.result(distinct: true).limit(10)
       render json: @study_logs.as_json(only: [ :content ])
@@ -106,22 +106,6 @@ class StudyLogsController < ApplicationController
     @study_comment = StudyComment.new
     @study_comments = @study_log.study_comments.includes(:user).order(created_at: :desc)
     prepare_meta_tags(@study_log)
-  end
-
-  def logs_by_date
-    begin
-      date = Date.parse(params[:date])
-    rescue ArgumentError
-      render json: { error: t("study_logs.alerts.invalid_date") }, status: :bad_request
-      return
-    end
-
-    study_logs = current_user.study_logs.where(date: date).includes(:study_genre).order(created_at: :asc)
-
-    render json: study_logs.as_json(
-      only: [ :id, :content, :text, :created_at ],
-      include: { study_genre: { only: :name } }
-    )
   end
 
   private
@@ -152,7 +136,8 @@ class StudyLogsController < ApplicationController
   end
 
   def build_search_params
-    search_params = params[:q] || {}
+    # URLの検索条件が壊れているときは、条件なしとして扱う
+    search_params = params[:q].is_a?(ActionController::Parameters) ? params[:q].permit(:study_genre_name_eq, :content_cont).to_h : {}
     search_params[:study_genre_id_eq] = params[:study_genre_id] if params[:study_genre_id].present?
     search_params
   end

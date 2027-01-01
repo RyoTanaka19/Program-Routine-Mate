@@ -172,6 +172,7 @@ ja:
     submit_button: '🔍 検索'
     result_count: '検索結果: %{count} 件'
     no_results: '検索結果がありません'
+    show_all: 'すべての投稿を見る'
 
   activerecord:
     attributes:

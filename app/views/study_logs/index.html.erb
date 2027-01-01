@@ -1,100 +1,28 @@
-
-<%= render 'search_form', q: @q, url: study_logs_path %>
-
-<br>
-
-<!-- 色のつくカレンダー（日付を押すと、その日の記録を出す） -->
-<div data-controller="heatmap" data-heatmap-data-value="<%= @contribution_graph.to_json %>">
-  <div class="w-full flex lg:items-center flex-col">
-    <div id="cal-heatmap" data-heatmap-target="calendar" class="overflow-auto md:overflow-scroll"></div>
-  </div>
-
-  <div data-heatmap-target="modal" class="fixed z-50 inset-0 bg-black bg-opacity-50 hidden">
-    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl mx-auto mt-20">
-      <h2 class="text-lg font-semibold mb-4" data-heatmap-target="title"></h2>
-      <ul class="space-y-2 text-gray-700 max-h-[50vh] overflow-y-auto" data-heatmap-target="list"></ul>
-      <button type="button" data-action="heatmap#close" class="mt-4 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">閉じる</button>
-    </div>
-  </div>
-</div>
-
-
-
-<br>
-
-<!-- 投稿一覧セクション -->
-<div class="flex flex-wrap gap-3 justify-center">
-  <% @study_logs.each do |study_log| %>
-    <div class="w-64 h-[340px] mb-3 flex flex-col border p-2 rounded-md shadow bg-white hover:bg-gray-100">
-      <%= link_to study_log_path(study_log), class: "flex flex-col h-full justify-between", data: { action: "click->loading#show" } do %>
-
-        <!-- 中央寄せする中身全体を囲む -->
-        <!-- 中央寄せする中身全体を囲む（少し下に寄せ） -->
-<div class="flex-1 flex flex-col justify-end mt-1">
-  <!-- 画像（サイズ拡大 + 間隔調整）-->
-  <div class="mb-1 overflow-hidden rounded-md">
-    <%= image_tag(
-      study_log.image? ? study_log.image_url : "default_study_logs_image.png",
-      class: "w-full h-32 object-cover rounded"
-    ) %>
-  </div>
-
-  <!-- 学習内容 -->
-  <p class="text-[12px] font-medium text-gray-800 mb-2 line-clamp-2">
-    学習内容: <%= study_log.content %>
-  </p>
-
-  <!-- ジャンル -->
-  <p class="text-[11px] text-gray-600 leading-tight mb-1">
-    📚 <strong>ジャンル:</strong>
-    <%= study_log.study_genre&.display_name || "未設定" %>
-  </p>
-
-  <!-- 投稿日 -->
-  <p class="text-[11px] text-gray-600 leading-tight mb-2">
-    🗓️ <strong>日:</strong> <%= study_log.date %>
-  </p>
-
- <!-- いいね -->
-<div class="flex items-center space-x-1 text-[11px] mb-2">
-  <%= render 'study_likes/like_button', study_log: study_log %>
-  <%= turbo_frame_tag "like-count-#{study_log.id}" do %>
-    <span class="text-gray-700"><%= study_log.study_likes.count %></span>
+<div class="px-4 py-8">
+  <% if user_signed_in? %>
+    <div class="mb-12"><%= render "challenge", genre: @current_genre %></div>
   <% end %>
-</div>
 
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">みんなの学習記録</h1>
 
-  <!-- ログイン状態 -->
-  <div class="text-[10px] text-gray-500 leading-none mb-1">
-    <% if user_signed_in? && current_user == study_log.user %>
-      ✅ <span class="text-green-600">ログイン中</span>
-    <% else %>
-      ❌ <span class="text-red-500">未ログイン</span>
-    <% end %>
+  <%= render "search_form" %>
+
+  <div class="flex flex-wrap gap-4 justify-center">
+    <%= render partial: "card", collection: @study_logs, as: :study_log %>
   </div>
-</div>
 
-
-        <!-- ユーザー名（下部固定） -->
-        <div class="flex items-center justify-end space-x-1 mt-2 text-[11px] text-blue-600">
-  <%= link_to user_path(study_log.user), class: "flex items-center space-x-1" do %>
-    <%= image_tag(
-      study_log.user.profile_image? ? study_log.user.profile_image_url : "default_study_logs_image.png",
-      class: "w-5 h-5 rounded-full object-cover border border-blue-400"
-    ) %>
-    <span><%= study_log.user.name %></span>
-  <% end %>
-</div>
+  <% if @study_logs.total_count.zero? && !@searched %>
+    <div class="max-w-md mx-auto bg-white rounded-xl shadow p-8 text-center">
+      <p class="text-lg font-bold text-gray-800">まだ投稿がありません</p>
+      <% unless user_signed_in? %>
+        <p class="mt-2 text-gray-600">最初の学習記録を書いてみませんか？</p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3 mt-5">
+          <%= link_to "新規登録", new_user_registration_path, class: "inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800" %>
+          <%= link_to "ログイン", new_user_session_path, class: "inline-flex items-center justify-center h-12 px-6 bg-white border border-green-700 text-green-700 font-bold rounded-lg hover:bg-green-50" %>
+        </div>
       <% end %>
     </div>
   <% end %>
-</div>
 
-
-
-<div data-controller="loading">
-  <!-- `a` タグをクリックしたら loading#show が呼ばれる -->
-  <div data-action="click->loading#show">
-    <%= paginate @study_logs %>
-  </div>
+  <div class="mt-6" data-action="click->loading#show"><%= paginate @study_logs %></div>
 </div>

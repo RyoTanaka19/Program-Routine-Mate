@@ -52,13 +52,14 @@ class StudyGenre < ApplicationRecord
 
   # 21日分の記録を達成したか
   def achieved?
-    study_logs.select("DATE(created_at)").distinct.count >= REQUIRED_DAYS
+    continuous_days >= REQUIRED_DAYS
   end
 
   def study_log_count
     study_logs.count
   end
 
+  # 記録した日数（休んでも減らない）
   def continuous_days
     study_logs.select(:date).distinct.count
   end

@@ -1,0 +1,54 @@
+<%# 21日チャレンジ（記録した日数だけ、マスに色が付く。休んでも減らない） %>
+<% goal = StudyGenre::REQUIRED_DAYS %>
+<% stamps = genre ? genre.study_logs.group(:date).order(:date).minimum(:id).to_a : [] %>
+<% days = stamps.size %>
+<% recorded_today = stamps.any? { |date, _| date == Time.zone.today } %>
+<% button = "inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+
+<section id="challenge" class="w-full max-w-[776px] mx-auto bg-white rounded-xl shadow p-5 sm:p-8 text-center">
+  <h2 class="text-lg sm:text-xl font-bold text-green-700">あなたの21日チャレンジ</h2>
+
+  <% if genre.nil? %>
+    <p class="mt-3 text-gray-600">まず、21日間学習するジャンルを決めましょう。</p>
+    <%= link_to "ジャンルを決める", new_study_genre_path, class: "#{button} mt-5" %>
+  <% else %>
+    <p class="mt-2 text-gray-700">
+      <span class="font-bold"><%= genre.display_name %></span>
+      <% if days >= goal %>
+        <span class="ml-2 text-2xl font-bold text-green-700">21日達成！</span>
+      <% else %>
+        <span class="ml-2 text-2xl font-bold text-green-700"><%= days %>日目</span>
+        <span class="ml-2">あと<%= goal - days %>日</span>
+      <% end %>
+    </p>
+
+    <ol class="grid grid-cols-7 gap-1 sm:gap-2 mt-5 max-w-md mx-auto">
+      <% goal.times do |i| %>
+        <% date, log_id = stamps[i] %>
+        <li class="h-10 sm:h-12">
+          <% if date %>
+            <%= link_to study_log_path(log_id), title: "#{l date, format: :long}の記録を見る", "aria-label": "#{i + 1}日目 #{l date, format: :long}の記録を見る",
+                  class: "flex items-center justify-center h-full rounded-lg bg-green-600 text-white font-bold hover:bg-green-700" do %>✓<% end %>
+          <% elsif i == days && !recorded_today %>
+            <%= link_to "今日", new_study_log_path, "aria-label": "#{i + 1}日目 今日の記録を書く",
+                  class: "flex items-center justify-center h-full rounded-lg border-2 border-dashed border-green-600 text-green-700 text-xs sm:text-sm font-bold hover:bg-green-50" %>
+          <% else %>
+            <span class="flex items-center justify-center h-full rounded-lg bg-gray-100 text-gray-500 text-sm"><%= i + 1 %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+
+    <div class="mt-5 space-y-4">
+      <% if days >= goal %>
+        <p class="text-gray-700">おめでとうございます！次のジャンルに進めます。</p>
+        <%= link_to "次のジャンルを決める", new_study_genre_path, class: button %>
+      <% elsif recorded_today %>
+        <p class="text-gray-700"><%= "#{days / 7}週間分たまりました！" if (days % 7).zero? %>今日の記録ができました。また明日も書きましょう。</p>
+      <% else %>
+        <p class="text-gray-700"><%= days.zero? ? "最初の1日を記録しましょう。" : "今日の記録はまだです。休んでも、たまった日数は減りません。" %></p>
+        <%= link_to "今日の記録を書く", new_study_log_path, class: button %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
