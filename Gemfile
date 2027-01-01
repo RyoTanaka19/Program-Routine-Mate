@@ -75,7 +75,7 @@ gem "omniauth-rails_csrf_protection"
 # メールの送信
 gem "resend"
 
-gem "redis", "~> 5.0"
+gem "redis", "~> 6.1"
 
 # AIの問題を作る（Claude）
 gem "anthropic"
