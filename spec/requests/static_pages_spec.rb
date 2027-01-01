@@ -23,4 +23,15 @@ RSpec.describe "案内の画面", type: :request do
       expect(links).to eq([ study_logs_path, study_reminders_path, new_study_genre_path, new_study_log_path ])
     end
   end
+
+  it "タブ・共有・ホーム画面のアイコンを、男の子の絵にそろえる" do
+    get root_path
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("link[rel=icon]")["href"]).to include("favicon")
+    expect(page.at_css("link[rel=apple-touch-icon]")["href"]).to eq("/icon.png")
+    expect(page.at_css("meta[property='og:image']")["content"]).to include("mate")
+
+    get pwa_manifest_path(format: :json)
+    expect(response.parsed_body).to include("name" => "ProgramRoutineMate", "start_url" => "/")
+  end
 end
