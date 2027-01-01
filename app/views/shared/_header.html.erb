@@ -36,7 +36,7 @@
         { path: study_logs_path, icon: "home.png", options: { data: { action: "click->loading#show" } }, label: t('header.post_list') },
         (current_user && { path: study_reminders_path, icon: "calendar.png", options: { data: { action: "click->loading#show" } }, label: t('header.calendar') }),
         (current_user && { path: new_study_genre_path, icon: "icon.png", options: { data: { action: "click->loading#show" } }, label: t('header.genre') }),
-        (current_user && { path: new_study_genre_study_log_path(current_user.study_genres), icon: "study_logs.png", label: t('header.post') })
+        (current_user && { path: new_study_log_path, icon: "study_logs.png", label: t('header.post') })
       ].compact.map do |link|
         link_to(link[:path], link[:options] || {}) do
           content_tag(:div, class: "flex flex-col items-center w-16") do

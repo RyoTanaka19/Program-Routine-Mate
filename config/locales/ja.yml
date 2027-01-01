@@ -26,8 +26,18 @@ ja:
       google: "Google"
 
   home:
-    title: 'プログラミング学習、続けたいけどなかなか難しい…'
-    description: 'そんなあなたのために、仲間と一緒に学べる場所を作りました。 一歩ずつ、一緒に成長していきましょう！'
+    description: 'プログラミングの学習を、毎日少しずつ記録するサービスです。続けるのが難しいと感じている人も、仲間の記録を見ながら、一歩ずつ進めます。'
+    steps:
+      title: '使い方は、3つだけ'
+      genre:
+        title: '分野を決める'
+        text: 'RubyやSQLなど、21日間学ぶ分野を1つ選びます。'
+      record:
+        title: '毎日記録する'
+        text: '学んだことを書くと、21個のマスが1つずつ埋まります。休んでも減りません。'
+      quiz:
+        title: 'AIの問題で確かめる'
+        text: '記録をもとに、AIが問題を作ります。答えると、解説も読めます。'
     recommended_for:
       title: 'こんな方におすすめ!!'
       cards:
@@ -41,7 +51,7 @@ ja:
           title: 'AIなどで楽しく続けたい初学者の人へ'
           text: '学習記録からAIが最適な問題を出題。他にもバッジやランキング機能で、楽しみながら継続できます!'
     join_now: 'あなたも今日から学習仲間に!!'
-    scroll_instructions: 'scroll'
+    start_today: '今日の学習をはじめよう'
     menu:
       study_logs:
         label: '学習投稿記録一覧'
