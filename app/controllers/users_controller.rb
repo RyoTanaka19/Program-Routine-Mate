@@ -9,8 +9,9 @@ class UsersController < ApplicationController
     redirect_to(root_path, alert: t("users.not_found"))
   end
 
-  def ranking
-    @ranking = User.studied_logs_days_ranking
+  # 今週、一緒に学習している仲間
+  def companions
+    @companions = WeeklyCompanions.new(page: params[:page])
   end
 
   # 退会理由入力フォームの表示

@@ -49,7 +49,7 @@ ja:
           text: '学ぶことが多すぎて、どれも中途半端に…。このサービスなら21日間、1テーマに集中して習慣化できます。'
         fun_with_ai:
           title: 'AIなどで楽しく続けたい初学者の人へ'
-          text: '学習記録からAIが最適な問題を出題。他にもバッジやランキング機能で、楽しみながら継続できます!'
+          text: '学習記録からAIが最適な問題を出題。バッジを集めながら、楽しく続けられます!'
     start_today: '今日の学習をはじめよう'
     menu:
       study_logs:
@@ -71,7 +71,7 @@ ja:
     my_page: 'マイページ'
     study_badges: '学習バッジ'
     genre_list: 'ジャンル一覧'
-    ranking: '投稿日数ランキング'
+    companions: '今週の仲間'
     withdraw: '退会'
     login: 'ログイン'
     sign_up: '新規登録'
@@ -481,13 +481,16 @@ ja:
     not_found_study_log: '投稿が見つかりません'
     not_found_study_comment: 'コメントが見つかりません'
 
-  ranking:
-    table:
-      rank: '順位'
-      user_name: 'ユーザー名'
-      posted_days: '投稿日数'
-    unit:
-      rank: '位'
-      days: '日'
+  companions:
+    title: '今週、一緒に学習している仲間'
+    count: '今週は%{count}人が記録しました'
+    only_me: 'あなたが、今週の最初の1人です！'
+    only_one: '今週の最初の1人が、記録を始めました'
+    nobody: '今週の最初の1人になりましょう'
+    me: 'あなた'
+    name: '%{name}さん'
+    join: '今日の記録を書くと、あなたもここに並びます。'
+    write_today: '今日の記録を書く'
+    choose_genre: 'ジャンルを決める'
 
   comment_notification: "%{commenter_name}さんがあなたの学習記録「%{content}」にコメントしました！"
