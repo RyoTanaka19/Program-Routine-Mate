@@ -1,0 +1,22 @@
+<%# 投稿一覧に並べる、1件分の記録 %>
+<article class="w-full max-w-[18rem] sm:w-64 flex flex-col border rounded-lg shadow bg-white overflow-hidden hover:shadow-md transition-shadow">
+  <%= link_to study_log_path(study_log), class: "block flex-1 hover:bg-gray-50", data: { action: "click->loading#show" } do %>
+    <%= image_tag study_log.image? ? study_log.image_url : "default_study_logs_image.png", alt: "", class: "w-full h-36 object-cover" %>
+    <div class="p-3 space-y-2">
+      <h2 class="text-base font-bold text-gray-800 line-clamp-2 break-words"><%= study_log.content %></h2>
+      <p class="text-sm text-gray-600"><%= study_log.study_genre&.display_name || "未設定" %></p>
+      <p class="text-sm text-gray-600"><%= l study_log.date, format: :long %></p>
+    </div>
+  <% end %>
+
+  <div class="flex items-center justify-between gap-2 px-3 pb-3 text-sm">
+    <div class="flex items-center space-x-1 text-gray-700">
+      <%= render "study_likes/like_button", study_log: study_log %>
+      <%= render "study_likes/like_count", study_log: study_log %>
+    </div>
+    <%= link_to user_path(study_log.user), class: "flex items-center min-w-0 space-x-1 text-green-700 hover:underline" do %>
+      <%= image_tag study_log.user.profile_image? ? study_log.user.profile_image_url : "default_study_logs_image.png", alt: "", class: "w-6 h-6 rounded-full object-cover border border-gray-300" %>
+      <span class="truncate"><%= study_log.user.name %></span>
+    <% end %>
+  </div>
+</article>

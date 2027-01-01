@@ -109,13 +109,9 @@ end
       .order("posted_days_count DESC")
   end
 
-  # 学習ログの日付ごとの貢献データを取得
-  def contribution_graph_data
-    study_logs
-      .group("DATE(created_at)")
-      .order("DATE(created_at)")
-      .count
-      .map { |date, total_study_time| { date: date.to_s, total: total_study_time } }
+  # 今取り組んでいるジャンル（最後に設定したもの）
+  def current_genre
+    study_genres.order(created_at: :desc, id: :desc).first
   end
 
   private

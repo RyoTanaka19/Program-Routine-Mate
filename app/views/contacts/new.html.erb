@@ -1,0 +1,36 @@
+<% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
+<% field = "w-full border border-gray-300 rounded-lg p-3 text-base focus:ring-2 focus:ring-green-600 focus:outline-none" %>
+<div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">お問い合わせ</h1>
+
+  <%= form_with model: @contact, url: contact_path, method: :post, class: "space-y-6",
+        data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } do |f| %>
+    <% @contact.errors[:base].each do |message| %>
+      <p role="alert" class="text-sm text-red-500"><%= message %></p>
+    <% end %>
+
+    <div>
+      <%= render "shared/field_label", field_id: "contact_name", icon: :user, text: Contact.human_attribute_name(:name) %>
+      <%= f.text_field :name, autocomplete: "name", maxlength: Contact::NAME_MAX_LENGTH, class: field, data: { required_fields_target: "field" } %>
+      <%= render "contacts/error", attribute: :name %>
+    </div>
+
+    <div>
+      <%= render "shared/field_label", field_id: "contact_email", icon: :mail, text: Contact.human_attribute_name(:email) %>
+      <%= f.email_field :email, autocomplete: "email", maxlength: 255, class: field, data: { required_fields_target: "field" } %>
+      <%= render "contacts/error", attribute: :email %>
+    </div>
+
+    <div data-controller="character-count">
+      <%= render "shared/field_label", field_id: "contact_message", icon: :message, text: Contact.human_attribute_name(:message) %>
+      <%= f.text_area :message, rows: 6, maxlength: Contact::MESSAGE_MAX_LENGTH, class: field,
+            data: { required_fields_target: "field", character_count_target: "field", action: "input->character-count#update" } %>
+      <p class="text-right text-xs text-gray-500"><span data-character-count-target="count"><%= @contact.message.to_s.length %></span> / <%= Contact::MESSAGE_MAX_LENGTH %>文字</p>
+      <%= render "contacts/error", attribute: :message %>
+    </div>
+
+    <p class="text-xs sm:text-sm text-gray-600">お名前とメールアドレスは、返信のために使います（<%= link_to "プライバシーポリシー", privacy_path, target: "_blank", class: "text-green-700 underline" %>）。</p>
+
+    <%= f.submit "送信する", class: "w-full bg-green-700 text-white font-semibold py-3 rounded-lg hover:bg-green-800 transition-colors text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-700", data: { required_fields_target: "submit" } %>
+  <% end %>
+</div>

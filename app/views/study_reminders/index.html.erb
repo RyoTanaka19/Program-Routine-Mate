@@ -100,7 +100,6 @@
     const I18nMessages = {
       pastDateAlert: "<%= j t('study_reminders.alerts.past_date') %>",
       emptyTitle: "<%= j t('study_reminders.alerts.empty_title') %>",
-      eventNameLabel: "<%= j t('study_reminders.alerts.event_name') %>",
       eventTimeLabel: "<%= j t('study_reminders.alerts.event_time') %>",
       renderError: "<%= j t('study_reminders.errors.render_failed') %>"
     };
@@ -168,12 +167,10 @@
           const startTime = event.extendedProps?.startTime || '';
           const endTime = event.extendedProps?.endTime || '';
 
-          let message = `${I18nMessages.eventNameLabel}: ${title}`;
-          if (startTime && endTime) {
-            message += `\n${I18nMessages.eventTimeLabel}: ${startTime} - ${endTime}`;
-          }
-
-          alert(message);
+          showDialog({
+            title: title,
+            text: startTime && endTime ? `${I18nMessages.eventTimeLabel}\n${startTime} - ${endTime}` : ''
+          });
         },
 
         dateClick: function(info) {
@@ -183,7 +180,7 @@
           selectedDate.setHours(0, 0, 0, 0);
 
           if (selectedDate < today) {
-            alert(I18nMessages.pastDateAlert);
+            showDialog({ title: I18nMessages.pastDateAlert });
             return;
           }
 

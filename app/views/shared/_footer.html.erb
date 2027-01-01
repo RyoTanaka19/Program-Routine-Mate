@@ -3,11 +3,5 @@
 
   <%= link_to t('footer.terms'), terms_path, class: "text-white hover:underline" %>
   <%= link_to t('footer.privacy_policy'), privacy_path, class: "text-white hover:underline" %>
-  <%= link_to t('footer.contact'), form_path, class: "text-white hover:underline" %>
-
-  <!-- GitHubアイコン付きリンク -->
-  <%= link_to 'https://github.com/RyoTanaka19', class: "text-white hover:underline flex items-center space-x-2" do %>
-    <i class="fab fa-github"></i>
-    <span><%= t('footer.github') %></span>
-  <% end %>
+  <%= link_to t('footer.contact'), contact_path, class: "text-white hover:underline" %>
 </div>

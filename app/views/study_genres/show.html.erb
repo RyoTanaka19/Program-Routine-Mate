@@ -19,7 +19,7 @@
     </p>
   </div>
 
-  <% if @study_genre.study_logs.pluck(:created_at).map(&:to_date).uniq.count >= 21 %>
+  <% if @study_genre.achieved? %>
     <!-- ✅ LGTM画像：投稿があるときのみ中央に表示 -->
     <div id="lgtm-container" class="flex justify-center mb-6 transition-opacity duration-1000">
       <%= image_tag 'lgtm.png', alt: t('study_genres.labels.lgtm_alt'), class: 'w-64 h-auto rounded-xl shadow-md' %>
@@ -85,7 +85,7 @@
         },
         error: function(xhr, status, error) {
           console.error("<%= j t('study_genres.js.ajax_error_console') %>", status, error);
-          alert("<%= j t('study_genres.js.ajax_error_alert') %>");
+          showDialog({ title: "<%= j t('study_genres.js.ajax_error_alert') %>" });
         }
       });
     }

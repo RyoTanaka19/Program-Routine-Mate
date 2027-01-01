@@ -45,7 +45,9 @@ end
     get "privacy", to: "static_pages#privacy"
     get "terms", to: "static_pages#terms"
     get "images/ogp.png", to: "images#ogp", as: "images_ogp"
-    get "form", to: "static_pages#form"
+    get "contact", to: "contacts#new"
+    post "contact", to: "contacts#create"
+    get "form", to: redirect("/contact") # 前のお問い合わせの場所
     get "usage", to: "static_pages#usage"
 
     mount Sidekiq::Web => "/sidekiq"
@@ -61,7 +63,6 @@ resources :study_logs do
   collection do
     get :autocomplete
     get "ranking"
-    get :logs_by_date
   end
 
   resources :study_challenges, only: [ :new, :create, :show ] do

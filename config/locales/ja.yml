@@ -1,4 +1,17 @@
 ja:
+  activemodel:
+    attributes:
+      contact:
+        name: 'お名前'
+        email: 'メールアドレス'
+        message: 'お問い合わせ内容'
+
+  contacts:
+    sent: 'お問い合わせを送信しました'
+    too_many: '送信の回数が多すぎます。1分ほど待ってから、もう一度お試しください。'
+    daily_limit: '1日に受け付けられるお問い合わせの数が、上限に達しました。明日以降に、もう一度お試しください。'
+    failed: 'お問い合わせを送信できませんでした。時間をおいて、もう一度お試しください。'
+
   defaults:
     anonymous: '匿名'
     no_content: '内容なし'
@@ -75,7 +88,6 @@ ja:
     terms: '利用規約'
     privacy_policy: 'プライバシーポリシー'
     contact: 'お問い合わせ'
-    github: 'GitHub'
 
   study_genres:
     user_count:
@@ -160,6 +172,7 @@ ja:
     submit_button: '🔍 検索'
     result_count: '検索結果: %{count} 件'
     no_results: '検索結果がありません'
+    show_all: 'すべての投稿を見る'
 
   activerecord:
     attributes:
@@ -275,7 +288,6 @@ ja:
     alerts:
       past_date: '過去の日付には学習リマインダーを追加できません。'
       empty_title: '（タイトルなし）'
-      event_name: 'イベント名'
       event_time: '学習開始時間 - 学習終了時間'
     errors:
       render_failed: 'カレンダーのレンダリングに失敗しました:'

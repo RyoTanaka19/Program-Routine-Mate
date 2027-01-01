@@ -8,9 +8,6 @@ class StaticPagesController < ApplicationController
   def terms
   end
 
-  def form
-  end
-
   def usage
   end
 

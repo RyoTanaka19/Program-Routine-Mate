@@ -100,8 +100,8 @@ class StudyGenresController < ApplicationController
 
         logs_by_date = @study_genre.study_logs
                                    .where(user: current_user)
-                                   .group("DATE(created_at)")
-                                   .order("DATE(created_at)")
+                                   .group(:date)
+                                   .order(:date)
                                    .count
 
         logs_by_date_formatted = logs_by_date.transform_keys { |date| date.strftime("%Y-%m-%d") }
@@ -129,7 +129,7 @@ class StudyGenresController < ApplicationController
   end
 
   def can_create_new_genre?
-    last_genre = current_user.study_genres.order(created_at: :desc, id: :desc).first
+    last_genre = current_user.current_genre
     last_genre.nil? || last_genre.achieved?
   end
 

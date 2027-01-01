@@ -8,7 +8,7 @@ RSpec.describe "StudyGenres", type: :request do
 
   # 1日1件ずつ、指定した日数分の記録を作る
   def record(genre, days)
-    days.times { |i| create(:study_log, user: user, study_genre: genre, created_at: i.days.ago) }
+    days.times { |i| create(:study_log, user: user, study_genre: genre, date: i.days.ago.to_date) }
   end
 
   def change_to(name, genre = study_genre)
@@ -45,7 +45,7 @@ RSpec.describe "StudyGenres", type: :request do
       get new_study_genre_path
       expect(response.body).not_to include("新しいジャンルを追加")
 
-      create(:study_log, user: user, study_genre: study_genre, created_at: 20.days.ago)
+      create(:study_log, user: user, study_genre: study_genre, date: 20.days.ago.to_date)
       get new_study_genre_path
       expect(response.body).to include("新しいジャンルを追加")
     end
