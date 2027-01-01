@@ -197,6 +197,42 @@ RSpec.describe "StudyGenres", type: :request do
       expect(response.body).to include("データを取り出したり、保存したりする言語")
     end
 
+    it "日数と、そのジャンルの記録だけを新しい順に出す" do
+      sign_in user
+      record(study_genre, 11)
+      other = build(:study_genre, user: user, name: "PHP").tap { |genre| genre.save!(validate: false) }
+      create(:study_log, user: user, study_genre: other, content: "PHPの記録")
+
+      get study_genre_path(study_genre)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#genre_progress").text).to include("11日目", "あと10日")
+      links = page.css("main ul a[href^='/study_logs/']").map { |link| link["href"] }
+      expect(links).to eq(study_genre.study_logs.newest.limit(10).map { |log| study_log_path(log) })
+      expect(page.at_css("main").text).not_to include("PHPの記録")
+    end
+
+    it "21日達成したら言葉で祝い、今のジャンルなら次を案内する" do
+      record(study_genre, 21)
+      get study_genre_path(study_genre)
+      expect(response.body).to include("21日達成！")
+      expect(response.body).not_to include("おめでとうございます")
+
+      sign_in user
+      get study_genre_path(study_genre)
+      progress = Nokogiri::HTML(response.body).at_css("#genre_progress")
+      expect(progress.text).to include("21日達成、おめでとうございます！")
+      expect(progress.at_css("a[href='#{new_study_genre_path}']")).to be_present
+    end
+
+    it "まだ記録がなければ、本人にだけ書くボタンを出す" do
+      get study_genre_path(study_genre)
+      expect(response.body).to include("まだ記録がありません。")
+      expect(response.body).not_to include("今日の記録を書く")
+      sign_in user
+      get study_genre_path(study_genre)
+      expect(Nokogiri::HTML(response.body).at_css("#genre_progress a[href='#{new_study_log_path}']")).to be_present
+    end
+
     it "ないジャンルなら、一覧へ移る" do
       get study_genre_path(0)
       expect(response).to redirect_to(study_genres_path)

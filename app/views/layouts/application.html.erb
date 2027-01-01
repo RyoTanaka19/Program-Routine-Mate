@@ -41,14 +41,8 @@
     <%= action_cable_meta_tag %>
     <%= display_meta_tags(default_meta_tags) %>
 
-    <!-- jQuery, Chart.js -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <!-- Tailwind CSS -->
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
-
-  <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/chart.js" %>
   </head>
 
   <body class="flex flex-col min-h-screen bg-yellow-50" data-controller="loading"<%= ' data-signed-in="true"'.html_safe if user_signed_in? %>>

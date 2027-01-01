@@ -72,24 +72,7 @@ class StudyGenresController < ApplicationController
       return
     end
 
-    respond_to do |format|
-      format.html
-      format.json do
-        if current_user.nil?
-          render json: {}, status: :unauthorized
-          return
-        end
-
-        logs_by_date = @study_genre.study_logs
-                                   .where(user: current_user)
-                                   .group(:date)
-                                   .order(:date)
-                                   .count
-
-        logs_by_date_formatted = logs_by_date.transform_keys { |date| date.strftime("%Y-%m-%d") }
-        render json: logs_by_date_formatted
-      end
-    end
+    @study_logs = @study_genre.study_logs.newest.page(params[:page]).per(10)
   end
 
   private
