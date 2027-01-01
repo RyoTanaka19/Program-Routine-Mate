@@ -69,7 +69,7 @@ ja:
         message: パスワードが再設定されたことを通知します。
         subject: パスワードの変更について
       reset_password_instructions:
-        action: パスワード変更
+        action: パスワードを再設定する
         greeting: '%{recipient}様'
         thanks: この度は、ProgramRoutineMateをご利用いただきありがとうございます。
         link_expiration: ※リンクの有効期限は送信後6時間です。有効期限を過ぎた場合は、再度お手続きをお願いいたします。
@@ -124,6 +124,7 @@ ja:
     sessions:
       signed_in: 'ログインしました。'
       signed_out: 'ログアウトしました。'
+      already_signed_out: 'すでにログアウトしています。'
     shared:
       links:
         back: 戻る

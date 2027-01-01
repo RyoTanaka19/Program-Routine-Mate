@@ -66,6 +66,12 @@ RSpec.describe "メールアドレスでの登録", type: :request do
     expect(Nokogiri::HTML(response.body).at_css("main [role=alert]")).to be_nil
   end
 
+  it "ほかの画面ですでにログアウトしていても、日本語で知らせる" do
+    delete destroy_user_session_path
+    follow_redirect!
+    expect(toast).to eq("すでにログアウトしています。")
+  end
+
   def toast
     Nokogiri::HTML(response.body).at_css("#flash-message-0 span")&.text&.strip
   end

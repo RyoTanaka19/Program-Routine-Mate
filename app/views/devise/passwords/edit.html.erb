@@ -1,6 +1,7 @@
+<% title "パスワードの再設定" %>
 <% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
 <div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
-  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">パスワード変更</h1>
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">パスワードの再設定</h1>
 
   <%= form_for(resource, as: resource_name, url: password_path(resource_name),
         html: { method: :put, class: "space-y-6", data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } }) do |f| %>
@@ -18,6 +19,6 @@
       <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password", placeholder: t('users.password_confirmation_placeholder') %>
     </div>
 
-    <%= f.submit "パスワードを変更する", class: "w-full bg-green-700 text-white font-semibold py-3 rounded-lg hover:bg-green-800 transition-colors text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-700", data: { required_fields_target: "submit" } %>
+    <%= f.submit "パスワードを再設定する", class: "w-full bg-green-700 text-white font-semibold py-3 rounded-lg hover:bg-green-800 transition-colors text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-700", data: { required_fields_target: "submit" } %>
   <% end %>
 </div>
