@@ -4,6 +4,7 @@
 
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { multipart: true, autocomplete: "on", data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } }) do |f| %>
     <div class="space-y-6">
+      <%= render "shared/form_errors", record: resource %>
 
       <!-- メールアドレス -->
       <div>
@@ -11,11 +12,6 @@
         <div class="relative">
           <%= f.email_field :email, id: "user_email", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", autocomplete: "email", data: { required_fields_target: "field" } %>
         </div>
-        <% if resource.errors[:email].any? %>
-          <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors.full_messages_for(:email).join("、") %>
-          </div>
-        <% end %>
       </div>
 
       <!-- ユーザー名 -->
@@ -24,33 +20,18 @@
         <div class="relative">
           <%= f.text_field :name, id: "user_name", maxlength: User::NAME_MAX_LENGTH, autocomplete: "nickname", class: "border border-gray-300 rounded-lg p-3 w-full text-base focus:ring-2 focus:ring-green-600 focus:outline-none", placeholder: t('users.name_placeholder', count: User::NAME_MAX_LENGTH), data: { required_fields_target: "field" } %>
         </div>
-        <% if resource.errors[:name].any? %>
-          <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors.full_messages_for(:name).join("、") %>
-          </div>
-        <% end %>
       </div>
 
       <!-- パスワード -->
       <div>
         <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: t('users.password') %>
         <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
-        <% if resource.errors[:password].any? %>
-          <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors.full_messages_for(:password).join("、") %>
-          </div>
-        <% end %>
       </div>
 
       <!-- パスワード確認 -->
       <div>
         <%= render "shared/field_label", field_id: "user_password_confirmation", icon: :lock, text: t('users.password_confirmation') %>
         <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password", placeholder: t('users.password_confirmation_placeholder') %>
-        <% if resource.errors[:password_confirmation].any? %>
-          <div class="text-red-500 text-xs mt-1">
-            <%= resource.errors.full_messages_for(:password_confirmation).join("、") %>
-          </div>
-        <% end %>
       </div>
 
       <!-- 規約への同意 -->
@@ -58,9 +39,6 @@
         <%= f.check_box :terms_agreed, class: "mt-1 rounded border-gray-300 text-green-700 focus:ring-green-600", data: { required_fields_target: "field" } %>
         <span><%= link_to "利用規約", terms_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>と<%= link_to "プライバシーポリシー", privacy_path, target: "_blank", rel: "noopener", class: "text-green-700 underline" %>に同意する</span>
       </label>
-      <% if resource.errors[:terms_agreed].any? %>
-        <div class="text-red-500 text-xs text-center"><%= resource.errors.full_messages_for(:terms_agreed).join("、") %></div>
-      <% end %>
 
       <!-- 送信ボタン -->
       <div>

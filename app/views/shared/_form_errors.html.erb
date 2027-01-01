@@ -1,0 +1,8 @@
+<%# 入力の間違いを、入力欄の上にまとめて知らせる（新規登録・パスワード・マイページで共通） %>
+<% if record.errors.any? %>
+  <ul role="alert" class="text-sm text-red-600 text-center space-y-1">
+    <% record.errors.full_messages.uniq.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>

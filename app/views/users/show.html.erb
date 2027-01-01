@@ -1,69 +1,87 @@
-<div class="flex flex-col md:flex-row justify-center items-start gap-6 max-w-7xl mx-auto px-6 py-8">
-  
-  <!-- プロフィールセクション（左側） -->
-  <div class="flex-1 max-w-2xl w-full bg-white p-6 rounded-lg shadow-lg">
-    <h1 class="text-3xl font-semibold text-center mb-6 text-green-500">プロフィール</h1>
+<% content_for :main_class, "flex items-center justify-center" %>
+<% own = current_user == @user %>
+<% genre = @user.current_genre %>
+<% goal = StudyGenre::REQUIRED_DAYS %>
+<% days = genre ? genre.continuous_days : 0 %>
+<% form_user = @form_user || @user # 保存できなかったときは、入力した内容を残す %>
 
-    <div class="login-status mb-6 text-center">
-      <% if user_signed_in? && current_user == @user %>
-        <span class="text-green-600 font-semibold">✅ ログイン中</span>
+<div class="w-full flex flex-col md:flex-row justify-center items-start gap-6 max-w-6xl mx-auto px-4 py-8">
+  <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow">
+    <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('users.profile.title') %></h1>
+
+    <%= turbo_frame_tag "profile_profile_image", class: "block mt-6" do %>
+      <% if own && @editing == "profile_image" %>
+        <%= render "users/edit_form", field: "profile_image", user: @user, form_user: form_user %>
       <% else %>
-        <span class="text-red-600 font-semibold">❌ 未ログイン</span>
-      <% end %>
-    </div>
-
-    <!-- ユーザーアイコン -->
-    <div class="flex justify-center mb-6">
-      <%= link_to user_path(@user), class: "flex items-center" do %>
-        <%= image_tag(@user.profile_image.present? ? @user.profile_image.url : "default_study_logs_image.png", class: "w-24 h-24 rounded-full object-cover shadow-lg") %>
-      <% end %>
-    </div>
-    
-    <!-- ユーザー名 -->
-    <div class="mb-6">
-      <h3 class="text-xl font-semibold text-gray-700">ユーザー名</h3>
-      <p class="text-gray-600 bg-gray-100 p-4 rounded-lg mt-2 text-center"><%= @user.name %></p>
-    </div>
-
-    <!-- メールアドレス（現在のユーザーのみ表示） -->
-    <% if user_signed_in? && current_user == @user %>
-      <div class="mb-6">
-        <h3 class="text-xl font-semibold text-gray-700">メールアドレス</h3>
-        <p class="text-gray-600 bg-gray-100 p-4 rounded-lg mt-2 text-center"><%= @user.email %></p>
-      </div>
-    <% end %>
-
-    <!-- 自己紹介 -->
-    <div class="mb-6">
-      <h3 class="text-xl font-semibold text-gray-700">自己紹介</h3>
-      <p class="text-gray-600 bg-gray-100 p-4 rounded-lg mt-2"><%= @user.self_introduction %></p>
-    </div>
-
-    <!-- プロフィール編集リンク（現在のユーザーのみ表示） -->
-    <% if user_signed_in? && current_user == @user %>
-      <div class="text-center mt-8">
-        <%= link_to "プロフィールの編集", edit_user_registration_path, class: "text-green-500 hover:underline font-semibold" %>
-      </div>
-    <% end %>
-  </div>
-
-  <!-- 投稿セクション（右側）※自分だけに表示 -->
-  <% if user_signed_in? %>
-    <div class="flex-1 max-w-2xl w-full bg-white p-6 rounded-lg shadow-lg">
-      <h2 class="text-2xl font-semibold text-center mb-6 text-yellow-600"><%= @user.name %>さんの投稿</h2>
-
-      <% if @study_logs.any? %>
-        <ul class="space-y-4">
-          <% @study_logs.each do |study_log| %>
-            <li class="bg-gray-100 p-4 rounded-md shadow-sm hover:bg-gray-200 transition">
-              <%= link_to study_log.content, study_log_path(study_log), class: "text-yellow-600 font-semibold hover:underline" %>
-            </li>
+        <div class="relative w-24 mx-auto">
+          <%= image_tag @user.profile_image? ? @user.profile_image.url : "default_study_logs_image.png", alt: "", class: "w-24 h-24 rounded-full object-cover shadow" %>
+          <% if own %>
+            <div class="absolute -bottom-2 -right-5 bg-white rounded-full shadow"><%= render "users/pencil", field: "profile_image", user: @user %></div>
           <% end %>
-        </ul>
-      <% else %>
-        <p class="text-center text-gray-600">まだ投稿がありません。</p>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if genre %>
+      <div id="profile_challenge" class="mt-6 p-4 bg-green-50 rounded-lg text-center">
+        <p class="text-sm text-gray-700"><%= t('users.profile.challenge') %>（<%= genre.display_name %>）</p>
+        <p class="mt-1 text-xl font-bold text-green-700">
+          <%= if days >= goal then t('users.profile.achieved', goal: goal)
+              elsif days.zero? then t('users.profile.not_started')
+              else t('users.profile.day', goal: goal, days: days) end %>
+        </p>
+        <div class="mt-2 h-2 bg-white rounded-full overflow-hidden" aria-hidden="true">
+          <div class="h-full bg-green-600" style="width: <%= [ days * 100 / goal, 100 ].min %>%"></div>
+        </div>
+      </div>
+    <% end %>
+
+    <%
+      rows = [
+        [ "name", @user.name ],
+        [ "self_introduction", @user.self_introduction.presence ]
+      ]
+      # メールアドレスとパスワードは、本人の画面にだけ出す
+      rows += [ [ "email", @user.email ], [ "password", "••••••••" ] ] if own
+    %>
+    <div class="mt-4 divide-y divide-gray-200">
+      <% rows.each do |field, value| %>
+        <%= turbo_frame_tag "profile_#{field}", class: "block py-3" do %>
+          <% if own && @editing == field %>
+            <%= render "users/edit_form", field: field, user: @user, form_user: form_user %>
+          <% else %>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 min-w-0 py-1">
+                <p class="text-sm font-bold text-gray-600"><%= t("users.profile.fields.#{field}") %></p>
+                <p class="mt-1 break-words whitespace-pre-line <%= value ? 'text-gray-800' : 'text-gray-500' %>"><%= value || t('users.profile.empty_introduction') %></p>
+              </div>
+              <%= render "users/pencil", field: field, user: @user if own %>
+            </div>
+          <% end %>
+        <% end %>
       <% end %>
     </div>
-  <% end %>
+  </section>
 
+  <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow">
+    <h2 class="text-xl sm:text-2xl font-bold text-center text-green-700 break-words"><%= t('users.profile.posts', name: @user.name) %></h2>
+
+    <% if @study_logs.any? %>
+      <ul class="mt-6 space-y-3">
+        <% @study_logs.each do |study_log| %>
+          <li>
+            <%= link_to study_log.content, study_log_path(study_log), class: "block p-4 rounded-lg border border-gray-200 text-green-700 font-bold break-words hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="mt-6 text-center">
+        <p class="text-gray-600"><%= t('users.profile.no_posts') %></p>
+        <% if own %>
+          <% path, label = genre ? [ new_study_log_path, t('users.profile.write_today') ] : [ new_study_genre_path, t('users.profile.choose_genre') ] %>
+          <%= link_to label, path, class: "mt-5 inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
 </div>

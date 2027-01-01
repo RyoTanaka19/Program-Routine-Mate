@@ -1,6 +1,9 @@
 class ProfileImageUploader < CarrierWave::Uploader::Base
   include CarrierWave::MiniMagick
 
+  CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
+  MAX_SIZE = 2.megabytes
+
 
   def store_dir
     "uploads/#{model.class.to_s.underscore}/#{mounted_as}/#{model.id}"
@@ -13,7 +16,15 @@ class ProfileImageUploader < CarrierWave::Uploader::Base
 
 
   def extension_allowlist
-    %w[jpg jpeg gif png]
+    %w[jpg jpeg png webp]
+  end
+
+  def content_type_allowlist
+    CONTENT_TYPES
+  end
+
+  def size_range
+    0..MAX_SIZE
   end
 
 

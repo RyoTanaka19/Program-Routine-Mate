@@ -46,9 +46,9 @@
     </div>
   </section>
 
-  <!-- 次に進む場所 -->
-  <section class="text-center" data-aos="fade-up">
-    <% if user_signed_in? %>
+  <!-- 次に進む場所（ログイン中だけ） -->
+  <% if user_signed_in? %>
+    <section class="text-center" data-aos="fade-up">
       <h2 class="text-2xl md:text-3xl font-bold text-green-700"><%= t('home.start_today') %></h2>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
         <% [
@@ -64,9 +64,6 @@
           <% end %>
         <% end %>
       </div>
-    <% else %>
-      <h2 class="text-2xl md:text-3xl font-bold text-green-700"><%= t('home.join_now') %></h2>
-      <%= link_to t('header.sign_up'), new_user_registration_path, class: "inline-flex items-center justify-center h-14 px-12 mt-8 bg-green-700 text-white text-lg font-bold rounded-lg shadow hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
-    <% end %>
-  </section>
+    </section>
+  <% end %>
 </div>

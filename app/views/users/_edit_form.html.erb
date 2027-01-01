@@ -1,0 +1,74 @@
+<%# マイページの1項目を編集する欄。保存すると、ヘッダーの名前や画像も変わるように画面全体を読み直す %>
+<% input = "w-full border border-gray-300 rounded-lg p-3 text-base focus:ring-2 focus:ring-green-600 focus:outline-none" %>
+<% button = "inline-flex items-center justify-center h-11 px-6 font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+<% needs_password = Users::RegistrationsController::PASSWORD_REQUIRED_FIELDS.include?(field) %>
+<%
+  # 保存ボタンは、画像なら変えたとき、ほかは必須の欄が埋まったときに押せるようになる
+  submit_data = {}
+  behavior = {}
+  if field == "profile_image"
+    submit_data = { image_input_target: "submit" }
+    behavior = { controller: "image-input", image_input_types_value: ProfileImageUploader::CONTENT_TYPES,
+                 image_input_max_bytes_value: ProfileImageUploader::MAX_SIZE, image_input_saved_value: user.profile_image? }
+  elsif needs_password || field == "name"
+    submit_data = { required_fields_target: "submit" }
+    behavior = { controller: "required-fields", action: "input->required-fields#check change->required-fields#check" }
+  end
+%>
+
+<%= form_for form_user, as: :user, url: user_registration_path,
+      html: { method: :put, multipart: true, class: "space-y-4 text-left", id: "edit_#{field}",
+              data: { turbo_frame: "_top" }.merge(behavior) } do |f| %>
+  <%= hidden_field_tag :field, field, id: nil %>
+
+  <%= render "shared/form_errors", record: form_user %>
+
+  <% case field %>
+  <% when "profile_image" %>
+    <%= render "users/image_input", f: f, user: user %>
+  <% when "name" %>
+    <div>
+      <%= render "shared/field_label", field_id: "user_name", icon: :user, text: t('users.profile.fields.name') %>
+      <%= f.text_field :name, autofocus: true, autocomplete: "nickname", maxlength: User::NAME_MAX_LENGTH, class: input, data: { required_fields_target: "field" } %>
+    </div>
+  <% when "self_introduction" %>
+    <div>
+      <%= f.label :self_introduction, t('users.profile.fields.self_introduction'), class: "block text-sm font-medium text-gray-600 mb-1" %>
+      <%= f.text_area :self_introduction, rows: 5, autofocus: true, class: input %>
+    </div>
+  <% when "email" %>
+    <div>
+      <%= render "shared/field_label", field_id: "user_email", icon: :mail, text: t('users.profile.fields.email') %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: input, data: { required_fields_target: "field" } %>
+    </div>
+  <% when "password" %>
+    <div>
+      <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: t('users.profile.new_password') %>
+      <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", autofocus: true, placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
+    </div>
+    <div>
+      <%= render "shared/field_label", field_id: "user_password_confirmation", icon: :lock, text: t('users.profile.new_password_confirmation') %>
+      <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password" %>
+    </div>
+  <% end %>
+
+  <% if needs_password %>
+    <div>
+      <%= render "shared/field_label", field_id: "user_current_password", icon: :lock, text: t('users.profile.current_password') %>
+      <%= render "shared/password_input", f: f, name: :current_password, autocomplete: "current-password" %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= f.submit t('users.profile.save'), class: "#{button} bg-green-700 text-white hover:bg-green-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed", data: submit_data %>
+    <%= link_to t('users.profile.cancel'), user_path(user), class: "#{button} border border-gray-300 text-gray-700 hover:bg-gray-50" %>
+  </div>
+<% end %>
+
+<% if needs_password && user.provider.present? %>
+  <div class="mt-4 text-left text-sm text-gray-600">
+    <p><%= t('users.profile.google_hint') %></p>
+    <%= button_to t('users.profile.send_password_mail'), user_password_path, params: { user: { email: user.email } },
+          form: { data: { turbo_frame: "_top" } }, class: "mt-1 py-2 text-green-700 font-bold underline hover:text-green-800" %>
+  </div>
+<% end %>

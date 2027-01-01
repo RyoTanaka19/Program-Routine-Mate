@@ -21,3 +21,6 @@ application.register('password-toggle', PasswordToggleController);
 
 import RequiredFieldsController from './required_fields_controller';
 application.register('required-fields', RequiredFieldsController);
+
+import ImageInputController from './image_input_controller';
+application.register('image-input', ImageInputController);
