@@ -9,8 +9,16 @@ class StudyAnswersController < ApplicationController
   def submit_answer
     user_answer = study_answer_params[:user_answer]
 
+    unless StudyAnswer::CHOICES.include?(user_answer)
+      return redirect_to(answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge),
+                         alert: t("study_answers.choose_answer"))
+    end
+
+    # 前に同じ答えを選んでいれば、そのときの解説を使う（AIに何度も頼まない）
+    same_answer = @study_challenge.study_answers.where(user: current_user, user_answer: user_answer).last
+
     begin
-      explanation = OpenAiService.explain_answer(@study_challenge.user_response, user_answer)
+      explanation = same_answer&.explanation || OpenAiService.explain_answer(@study_challenge.user_response, user_answer)
     rescue OpenAiService::ApiError => e  # OpenAiServiceで発生する可能性のあるエラー
       Rails.logger.error("API Error: #{e.message}")
       redirect_to answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge),
@@ -43,7 +51,7 @@ class StudyAnswersController < ApplicationController
     else
       Rails.logger.error("StudyAnswer Save Failed: #{@study_answer.errors.full_messages.join(', ')}")
       flash.now[:alert] = @study_answer.errors.full_messages.join("、")
-      render :answer, status: :unprocessable_entity
+      render :answer, status: :unprocessable_content
     end
   end
 
@@ -66,13 +74,10 @@ class StudyAnswersController < ApplicationController
     @correct_answer = @study_answer.correct_answer
     @explanation = @study_answer.explanation
 
-    user_scores = all_challenges.map do |challenge|
-      latest = answers_by_challenge[challenge.id]&.first
-      latest&.user_answer == latest&.correct_answer ? 1 : 0
-    end
-
-    @score = user_scores.sum
-    @total = all_challenges.count
+    # 答えた問題だけを、いちばん新しい回答で採点する
+    latest_answers = answers_by_challenge.values.map(&:first)
+    @score = latest_answers.count { |answer| answer.user_answer == answer.correct_answer }
+    @total = latest_answers.size
   end
 
   def history
@@ -82,7 +87,7 @@ class StudyAnswersController < ApplicationController
   private
 
   def set_study_challenge_and_log
-    @study_challenge = StudyChallenge.find_by(id: params[:study_challenge_id])
+    @study_challenge = current_user.study_challenges.find_by(id: params[:study_challenge_id])
     unless @study_challenge
       redirect_to study_logs_path, alert: t("study_answers.challenge_not_found")
     else

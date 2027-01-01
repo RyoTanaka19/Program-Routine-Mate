@@ -11,23 +11,21 @@
         <% end %>
       </div>
 
-      <!-- サイドメニュー -->
+      <!-- サイドメニュー（ログインした人） -->
+      <% if user_signed_in? %>
       <div class="drawer-side mt-20">
         <label for="my-drawer-4" class="drawer-overlay"></label>
         <ul class="menu p-4 w-52 bg-yellow-50 text-sm">
           <li><span><%= t('header.menu') %></span></li>
-          <% if user_signed_in? %>
-            <li><%= link_to t('header.logout'), destroy_user_session_path, data: { turbo_method: :delete, confirm: "ログアウトしますか？" }, class: "text-green-600" %></li>
-            <li><%= link_to t('header.my_page'), user_path(current_user), class: "text-green-600" %></li>
-            <li><%= link_to t('header.study_badges'), study_badges_path, class: "text-green-600" %></li>
-            <li><%= link_to t('header.genre_list'), study_genres_path, class: "text-green-600", data: { action: "click->loading#show" } %></li>
-            <li><%= link_to t('header.ranking'), ranking_users_path, class: "text-green-600" %></li>
-            <li><%= link_to t('header.withdraw'), confirm_withdrawal_user_path(current_user), class: "text-green-600 hover:text-green-800" %></li>
-          <% else %>
-            <li><%= link_to t('header.login'), new_user_session_path, class: "text-lg text-green-600 no-underline" %></li>
-          <% end %>
+          <li><%= link_to t('header.logout'), destroy_user_session_path, data: { turbo_method: :delete, confirm: "ログアウトしますか？" }, class: "text-green-600" %></li>
+          <li><%= link_to t('header.my_page'), user_path(current_user), class: "text-green-600" %></li>
+          <li><%= link_to t('header.study_badges'), study_badges_path, class: "text-green-600" %></li>
+          <li><%= link_to t('header.genre_list'), study_genres_path, class: "text-green-600", data: { action: "click->loading#show" } %></li>
+          <li><%= link_to t('header.ranking'), ranking_users_path, class: "text-green-600" %></li>
+          <li><%= link_to t('header.withdraw'), confirm_withdrawal_user_path(current_user), class: "text-green-600 hover:text-green-800" %></li>
         </ul>
       </div>
+      <% end %>
     </div>
   </div>
 
@@ -49,41 +47,56 @@
       end.join.html_safe
     %>
 
-    <!-- 通知アイコン -->
+    <!-- 通知（ほかの画面へ移っても、届いた通知を残す） -->
     <% if current_user %>
-    <div class="relative flex flex-col items-center text-white w-14">
-      <button id="notification-icon" class="relative">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-8 w-8">
-          <path fill="none" d="M0 0h24v24H0z"/>
-          <path d="M12 2C9.243 2 7 4.243 7 7v5H5v9h14v-9h-2V7c0-2.757-2.243-5-5-5z"/>
-        </svg>
-        <div id="notification-count" class="absolute top-0 right-0 rounded-full bg-red-600 text-white text-xs w-5 h-5 flex items-center justify-center">
-          0
-        </div>
+    <div id="notifications" data-turbo-permanent class="relative w-14" data-controller="dropdown"
+         data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close turbo:before-cache@window->dropdown#close">
+      <button id="notification-icon" type="button" class="w-full flex flex-col items-center text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-expanded="false" aria-controls="notification-area"
+              data-dropdown-target="button" data-action="dropdown#toggle">
+        <span class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-8 w-8" aria-hidden="true">
+            <path fill="none" d="M0 0h24v24H0z"/>
+            <path d="M12 2C9.243 2 7 4.243 7 7v5H5v9h14v-9h-2V7c0-2.757-2.243-5-5-5z"/>
+          </svg>
+          <span id="notification-count" class="absolute top-0 right-0 rounded-full bg-red-600 text-white text-xs w-5 h-5 flex items-center justify-center">0</span>
+        </span>
+        <span class="mt-1 text-xs"><%= t('header.notifications') %></span>
       </button>
-      <span class="mt-1 text-xs"><%= t('header.notifications') %></span>
+      <div id="notification-area" data-dropdown-target="menu"
+           class="hidden absolute left-1/2 transform -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0 top-full mt-2 z-50 w-72 max-h-96 overflow-y-auto bg-white shadow-lg rounded-lg p-4 text-sm text-gray-700 text-left">
+        <p id="notification-empty"><%= t('header.no_notifications') %></p>
+      </div>
     </div>
     <% end %>
 
-    <!-- プロフィール or ログイン -->
-    <div class="flex flex-col items-center w-14">
-      <label for="my-drawer-4" class="drawer-button btn btn-ghost p-0">
-        <% if user_signed_in? %>
+    <% if user_signed_in? %>
+      <!-- プロフィール -->
+      <div class="flex flex-col items-center w-14">
+        <label for="my-drawer-4" class="drawer-button btn btn-ghost p-0">
           <%= image_tag(current_user.profile_image? ? current_user.profile_image.url : asset_path("default_study_logs_image.png"), class: "w-10 h-10 rounded-full object-cover") %>
-        <% else %>
-          <%= link_to new_user_session_path do %>
-            <%= image_tag "login.png", alt: t('header.login_label'), class: "h-10 w-10 object-cover rounded-full" %>
-          <% end %>
-        <% end %>
-      </label>
-      <% unless user_signed_in? %>
-        <span class="mt-1 text-xs text-white text-center"><%= t('header.login') %></span>
-      <% end %>
-    </div>
+        </label>
+      </div>
+    <% else %>
+      <!-- ログイン・新規登録を選ぶメニュー -->
+      <div class="relative" data-controller="dropdown"
+           data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close turbo:before-cache@window->dropdown#close">
+        <button type="button" class="flex flex-col items-center w-20 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                aria-expanded="false" aria-controls="login-menu"
+                data-dropdown-target="button" data-action="dropdown#toggle">
+          <%= image_tag "login.png", alt: "", class: "w-12 h-12 p-1 object-contain" %>
+          <span class="mt-1 text-xs text-white flex items-center">
+            <%# 新規登録の画面にいる間は「新規登録」と出す %>
+            <%= controller_path == "users/registrations" ? t('header.sign_up') : t('header.login') %>
+            <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </span>
+        </button>
+        <div id="login-menu" data-dropdown-target="menu"
+             class="hidden absolute right-0 top-full mt-2 w-40 py-1 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+          <%= link_to t('header.login'), new_user_session_path, class: "block px-4 py-3 text-sm text-gray-700 hover:bg-green-50 focus:bg-green-50 focus:outline-none" %>
+          <%= link_to t('header.sign_up'), new_user_registration_path, class: "block px-4 py-3 text-sm font-bold text-green-700 hover:bg-green-50 focus:bg-green-50 focus:outline-none" %>
+        </div>
+      </div>
+    <% end %>
   </div>
-</div>
-
-<!-- 通知エリア -->
-<div id="notification-area" class="absolute top-20 right-2 z-50 w-72 max-h-96 overflow-y-auto hidden bg-white shadow-lg rounded-lg p-4">
-  <!-- 通知がここに表示される -->
 </div>

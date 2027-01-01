@@ -8,15 +8,13 @@ RSpec.describe "StudyReminders", type: :request do
   end
 
   describe "GET /study_reminders" do
-    it "リクエストが成功し、インスタンス変数がセットされる" do
-      reminder = create(:study_reminder, user: user)
-      log = create(:study_log, user: user, date: Date.today)
+    it "自分の予定が表示される" do
+      create(:study_reminder, user: user, title: "朝の学習")
 
       get study_reminders_path
 
       expect(response).to have_http_status(:ok)
-      expect(assigns(:study_reminders)).to include(reminder)
-      expect(assigns(:study_logs)).to include(log)
+      expect(response.body).to include("朝の学習")
     end
   end
 
@@ -26,9 +24,7 @@ RSpec.describe "StudyReminders", type: :request do
         get new_study_reminder_path(date: "2025-07-11")
 
         expect(response).to have_http_status(:ok)
-        reminder = assigns(:study_reminder)
-        expect(reminder.start_time).to eq(Time.zone.local(2025, 7, 11, 0, 0, 0))
-        expect(reminder.end_time).to eq(reminder.start_time)
+        expect(response.body.scan("2025-07-11T00:00").size).to eq(2)
       end
     end
 
@@ -37,7 +33,7 @@ RSpec.describe "StudyReminders", type: :request do
         get new_study_reminder_path
 
         expect(response).to have_http_status(:ok)
-        expect(assigns(:study_reminder).start_time).to be_nil
+        expect(response.body).not_to match(/value="\d{4}-\d{2}-\d{2}T/)
       end
     end
   end
@@ -48,8 +44,8 @@ RSpec.describe "StudyReminders", type: :request do
         valid_params = {
           study_reminder: {
             title: "勉強時間",
-            start_time: Time.zone.now,
-            end_time: 1.hour.from_now
+            start_time: 1.hour.from_now,
+            end_time: 2.hours.from_now
           }
         }
 
@@ -75,7 +71,7 @@ RSpec.describe "StudyReminders", type: :request do
 
         post study_reminders_path, params: invalid_params
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("study-reminder-form") # turbo_streamで置換される要素
       end
     end

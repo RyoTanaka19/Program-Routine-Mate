@@ -1,63 +1,29 @@
-<h2 class="text-3xl font-semibold mb-8 text-center text-gray-800">パスワード変更</h2>
+<% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
+<div class="w-full max-w-lg bg-white shadow-lg rounded-xl p-6 sm:p-10 space-y-6">
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">パスワード変更</h1>
 
-<%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "max-w-md mx-auto bg-white shadow-lg rounded-lg p-8" }) do |f| %>
-  <!-- エラーメッセージの表示部分 -->
-  <div class="mb-6">
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name),
+        html: { method: :put, class: "space-y-6", data: { controller: "required-fields", action: "input->required-fields#check change->required-fields#check submit->loading#show" } }) do |f| %>
     <% if resource.errors.any? %>
-      <div class="mb-6 text-red-600 bg-red-100 p-4 rounded-md">
-        <ul>
-          <% resource.errors.full_messages.each do |msg| %>
-            <li><%= msg %></li>
-          <% end %>
-        </ul>
-      </div>
+      <ul class="text-sm text-red-700 bg-red-100 p-4 rounded-lg">
+        <% resource.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
     <% end %>
-  </div>
 
-  <!-- パスワードリセットトークンの隠しフィールド -->
-  <%= f.hidden_field :reset_password_token %>
+    <%= f.hidden_field :reset_password_token %>
 
-  <!-- 新しいパスワードの入力フィールド -->
-  <div class="mb-6">
-    <%= f.label :password, class: "block text-lg font-medium text-gray-700" do %>
-      新しいパスワード
-      <span class="text-red-500 text-sm font-semibold ml-2">必須</span>
-    <% end %>
-    <% if @minimum_password_length %>
-      <p class="text-sm text-gray-500">
-        (<%= @minimum_password_length %>文字以上)
-      </p>
-    <% end %>
-    <%= f.password_field :password, autofocus: true, autocomplete: "new-password", id: "pass", class: "mt-2 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none sm:text-sm" %>
+    <div>
+      <%= render "shared/field_label", field_id: "user_password", icon: :lock, text: "新しいパスワード" %>
+      <%= render "shared/password_input", f: f, name: :password, autocomplete: "new-password", autofocus: true, placeholder: t('users.password_placeholder', count: Devise.password_length.min) %>
+    </div>
 
-    <!-- パスワード表示切替チェックボックス -->
-    <label class="inline-flex items-center mt-2 cursor-pointer select-none text-gray-700">
-      <input type="checkbox" 
-             class="mr-2" 
-             onchange="document.getElementById('pass').type = this.checked ? 'text' : 'password';">
-      パスワードを表示する
-    </label>
-  </div>
+    <div>
+      <%= render "shared/field_label", field_id: "user_password_confirmation", icon: :lock, text: "新しいパスワード（確認用）" %>
+      <%= render "shared/password_input", f: f, name: :password_confirmation, autocomplete: "new-password", placeholder: t('users.password_confirmation_placeholder') %>
+    </div>
 
-  <!-- パスワード確認フィールド -->
-  <div class="mb-6">
-    <%= f.label :password_confirmation, class: "block text-lg font-medium text-gray-700" do %>
-      新しいパスワードの確認
-      <span class="text-red-500 text-sm font-semibold ml-2">必須</span>
-    <% end %>
-    <%= f.password_field :password_confirmation, autocomplete: "new-password", id: "pass_confirmation", class: "mt-2 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none sm:text-sm" %>
-
-    <!-- パスワード確認表示切替チェックボックス -->
-    <label class="inline-flex items-center mt-2 cursor-pointer select-none text-gray-700">
-      <input type="checkbox" 
-             class="mr-2" 
-             onchange="document.getElementById('pass_confirmation').type = this.checked ? 'text' : 'password';">
-      パスワードを表示する
-    </label>
-  </div>
-
-  <!-- 送信ボタン -->
-  <div class="mt-6">
-    <%= f.submit "パスワードを変更する", class: "w-full py-3 px-4 bg-indigo-600 text-white font-semibold rounded-md shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" %>
-  </div>
-<% end %>
+    <%= f.submit "パスワードを変更する", class: "w-full bg-green-700 text-white font-semibold py-3 rounded-lg hover:bg-green-800 transition-colors text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-700", data: { required_fields_target: "submit" } %>
+  <% end %>
+</div>

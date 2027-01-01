@@ -22,7 +22,6 @@
     <div class="space-y-2">
       <%= f.label :start_time, t('study_reminders.form.start_time_label'), class: "block text-sm font-semibold text-gray-700" %>
       <%= f.datetime_local_field :start_time,
-          value: nil,
           min: Time.current.strftime("%Y-%m-%dT%H:%M"),
           id: 'study_reminder_start_time',
           class: "block w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none focus:border-blue-500" %>

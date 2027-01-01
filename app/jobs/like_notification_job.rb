@@ -10,7 +10,7 @@ class LikeNotificationJob < ApplicationJob
     return if liker.id == owner.id
 
     message = build_like_message(liker, study_log)
-    broadcast_notification(owner.id, message)
+    broadcast_notification(owner.id, message, liker, study_log)
   rescue ActiveRecord::RecordNotFound => e
     Rails.logger.warn "LikeNotificationJob failed: StudyLog ID: #{study_log_id}, User ID: #{liker_user_id}. Error: #{e.message}"
   end
@@ -26,7 +26,7 @@ class LikeNotificationJob < ApplicationJob
     I18n.t("like_notification.message", liker_name: liker_name, content: safe_content)
   end
 
-  def broadcast_notification(user_id, message)
+  def broadcast_notification(user_id, message, liker, study_log)
     ActionCable.server.broadcast("notification_channel_#{user_id}", {
       message: message,
       type: "like",

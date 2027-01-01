@@ -7,16 +7,6 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
     callback_for(:google)
   end
 
-  # LINEログイン時の処理
-  def line
-    callback_for(:line)
-  end
-
-  # GitHubログイン時の処理
-  def github
-    callback_for(:github)
-  end
-
   private
 
   def callback_for(provider)

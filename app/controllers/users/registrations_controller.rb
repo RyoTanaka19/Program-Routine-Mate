@@ -3,6 +3,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   protected
 
+  # チェックの情報が送られてこなければ、同意していないとみなす
+  def sign_up_params
+    super.with_defaults(terms_agreed: "0")
+  end
+
   # サインアップ後のリダイレクト先
   def after_sign_up_path_for(resource)
     study_logs_path

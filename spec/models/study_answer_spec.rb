@@ -18,7 +18,7 @@ RSpec.describe StudyAnswer, type: :model do
     it 'user_answerがなければ無効' do
       answer = build(:study_answer, user_answer: nil)
       answer.validate
-      expect(answer.errors[:user_answer]).to include("を入力してください")
+      expect(answer.errors[:user_answer]).to include("を選択してください")
     end
 
     it 'user_answerがあれば有効' do

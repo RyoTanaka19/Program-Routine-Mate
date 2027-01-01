@@ -24,15 +24,14 @@ class StudyLogsController < ApplicationController
       @study_log = current_user.study_logs.new(study_log_params)
       respond_to do |format|
         format.html do
-          flash.now[:alert] = t("study_logs.alerts.genre_not_found")
-          render :new, status: :unprocessable_entity
+          redirect_to new_study_genre_path, alert: t("study_logs.alerts.set_genre_first")
         end
         format.json { render_json_errors(@study_log, [ t("study_logs.alerts.genre_not_found") ]) }
       end
       return
     end
 
-    @study_log = current_user.study_logs.new(study_log_params.merge(study_genre_id: @study_genre.id))
+    @study_log = current_user.study_logs.new(study_log_params.merge(study_genre_id: @study_genre.id, date: Time.zone.today))
     UserStudyGenre.find_or_create_by(user: current_user, study_genre: @study_genre)
 
     respond_to do |format|
@@ -45,7 +44,7 @@ class StudyLogsController < ApplicationController
       else
         format.html do
           flash.now[:alert] = t("study_logs.alerts.creation_failed")
-          render :new, status: :unprocessable_entity
+          render :new, status: :unprocessable_content
         end
         format.json { render_json_errors(@study_log) }
       end
@@ -57,7 +56,7 @@ class StudyLogsController < ApplicationController
   end
 
   def update
-    @study_genre = @study_log.study_genre
+    @study_genre = @study_log.study_genre || current_user.study_genres.last
     @study_log.remove_image! if params.dig(:study_log, :remove_image) == "1"
 
     respond_to do |format|
@@ -67,7 +66,7 @@ class StudyLogsController < ApplicationController
       else
         format.html do
           flash.now[:alert] = t("study_logs.alerts.update_failed")
-          render :edit, status: :unprocessable_entity
+          render :edit, status: :unprocessable_content
         end
         format.json { render_json_errors(@study_log) }
       end
@@ -140,11 +139,11 @@ class StudyLogsController < ApplicationController
   end
 
   def find_or_last_study_genre
-    StudyGenre.find_by(id: params.dig(:study_log, :study_genre_id)) || current_user.study_genres.last
+    current_user.study_genres.find_by(id: params.dig(:study_log, :study_genre_id)) || current_user.study_genres.last
   end
 
   def render_json_errors(record, custom_messages = nil)
-    render json: { success: false, errors: custom_messages || record.errors.full_messages }, status: :unprocessable_entity
+    render json: { success: false, errors: custom_messages || record.errors.full_messages }, status: :unprocessable_content
   end
 
   def record_not_found
@@ -159,7 +158,7 @@ class StudyLogsController < ApplicationController
   end
 
   def study_log_params
-    params.require(:study_log).permit(:content, :text, :image, :image_cache, :date, :study_genre_id, :study_reminder_id, :count, :remove_image, :total_study_time)
+    params.require(:study_log).permit(:content, :text, :image, :image_cache, :study_genre_id, :study_reminder_id, :remove_image)
   end
 
   def prepare_meta_tags(study_log)

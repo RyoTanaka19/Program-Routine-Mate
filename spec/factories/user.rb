@@ -4,7 +4,7 @@ FactoryBot.define do
     email { Faker::Internet.unique.email }  # ユニークなメールを生成
     password { "password123" }
     password_confirmation { "password123" }
-    provider { "github" }                    # もしproviderがあれば固定値でOK
+    provider { "google_oauth2" }             # もしproviderがあれば固定値でOK
     sequence(:uid) { |n| "uid#{n}" }         # uidを連番でユニークに
   end
 end

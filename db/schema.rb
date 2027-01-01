@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_08_01_030814) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_060000) do
   # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
+  enable_extension "pg_catalog.plpgsql"
 
   create_table "study_answers", force: :cascade do |t|
     t.bigint "study_challenge_id", null: false
@@ -133,6 +133,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_08_01_030814) do
     t.string "provider"
     t.string "uid"
     t.text "withdrawal_reason"
+    t.integer "ai_questions_count", default: 0, null: false
+    t.date "ai_questions_on"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
