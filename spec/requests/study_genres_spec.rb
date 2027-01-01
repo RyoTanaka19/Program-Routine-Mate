@@ -15,12 +15,54 @@ RSpec.describe "StudyGenres", type: :request do
     patch study_genre_path(genre), params: { study_genre: { name: name } }
   end
 
+  def card(label)
+    Nokogiri::HTML(response.body).at_css("[data-genre='#{label}']")
+  end
+
   describe "ジャンル一覧" do
-    it "投稿のあるジャンルを、ログインしていなくても見られる" do
-      create(:study_log, user: user, study_genre: study_genre)
+    it "ログインしていなくても見られ、決めるときはログインへ案内する" do
       get study_genres_path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('"name":"Ruby","post_count":1,"user_count":1')
+      expect(card("Ruby").text).to include("Webサービス作りによく使われる言語")
+      expect(card("Ruby").at_css("a[href='#{new_user_session_path}']")).to be_present
+    end
+
+    it "選べるジャンルが、もれなく1回ずつ並ぶ" do
+      get study_genres_path
+      labels = Nokogiri::HTML(response.body).css("[data-genre]").map { |item| item["data-genre"] }
+      expect(labels).to match_array(StudyGenre::GENRES.keys)
+    end
+
+    it "今週学習している人だけを数え、投稿を見に行ける" do
+      create(:study_log, user: user, study_genre: study_genre)
+      create(:study_log, user: user, study_genre: study_genre)
+      create(:study_log, user: other_user, study_genre: other_study_genre, date: 8.days.ago.to_date)
+
+      get study_genres_path
+      expect(card("Ruby").text).to include("今週1人が学習中", "投稿を見る（2件）")
+      expect(card("SQL").text).to include("投稿を見る（1件）")
+      expect(card("SQL").text).not_to include("学習中")
+
+      get card("SQL").at_css("a[href*='study_genre_name_eq']")["href"]
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "まだ決めていない人は、その場で決められる" do
+      newcomer = create(:user)
+      sign_in newcomer
+      get study_genres_path
+      form = card("PHP").at_css("form")
+      post form["action"], params: { study_genre: { name: form.at_css("input[name='study_genre[name]']")["value"] } }
+      expect(newcomer.current_genre.display_name).to eq("PHP")
+    end
+
+    it "学習中の人には、今のジャンルを示し、変える前に確認を出す" do
+      sign_in user
+      record(study_genre, 5)
+      get study_genres_path
+      expect(card("Ruby").text).to include("今のジャンル")
+      expect(card("Ruby").at_css("form")).to be_nil
+      expect(card("SQL").at_css("form")["data-turbo-confirm"]).to include("Rubyは5日目です。SQLに変えると、1日目から始まります。")
     end
   end
 
@@ -39,15 +81,15 @@ RSpec.describe "StudyGenres", type: :request do
       expect(flash[:alert]).to eq("ログインしてください。")
     end
 
-    it "今のジャンルで21日記録すると、新しいジャンルを足す欄が出る" do
+    it "今のジャンルで21日記録すると、次のジャンルに決められる" do
       sign_in user
       record(study_genre, 20)
       get new_study_genre_path
-      expect(response.body).not_to include("新しいジャンルを追加")
+      expect(response.body).not_to include("これに決める")
 
       create(:study_log, user: user, study_genre: study_genre, date: 20.days.ago.to_date)
       get new_study_genre_path
-      expect(response.body).to include("新しいジャンルを追加")
+      expect(response.body).to include("これに決める")
     end
   end
 
@@ -149,12 +191,10 @@ RSpec.describe "StudyGenres", type: :request do
   end
 
   describe "ジャンルの詳細" do
-    before { allow(WikipediaFetcher).to receive(:fetch_summary).and_return("概要です") }
-
     it "他人のジャンルも見られる" do
       get study_genre_path(other_study_genre)
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("概要です")
+      expect(response.body).to include("データを取り出したり、保存したりする言語")
     end
 
     it "ないジャンルなら、一覧へ移る" do
