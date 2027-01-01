@@ -1,12 +1,12 @@
+<% title current_user == @user ? t('header.my_page') : t('users.profile.page_title', name: @user.name) %>
 <% content_for :main_class, "flex items-center justify-center" %>
 <% own = current_user == @user %>
 <% genre = @user.current_genre %>
-<% goal = StudyGenre::REQUIRED_DAYS %>
-<% days = genre ? genre.continuous_days : 0 %>
 <% form_user = @form_user || @user # 保存できなかったときは、入力した内容を残す %>
 
 <div class="w-full flex flex-col md:flex-row justify-center items-start gap-6 max-w-6xl mx-auto px-4 py-8">
-  <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow">
+  <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow" data-controller="profile-edit"
+           data-action="click->profile-edit#open:capture turbo:before-frame-render->profile-edit#remember turbo:frame-load->profile-edit#opened">
     <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('users.profile.title') %></h1>
 
     <%= turbo_frame_tag "profile_profile_image", class: "block mt-6" do %>
@@ -14,26 +14,12 @@
         <%= render "users/edit_form", field: "profile_image", user: @user, form_user: form_user %>
       <% else %>
         <div class="relative w-24 mx-auto">
-          <%= image_tag @user.profile_image? ? @user.profile_image.url : "default_study_logs_image.png", alt: "", class: "w-24 h-24 rounded-full object-cover shadow" %>
+          <%= image_tag user_icon(@user), alt: "", class: "w-24 h-24 rounded-full object-cover shadow" %>
           <% if own %>
             <div class="absolute -bottom-2 -right-5 bg-white rounded-full shadow"><%= render "users/pencil", field: "profile_image", user: @user %></div>
           <% end %>
         </div>
       <% end %>
-    <% end %>
-
-    <% if genre %>
-      <div id="profile_challenge" class="mt-6 p-4 bg-green-50 rounded-lg text-center">
-        <p class="text-sm text-gray-700"><%= t('users.profile.challenge') %>（<%= genre.display_name %>）</p>
-        <p class="mt-1 text-xl font-bold text-green-700">
-          <%= if days >= goal then t('users.profile.achieved', goal: goal)
-              elsif days.zero? then t('users.profile.not_started')
-              else t('users.profile.day', goal: goal, days: days) end %>
-        </p>
-        <div class="mt-2 h-2 bg-white rounded-full overflow-hidden" aria-hidden="true">
-          <div class="h-full bg-green-600" style="width: <%= [ days * 100 / goal, 100 ].min %>%"></div>
-        </div>
-      </div>
     <% end %>
 
     <%
@@ -73,14 +59,22 @@
   <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow">
     <h2 class="text-xl sm:text-2xl font-bold text-center text-green-700 break-words"><%= t('users.profile.posts', name: @user.name) %></h2>
 
-    <% if @study_logs.any? %>
-      <ul class="mt-6 space-y-3">
-        <% @study_logs.each do |study_log| %>
-          <li>
-            <%= link_to study_log.content, study_log_path(study_log), class: "block p-4 rounded-lg border border-gray-200 text-green-700 font-bold break-words hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600" %>
-          </li>
-        <% end %>
-      </ul>
+    <% if @study_logs.total_count.positive? %>
+      <%# ページを変えても、左で編集している内容が消えないように、一覧だけを入れ替える %>
+      <%= turbo_frame_tag "profile_posts", class: "block", autoscroll: true, data: { autoscroll_block: "start", turbo_action: "advance" } do %>
+        <ul class="mt-6 space-y-3 scroll-mt-64 md:scroll-mt-28">
+          <% @study_logs.each do |study_log| %>
+            <li>
+              <%= link_to study_log_path(study_log), data: { turbo_frame: "_top" }, class: "block p-4 rounded-lg border border-gray-200 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600" do %>
+                <span class="block text-xs text-gray-600"><%= [ (l(study_log.date, format: :long) if study_log.date), study_log.study_genre.display_name ].compact.join("・") %></span>
+                <span class="block mt-1 text-green-700 font-bold break-words"><%= study_log.content %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <%# 保存できずに出し直した画面でも、入力した内容がリンクに入らないようにする %>
+        <%= paginate @study_logs, params: { controller: "/users", action: "show", id: @user.id, user: nil, field: nil, next: nil, edit: nil } %>
+      <% end %>
     <% else %>
       <div class="mt-6 text-center">
         <p class="text-gray-600"><%= t('users.profile.no_posts') %></p>

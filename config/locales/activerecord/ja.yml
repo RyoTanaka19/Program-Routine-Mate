@@ -1,12 +1,6 @@
 ja:
   activerecord:
     attributes:
-      study_log:
-        content: ''
-        hour: ''
-        minute: ''
-        second: ''
-        text: ''
       study_comment:
         text: ''
 
@@ -15,9 +9,9 @@ ja:
         study_log:
           attributes:
             content:
-              blank: '学習内容を入力してください'
+              blank: 'を入力してください'
             text:
-              blank: '学習内容から学んだことを入力してください'
+              blank: 'を入力してください'
 
         study_comment:
           attributes:

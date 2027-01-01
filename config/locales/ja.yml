@@ -14,7 +14,7 @@ ja:
 
   omniauth:
     callbacks:
-      failure: "認証に失敗しました。再度お試しください。"
+      failure: "Googleでログインできませんでした。"
     providers:
       google: "Google"
 
@@ -61,9 +61,10 @@ ja:
   header:
     menu: 'メニュー'
     logout: 'ログアウト'
+    logout_confirm: 'ログアウトしますか？'
     my_page: 'マイページ'
     study_badges: '学習バッジ'
-    companions: '今週の仲間'
+    companions: '今週学習した人'
     login: 'ログイン'
     sign_up: '新規登録'
     use_guide: '使い方'
@@ -79,6 +80,7 @@ ja:
     empty_hint: 'コメントやいいね、バッジが届くと、ここに表示されます。'
     loading: '読み込んでいます…'
     see_all: 'すべての通知を見る'
+    see_posts: '投稿一覧を見る'
     read_all: 'すべて既読にする'
     unread: '未読 '
     unread_count: '未読%{count}件'
@@ -89,6 +91,7 @@ ja:
       comment: '%{name}さんがあなたの学習記録「%{content}」にコメントしました！'
       like: '%{name}さんがあなたの学習記録「%{content}」にいいねしました！'
       badge: '「%{name}」バッジを獲得しました！'
+      in_genre: '%{genre}の%{text}'
   study_log:
     post: '投稿'
     calendar: 'カレンダー'
@@ -181,12 +184,11 @@ ja:
   activerecord:
     attributes:
       study_log:
-        study_genre_id: '学習ジャンル(設定済み)'
-        content: '学習内容（必須）'
-        image: '画像（任意）'
-        remove_image: '画像を削除する'
-        text: '学習内容から学んだこと（必須）'
-        date: '日付(自動)'
+        study_genre_id: '学習ジャンル'
+        content: '学習内容'
+        image: '画像'
+        text: '学習内容から学んだこと'
+        date: '日付'
 
   helpers:
     submit:
@@ -196,14 +198,19 @@ ja:
 
   placeholders:
     study_log:
-      content: 'この学習内容をもとにAIが問題を自動生成します。'
-      text: '学習内容から学んだことを基にAIが問題を生成するので、詳しくお書き下さい。'
-
-  labels:
-    study_log:
-      remove_image: '画像を削除する'
+      content: '例：HTMLの表の作り方'
+      text: "例：\n・分かったこと：trで行を作る\n・つまずいたこと：thとtdのちがい\n・使ったコード：<td>りんご</td>"
 
   study_logs:
+    form:
+      new_title: '今日の学習を記録する'
+      edit_title: '学習の記録を編集する'
+      public_note: '投稿は、だれでも見られます。'
+      other_genre: '今のジャンルは「%{current}」です。このまま投稿すると「{genre}」の記録になります。'
+      move_genre: 'このまま更新すると「%{current}」から「{genre}」の記録に変わります。'
+      ai_hint: 'くわしく書くほど、自分に合った問題になります。'
+      restored: '書いた内容を戻しました。'
+      image_lost: '画像は、もう一度選んでください。'
     search_form:
       keyword_label: "キーワードで検索"
       submit_button: "🔍 検索"
@@ -222,6 +229,8 @@ ja:
       not_logged_in: "未ログイン"
     alerts:
       set_genre_first: 'ジャンルを先に設定してください'
+      login_expired: 'ログインが切れました。ログインすると、書いた内容が戻ります。'
+      send_again: '投稿できませんでした。もう一度お試しください。'
       genre_not_found: '指定された学習ジャンルが見つかりませんでした。'
       creation_failed: '学習記録の作成に失敗しました。'
       update_failed: '学習記録の変更に失敗しました。'
@@ -230,61 +239,11 @@ ja:
       search_error: '検索中にエラーが発生しました。'
     notices:
       created: '学習記録が作成されました！'
+      earned_badge: '%{days}日のバッジを獲得しました！'
       updated: '学習記録の変更をしました。'
       destroyed: '学習記録の削除をしました。'
     meta:
       description: 'プログラミング学習記録の投稿'
-
-  open_ai:
-    system_role:
-      writing: 'あなたは初心者向けプログラミング講師です。わかりやすく、丁寧に作成してください。'
-      explanation: 'あなたは教育者です。正誤判定とわかりやすい解説を作成してください。'
-    prompts:
-      written: |
-        あなたはプログラミング初心者に役立つ優秀なプログラミングアシスタントです。
-        学習内容と感想を元に、理解度を深めるための具体的な記述式のプログラミング問題を1つ作成してください。
-        ・300字以内
-        ・問題文のみを出力してください（選択肢や解説は不要です）。
-        ・初心者にもわかりやすく、簡潔に作成してください。
-
-        学習内容と感想:
-        %{content}
-
-        問題:
-      multiple_choice: |
-        あなたはプログラミング初心者に役立つ優秀なプログラミングアシスタントです。
-        学習内容と感想を元に、理解度を深めるためのマルチプルチョイス形式のプログラミング問題を1つ作成してください。
-
-        - 問題文と、選択肢A〜Dを含めてください（形式例：A. 〜、B. 〜）。
-        - 正解は「正解: A〜D」のいずれかをランダムに指定してください。
-        - 出力は問題・選択肢・正解のみとし、それ以外は出力しないでください。
-        - 全体で300字以内におさめ、初心者でも理解できるようわかりやすく書いてください。
-
-        学習内容と感想:
-        %{content}
-
-        出力形式:
-        問題文
-        A. ○○○
-        B. ○○○
-        C. ○○○
-        D. ○○○
-        正解: B
-
-        問題:
-      explanation: |
-        以下の問題文と選択肢があります。ユーザーの回答が正しいかどうか判定し、正解・不正解の結果と理由、解説を300字以内でわかりやすく教えてください。
-
-        問題と選択肢:
-        %{question}
-
-        ユーザーの回答:
-        %{answer}
-
-        結果と解説:
-    errors:
-      unsupported_type: 'サポートされていない質問タイプです: %{type}'
-      api_error: 'OpenAIエラー: %{message}'
 
   calendar:
     title: '学習カレンダー'
@@ -323,7 +282,6 @@ ja:
       select_prompt: 'あなたの回答を選んでください'
       submit_button: '回答を送信'
 
-    explanation_fetch_failed: '解説の取得に失敗しました（エラー: %{error}）'
     explanation_missing: '解説の取得に失敗しました。'
     answer_not_found: '回答が見つかりません。'
     choose_answer: '回答を選んでください。'
@@ -350,39 +308,62 @@ ja:
       answer_button: '問題を回答する'
     prompt: 'この学習内容に基づいて、問題に挑戦してみませんか？'
     accept: 'はい、挑戦する'
-    decline: 'いいえ'
+    decline: '本日はここまで'
     create:
       fail_generate: '問題の生成に失敗しました。'
       success: 'あなたに合った問題を出題しました！'
       already_made: 'この記録の問題は、もう作られています。'
       limit: 'AIの問題を作れるのは、1日%{count}回までです。また明日挑戦してください。'
-    questions_left: '今日は、あと%{count}回挑戦できます'
-    no_questions_left: '今日のAIの問題は、すべて挑戦しました。また明日挑戦してください。'
+    questions_left: '本日は、あと%{count}回挑戦できます'
+    no_questions_left: '本日のAIの問題は、すべて挑戦しました。また明日挑戦してください。'
+    review:
+      title: '復習の問題'
+      remember: '%{days}日前に学んだ「%{content}」、'
+      ask: '覚えていますか？'
+      start: '復習する'
+      not_now: 'この記録の復習は、今はできません。'
 
   study_badges:
     title: '学習バッジ'
-    lead: '1つのジャンルで記録した日数に応じて、バッジがもらえます。休んでも日数は減りません。'
+    lead: '記録した日数に応じて、ジャンルごとにバッジがもらえます。休んでも日数は減りません。'
     names:
-      first_study_log: '初めての学習記録達成!'
-      two_days: '2日学習記録達成!'
-      three_days: '3日学習記録達成!'
-      five_days: '5日学習記録達成!'
-      seven_days: '7日学習記録達成!'
-      fourteen_days: '14日学習記録達成!'
-      twenty_one_days: '21日学習記録達成!'
+      first_study_log: 'はじめの一歩'
+      two_days: '2日達成'
+      three_days: '3日達成'
+      five_days: '5日達成'
+      seven_days: '7日達成'
+      fourteen_days: '14日達成'
+      twenty_one_days: '21日達成'
     description: '1つのジャンルで、%{days}日分の学習記録を投稿した人がもらえるバッジ'
     next_badge: '次のバッジまで、'
     days_left: 'あと%{days}日'
     next_record: '次の記録で、新しいバッジがもらえます。'
     next_record_short: '次の記録でもらえます'
     completed: 'おめでとうございます！すべてのバッジがそろいました。'
+    day: '%{days}日目'
+    done_today: '今日の記録ができました。また明日も書きましょう。'
+    next_genre: '次のジャンルを決める'
+    past: 'これまでのジャンル'
     earned: '獲得'
     write_today: '今日の記録を書く'
     choose_genre: 'ジャンルを決める'
 
+  password_reset:
+    email_blank: 'メールアドレスを入力してください'
+    requested: 'ご登録があれば、再設定のメールをお送りしました。届かないときは、時間をおいてもう一度お試しください。'
+    sent: 'メールをお送りしました。'
+    not_sent: 'メールを送れませんでした。時間をおいて、もう一度お試しください。'
+    too_many: '短い時間に、何度も操作がありました。1分ほど待ってから、もう一度お試しください。'
+    link_expired: 'リンクの期限が切れているか、すでに使われています。もう一度、再設定のメールを送ってください。'
+    updated: 'パスワードを再設定しました。'
+
   sessions:
     login_title: 'ログイン'
     login_failed: 'ログインできませんでした。'
+    locked: 'ログインに続けて失敗したため、一時的にログインできません。'
+    locked_wait: 'ほど待ってから、もう一度お試しください。'
+    seconds: '%{count}秒'
+    minutes: '%{count}分'
     email_label: 'メールアドレス'
     password_label: 'パスワード'
     login_button: 'ログイン'
@@ -397,27 +378,33 @@ ja:
     exists: 'があります。'
     form_errors: '入力に誤りがあります。再度ご確認ください:'
 
+  date:
+    formats:
+      reading: '%Y年%-m月%-d日（%a）'
+
   forms:
     required: '必須'
+    optional: '任意'
     show: '表示'
 
   users:
     sign_up_title: '新規登録'
     sign_up_failed: '新規登録できませんでした。'
+    sign_up_too_many: '短い時間に、何度も登録の操作がありました。1分ほど待ってから、もう一度お試しください。'
     email: 'メールアドレス'
     name: 'ユーザー名'
     name_placeholder: '%{count}文字まで'
     password: 'パスワード'
     password_placeholder: '%{count}文字以上'
     password_confirmation: 'パスワード（確認用）'
-    password_confirmation_placeholder: 'もう一度、同じパスワードを入力してください'
+    password_confirmation_placeholder: 'もう一度入力'
     sign_up_button: '新規登録'
     already_have_account: 'すでにアカウントをお持ちの方は'
     login_link: 'ログイン'
-    google_sign_up: 'Googleで登録'
 
     profile:
       title: 'プロフィール'
+      page_title: '%{name}さんのプロフィール'
       fields:
         profile_image: 'プロフィール画像'
         name: 'ユーザー名'
@@ -433,17 +420,16 @@ ja:
       remove_image: '画像を外す'
       tap_to_add: 'タップして追加'
       drag_to_add: 'クリックまたはドラッグで追加'
-      image_rule: 'JPEG・PNG（2MBまで）'
+      image_rule: '%{types}（%{size}MBまで）'
       new_password: '新しいパスワード'
       new_password_confirmation: '新しいパスワード（確認用）'
       current_password: '現在のパスワード'
-      google_hint: 'Googleで登録し、パスワードを決めていない方は、先にメールからパスワードを決めてください。'
-      send_password_mail: 'パスワードを決めるメールを送る'
+      google_hint: 'Googleで登録した方へ：パスワードをまだ決めていない場合は、下のリンクからメールを送り、パスワードを決めてください。'
+      send_password_mail: 'パスワード設定'
       posts: '%{name}さんの投稿'
       no_posts: 'まだ投稿がありません。'
       write_today: '今日の記録を書く'
       choose_genre: 'ジャンルを決める'
-      challenge: '21日チャレンジ'
       day: '%{goal}日中、%{days}日目'
       not_started: 'これから始めます'
       achieved: '%{goal}日達成！'
@@ -457,6 +443,7 @@ ja:
       - '登録した情報（メールアドレス、ユーザー名、画像など）'
       - '学習記録、ジャンル'
       - 'バッジ、コメント、いいね、AIの問題と回答'
+      - '自分の投稿に付いた、ほかの人のコメントといいね'
     irreversible: '削除したものは、元に戻せません。'
     agree: 'すべて削除され、元に戻せないことを確認しました'
     submit: '退会する'
@@ -489,7 +476,10 @@ ja:
     not_found_study_comment: 'コメントが見つかりません'
 
   companions:
-    title: '今週、一緒に学習している仲間'
+    title: '今週学習した人'
+    lead: '月曜日から今日までに、学習を記録した人です。'
+    open_posts: '名前を押すと、その人の投稿を見られます。'
+    see_posts: '投稿一覧を見る'
     count: '今週は%{count}人が記録しました'
     only_me: 'あなたが、今週の最初の1人です！'
     only_one: '今週の最初の1人が、記録を始めました'

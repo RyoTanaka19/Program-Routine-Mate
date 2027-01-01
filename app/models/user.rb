@@ -96,6 +96,18 @@ end
     update_columns(ai_questions_on: Time.zone.today, ai_questions_count: used + 1)
   end
 
+  REVIEW_DAYS = (3..7) # 何日前の記録を復習するか（忘れかけたころに思い出すと、覚えやすい）
+
+  # 今日の復習にすすめる記録（復習は1日1問、1つの記録につき1回）
+  def study_log_to_review
+    today = study_challenges.reviews.where(created_at: Time.zone.today.all_day)
+    return today.unanswered.first&.study_log if today.exists? # 作ったまま答えていなければ、続きから
+    return if ai_questions_left.zero?
+
+    study_logs.where(date: REVIEW_DAYS.max.days.ago.to_date..REVIEW_DAYS.min.days.ago.to_date)
+              .where.not(id: study_challenges.reviews.select(:study_log_id)).order(:date, :id).first
+  end
+
   # オブジェクトが自身かどうかを確認
   def own?(object)
     id == object&.user_id

@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="mobile-web-app-capable" content="yes">
+    <%# 先読みした画面を使うと、開こうとした画面を覚えられないため、ログインするまでは先読みしない %>
+    <% unless user_signed_in? %>
+      <meta name="turbo-prefetch" content="false">
+    <% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%# パスワード再設定の画面では使わない（アドレスに入っている再設定の鍵が、Googleに送られてしまうため） %>
+    <% unless controller_path == "users/passwords" %>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KQWLCDX3Q3"></script>
     <script>
@@ -14,6 +20,7 @@
       gtag('js', new Date());
       gtag('config', 'G-KQWLCDX3Q3');
     </script>
+    <% end %>
 
 
     <link rel="manifest" href="/manifest.json">
@@ -44,7 +51,7 @@
   <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/chart.js" %>
   </head>
 
-  <body class="flex flex-col min-h-screen bg-yellow-50" data-controller="loading">
+  <body class="flex flex-col min-h-screen bg-yellow-50" data-controller="loading"<%= ' data-signed-in="true"'.html_safe if user_signed_in? %>>
     <!-- ヘッダー -->
     <%= render 'shared/header' %>
 

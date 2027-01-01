@@ -1,7 +1,9 @@
 class ProfileImageUploader < CarrierWave::Uploader::Base
   include CarrierWave::MiniMagick
+  include PhotoPrivacy
 
   CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
+  TYPE_NAMES = "JPEG・PNG".freeze # 画面に出す名前
   MAX_SIZE = 2.megabytes
 
 

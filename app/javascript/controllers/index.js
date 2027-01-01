@@ -24,3 +24,18 @@ application.register('required-fields', RequiredFieldsController);
 
 import ImageInputController from './image_input_controller';
 application.register('image-input', ImageInputController);
+
+import CountdownController from './countdown_controller';
+application.register('countdown', CountdownController);
+
+import ProfileEditController from './profile_edit_controller';
+application.register('profile-edit', ProfileEditController);
+
+import UnsavedChangesController from './unsaved_changes_controller';
+application.register('unsaved-changes', UnsavedChangesController);
+
+import DraftController from './draft_controller';
+application.register('draft', DraftController);
+
+import GenreNoticeController from './genre_notice_controller';
+application.register('genre-notice', GenreNoticeController);
