@@ -134,7 +134,7 @@ RSpec.describe "StudyLogs", type: :request do
     it "ログインしていない人には、みんなの記録だけを出す" do
       create(:study_log, content: "配列の使い方")
       get study_logs_path
-      expect(page.at_css("h1").text.strip).to eq("みんなの学習記録")
+      expect(page.at_css("h1").text.strip).to eq("投稿一覧")
       expect(response.body).to include("配列の使い方")
       expect(response.body).not_to match(/21日チャレンジ|未ログイン/)
     end
@@ -215,6 +215,152 @@ RSpec.describe "StudyLogs", type: :request do
       expect(response).to redirect_to(study_logs_path)
       follow_redirect!
       expect(response.body).to include("学習記録の削除をしました")
+    end
+  end
+
+  it "投稿画面のジャンルは、ふだんの呼び名で出す" do
+    user = create(:user)
+    create(:study_genre, user: user, name: "HyperText_Markup_Language")
+    sign_in user
+    get new_study_log_path
+    expect(Nokogiri::HTML(response.body).css("#study_log_study_genre_id option").map(&:text)).to eq([ "HTML" ])
+  end
+
+  describe "書いている間にログインが切れたとき" do
+    let(:params) { { study_log: { content: "表", text: "分かった", study_genre_id: study_genre.id } } }
+
+    def page
+      Nokogiri::HTML(response.body)
+    end
+
+    # テストでは省いている「本人の画面から送られたか」の確認を、本番と同じように行う
+    around do |example|
+      ActionController::Base.allow_forgery_protection = true
+      example.run
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
+    it "ログイン画面へ案内し、ログインすると投稿画面に戻す" do
+      expect { post study_logs_path, params: params }.not_to change(StudyLog, :count)
+      expect(response).to redirect_to(new_user_session_path)
+      follow_redirect!
+      expect(response.body).to include("ログインが切れました。ログインすると、書いた内容が戻ります。")
+
+      token = page.at_css("main form input[name=authenticity_token]")["value"]
+      post user_session_path, params: { authenticity_token: token, user: { email: user.email, password: user.password } }
+      expect(response).to redirect_to(new_study_log_path(restore: 1))
+    end
+
+    it "編集していたときは、その記録の編集画面に戻す" do
+      patch study_log_path(study_log), params: params
+      expect(response).to redirect_to(new_user_session_path)
+      expect(session["user_return_to"]).to eq(edit_study_log_path(study_log, restore: 1))
+      expect(study_log.reload.content).not_to eq("表")
+    end
+
+    it "別のタブでログインし直していたときは、投稿画面に戻して、もう一度送ってもらう" do
+      sign_in user
+      expect { post study_logs_path, params: params }.not_to change(StudyLog, :count)
+      expect(response).to redirect_to(new_study_log_path(restore: 1))
+      follow_redirect!
+      expect(page.at_css("#study-log-form")["data-draft-restore-value"]).to eq("true")
+      expect(page.at_css("#study-log-form")["data-draft-owner-value"]).to eq(user.id.to_s)
+    end
+  end
+
+  describe "ジャンルの選び間違い" do
+    it "新しい投稿は今のジャンル、編集は元のジャンルを基準に知らせる" do
+      study_log
+      build(:study_genre, user: user, name: "PHP").save!(validate: false) # 21日続けたあとに決めた、次のジャンル
+      sign_in user
+      get new_study_log_path
+      notice = Nokogiri::HTML(response.body).at_css("[data-controller=genre-notice]")
+      expect(notice["data-genre-notice-text-value"]).to start_with("今のジャンルは「PHP」です。")
+      expect(notice.at_css("option[selected]").text).to eq("PHP")
+      get edit_study_log_path(study_log)
+      notice = Nokogiri::HTML(response.body).at_css("[data-controller=genre-notice]")
+      expect(notice["data-genre-notice-usual-value"]).to eq(study_genre.id.to_s)
+    end
+  end
+
+  describe "投稿の入力欄" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    def page
+      Nokogiri::HTML(response.body)
+    end
+
+    before do
+      study_genre
+      sign_in user
+    end
+
+    def params(**changes)
+      { study_log: { content: "内容", text: "学び", study_genre_id: study_genre.id }.merge(changes) }
+    end
+
+    # 横1000・縦700の画像
+    def upload(name: "code.png", type: "image/png", width: 1000)
+      path = Rails.root.join("tmp/upload_spec_#{name}").to_s
+      MiniMagick.convert { |c| c.size("#{width}x700") << "xc:green" << "png:#{path}" }
+      Rack::Test::UploadedFile.new(path, type, original_filename: name)
+    end
+
+    it "見出しと、だれでも見られること、今日の日付を見せる" do
+      travel_to(Time.zone.local(2027, 1, 1, 12)) { get new_study_log_path }
+      expect(page.title).to eq("今日の学習を記録する | ProgramRoutineMate")
+      expect(page.at_css("h1").text).to eq("今日の学習を記録する")
+      expect(page.at_css("main").text).to include("投稿は、だれでも見られます。", "2027年1月1日（金）")
+      expect(page.css("main [required]").map { |field| field["name"] }).to eq([ "study_log[content]", "study_log[text]" ])
+      expect(page.at_css("main input[type=file]")["accept"]).to eq("image/jpeg,image/png,image/gif")
+
+      get edit_study_log_path(study_log)
+      expect(page.title).to eq("学習の記録を編集する | ProgramRoutineMate")
+    end
+
+    it "文字数の上限を超えると保存せず、欄のすぐ下で知らせて、入力した内容を残す" do
+      expect { post study_logs_path, params: params(content: "あ" * 101, text: "い" * 2001) }.not_to change(StudyLog, :count)
+      errors = page.css("main form p[role=alert]").map(&:text).reject(&:empty?)
+      expect(errors).to contain_exactly(start_with("学習内容は100文字以内"), start_with("学習内容から学んだことは2000文字以内"))
+      expect(page.at_css("main input[name='study_log[content]']")["value"]).to eq("あ" * 101)
+
+      # 改行は、画面と同じように1文字と数える
+      expect { post study_logs_path, params: params(text: "い\r\n" * 1000) }.to change(StudyLog, :count).by(1)
+    end
+
+    it "上限を決める前の長い記録も、ほかの欄は直せる" do
+      study_log.update_columns(text: "い" * 3000)
+      patch study_log_path(study_log), params: params(content: "直した内容", text: "い" * 3000)
+      expect(study_log.reload.content).to eq("直した内容")
+    end
+
+    it "画像は読める大きさで残し、保存できなかったときは元の画像を消さず、保存すると外れる" do
+      allow_any_instance_of(StudyLogsImageUploader).to receive(:enable_processing).and_return(true)
+      post study_logs_path, params: params(image: upload)
+      log = StudyLog.last
+      expect(MiniMagick::Image.open(log.image.path).dimensions).to eq([ 1000, 700 ])
+
+      patch study_log_path(log), params: params(content: "", remove_image: "1")
+      expect(File).to exist(log.reload.image.path)
+      expect(page.at_css("input[name='study_log[remove_image]']")["value"]).to eq("1") # 外したことは覚えておく
+
+      patch study_log_path(log), params: params(remove_image: "1")
+      expect(log.reload.image).to be_blank
+    end
+
+    it "バッジをもらった投稿のときだけ、その場で知らせる" do
+      2.times { |i| create(:study_log, user: user, study_genre: study_genre, date: (i + 1).days.ago.to_date) }
+      post study_logs_path, params: params
+      expect(flash[:notice]).to eq("学習記録が作成されました！\n3日のバッジを獲得しました！")
+      post study_logs_path, params: params
+      expect(flash[:notice]).to eq("学習記録が作成されました！")
+    end
+
+    it "使えない形式の画像は、欄のすぐ下で断る" do
+      post study_logs_path, params: params(image: upload(name: "photo.heic", type: "image/heic"))
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.css("main form p[role=alert]").map(&:text).join).to include("画像に\"heic\"のファイルは使えません")
     end
   end
 end

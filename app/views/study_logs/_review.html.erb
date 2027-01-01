@@ -1,0 +1,11 @@
+<%# 数日前の記録から、復習の問題を1問すすめる %>
+<section class="max-w-md mx-auto bg-white rounded-xl shadow p-6 text-center" data-review="<%= study_log.id %>">
+  <h2 class="font-bold text-green-700"><%= t('study_challenges.review.title') %></h2>
+  <p class="mt-2 text-gray-800 break-words">
+    <%= t('study_challenges.review.remember', days: (Time.zone.today - study_log.date).to_i, content: study_log.content.truncate(31, omission: "…")) %><span class="inline-block"><%= t('study_challenges.review.ask') %></span>
+  </p>
+  <%= form_with url: study_log_study_challenges_path(study_log, review: 1), method: :post, class: "mt-4" do %>
+    <%= submit_tag t('study_challenges.review.start'), data: { action: "click->loading#show" },
+          class: "h-12 px-6 bg-green-700 hover:bg-green-800 text-white font-bold rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+  <% end %>
+</section>

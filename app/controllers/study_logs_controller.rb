@@ -1,8 +1,10 @@
 class StudyLogsController < ApplicationController
+  before_action :login_again, only: [ :create, :update ], unless: :user_signed_in?
   before_action :authenticate_user!, except: [ :show, :index, :autocomplete ]
   before_action :set_study_log, only: [ :edit, :update, :destroy ]
   before_action :set_study_genre_from_log_or_user, only: [ :new, :edit ]
   rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
+  rescue_from ActionController::InvalidAuthenticityToken, with: :login_again
 
   def new
     if @study_genre.nil?
@@ -32,7 +34,7 @@ class StudyLogsController < ApplicationController
 
     respond_to do |format|
       if @study_log.save
-        format.html { redirect_to new_study_log_study_challenge_path(@study_log), notice: t("study_logs.notices.created") }
+        format.html { redirect_to new_study_log_study_challenge_path(@study_log), notice: created_message }
         format.json { render json: { success: true } }
       else
         format.html do
@@ -50,7 +52,6 @@ class StudyLogsController < ApplicationController
 
   def update
     @study_genre = @study_log.study_genre || current_user.study_genres.last
-    @study_log.remove_image! if params.dig(:study_log, :remove_image) == "1"
 
     respond_to do |format|
       if @study_log.update(study_log_params)
@@ -79,6 +80,7 @@ class StudyLogsController < ApplicationController
                     .page(params[:page])
     @searched = build_search_params.values.any?(&:present?)
     @current_genre = current_user&.current_genre
+    @review_log = current_user&.study_log_to_review
   end
 
   def autocomplete
@@ -103,12 +105,33 @@ class StudyLogsController < ApplicationController
 
   private
 
+  # 書いている間にログインが切れたとき。書いた内容はブラウザに残っているので、元の画面に戻ると入る
+  # （別のタブでログインし直したときは、ログインしたままでもここに来る）
+  def login_again(error = nil)
+    unless request.format.html?
+      raise error if error
+      return # ログインの確認（authenticate_user!）に任せる
+    end
+
+    form_path = params[:id] ? edit_study_log_path(params[:id], restore: 1) : new_study_log_path(restore: 1)
+    return redirect_to form_path, alert: t("study_logs.alerts.send_again") if user_signed_in?
+
+    store_location_for(:user, form_path)
+    redirect_to new_user_session_path, alert: t("study_logs.alerts.login_expired")
+  end
+
   def set_study_log
     @study_log = current_user.study_logs.find(params[:id])
   end
 
   def set_study_genre_from_log_or_user
-    @study_genre = @study_log&.study_genre || current_user.study_genres.last
+    @study_genre = @study_log&.study_genre || current_user.current_genre
+  end
+
+  # バッジをもらったときは、その場で知らせる
+  def created_message
+    days = @study_log.earned_badge_days
+    [ t("study_logs.notices.created"), (t("study_logs.notices.earned_badge", days: days) if days) ].compact.join("\n")
   end
 
   def find_or_last_study_genre
