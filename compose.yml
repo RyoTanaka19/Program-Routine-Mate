@@ -24,7 +24,7 @@ services:
     stdin_open: true
     volumes:
       - .:/myapp
-      - bundle_data:/usr/local/bundle:cached
+      - bundle_data_ruby34:/usr/local/bundle:cached
       - node_modules:/myapp/node_modules
     environment:
       TZ: Asia/Tokyo
@@ -65,7 +65,7 @@ services:
       SIDEKIQ_CONCURRENCY: 5
 
 volumes:
-  bundle_data:
+  bundle_data_ruby34:
   postgresql_data:
   node_modules:
   redis_volume:

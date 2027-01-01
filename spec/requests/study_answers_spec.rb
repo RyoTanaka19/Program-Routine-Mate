@@ -43,7 +43,7 @@ RSpec.describe "StudyAnswers", type: :request do
       allow(OpenAiService).to receive(:explain_answer).and_return("解説です")
 
       expect { post submit_path, params: { study_answer: { user_answer: "" } } }.not_to change(StudyAnswer, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 

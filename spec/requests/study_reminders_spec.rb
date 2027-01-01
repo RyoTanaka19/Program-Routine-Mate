@@ -71,7 +71,7 @@ RSpec.describe "StudyReminders", type: :request do
 
         post study_reminders_path, params: invalid_params
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("study-reminder-form") # turbo_streamで置換される要素
       end
     end

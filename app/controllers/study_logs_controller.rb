@@ -44,7 +44,7 @@ class StudyLogsController < ApplicationController
       else
         format.html do
           flash.now[:alert] = t("study_logs.alerts.creation_failed")
-          render :new, status: :unprocessable_entity
+          render :new, status: :unprocessable_content
         end
         format.json { render_json_errors(@study_log) }
       end
@@ -66,7 +66,7 @@ class StudyLogsController < ApplicationController
       else
         format.html do
           flash.now[:alert] = t("study_logs.alerts.update_failed")
-          render :edit, status: :unprocessable_entity
+          render :edit, status: :unprocessable_content
         end
         format.json { render_json_errors(@study_log) }
       end
@@ -143,7 +143,7 @@ class StudyLogsController < ApplicationController
   end
 
   def render_json_errors(record, custom_messages = nil)
-    render json: { success: false, errors: custom_messages || record.errors.full_messages }, status: :unprocessable_entity
+    render json: { success: false, errors: custom_messages || record.errors.full_messages }, status: :unprocessable_content
   end
 
   def record_not_found

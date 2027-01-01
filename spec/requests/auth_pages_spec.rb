@@ -19,6 +19,21 @@ RSpec.describe "ログインまわりの画面", type: :request do
     expect(response.body).not_to include(new_user_registration_path)
   end
 
+  it "ログインと新規登録のどちらにも、Googleのボタンだけがある" do
+    [ new_user_session_path, new_user_registration_path ].each do |path|
+      get path
+      expect(Nokogiri::HTML(response.body).css("form[action^='/users/auth/']").map { |f| [ f["action"], f["method"] ] })
+        .to eq([ [ user_google_oauth2_omniauth_authorize_path, "post" ] ])
+    end
+  end
+
+  it "短いパスワードには変えられない" do
+    user = create(:user)
+    token = user.send(:set_reset_password_token)
+    put user_password_path, params: { user: { reset_password_token: token, password: "short", password_confirmation: "short" } }
+    expect(user.reload.valid_password?("password123")).to be true
+  end
+
   it "メールのリンクから、新しいパスワードを決められる" do
     user = create(:user)
     token = user.send(:set_reset_password_token) # メールは送らず、リンクの鍵だけを作る

@@ -145,16 +145,16 @@ class StudyGenresController < ApplicationController
   def respond_with_create_error
     set_study_genres
     respond_to do |format|
-      format.html { render :new, status: :unprocessable_entity }
+      format.html { render :new, status: :unprocessable_content }
       format.turbo_stream { render turbo_stream: turbo_stream.replace("flash_messages", partial: "shared/flash_messages") }
-      format.json { render json: { success: false, errors: [ flash.now[:alert] ] }, status: :unprocessable_entity }
+      format.json { render json: { success: false, errors: [ flash.now[:alert] ] }, status: :unprocessable_content }
     end
   end
 
   def respond_with_update_error
     set_study_genres
     respond_to do |format|
-      format.html { render :edit, status: :unprocessable_entity }
+      format.html { render :edit, status: :unprocessable_content }
       format.turbo_stream { render "study_genres/update" }
     end
   end

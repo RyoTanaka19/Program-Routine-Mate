@@ -43,7 +43,7 @@ class StudyAnswersController < ApplicationController
     else
       Rails.logger.error("StudyAnswer Save Failed: #{@study_answer.errors.full_messages.join(', ')}")
       flash.now[:alert] = @study_answer.errors.full_messages.join("、")
-      render :answer, status: :unprocessable_entity
+      render :answer, status: :unprocessable_content
     end
   end
 

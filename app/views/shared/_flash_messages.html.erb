@@ -1,12 +1,12 @@
 <div id="flash_messages_container" 
      class="fixed top-20 right-0 z-50 w-96 max-w-full max-h-[60vh] overflow-y-auto space-y-5
-            p-4 bg-transparent"
+            p-4 bg-transparent pointer-events-none"
      role="alert" aria-live="assertive" aria-atomic="true">
   <% flash.each_with_index do |(message_type, message), index| %>
     <div
       id="flash-message-<%= index %>"
       class="<%= flash_background_color(message_type) %> 
-             text-white text-sm md:text-base px-6 py-4 
+             pointer-events-auto text-white text-sm md:text-base px-6 py-4 
              flex items-center justify-between space-x-4
              slide-in-right transition-opacity duration-500 ease-in-out fade-out"
       onmouseenter="clearTimeout(window.flashTimeout)" onmouseleave="startFlashTimeout()"

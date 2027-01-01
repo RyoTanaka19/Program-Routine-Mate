@@ -20,7 +20,7 @@ class StudyCommentsController < ApplicationController
         format.turbo_stream { render :create_error }
         format.html {
           @study_comments = @study_log.study_comments.includes(:user)
-          render "study_logs/show", status: :unprocessable_entity
+          render "study_logs/show", status: :unprocessable_content
         }
       end
     end
@@ -60,7 +60,7 @@ class StudyCommentsController < ApplicationController
       respond_to do |format|
         format.turbo_stream { render :update_error }
         format.html {
-          render :edit, status: :unprocessable_entity
+          render :edit, status: :unprocessable_content
         }
       end
     end

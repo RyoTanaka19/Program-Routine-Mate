@@ -1,8 +1,23 @@
 import consumer from './consumer';
 
-// 多重購読防止：すでに購読していたらスキップ
-if (!window.notificationSubscribed) {
-  consumer.subscriptions.create('NotificationChannel', {
+let subscription = null;
+
+// ログインしている間だけ、通知を受け取る
+// （ログインしても画面全体は読み込み直されないので、画面が変わるたびに確かめる）
+document.addEventListener('turbo:load', () => {
+  const signedIn = document.getElementById('notification-icon') !== null;
+
+  if (signedIn && !subscription) {
+    subscription = subscribe();
+  } else if (!signedIn && subscription) {
+    subscription.unsubscribe();
+    consumer.disconnect();
+    subscription = null;
+  }
+});
+
+function subscribe() {
+  return consumer.subscriptions.create('NotificationChannel', {
     connected() {
       console.log('Connected to NotificationChannel');
     },
@@ -52,7 +67,4 @@ if (!window.notificationSubscribed) {
       });
     },
   });
-
-  // 一度購読したことを記録
-  window.notificationSubscribed = true;
 }

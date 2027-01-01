@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 7.2.2"
+gem "rails", "~> 8.1.4"
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
 # Use postgresql as the database for Active Record
@@ -41,7 +41,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
-  gem "brakeman", "7.1.0", require: false
+  gem "brakeman", require: false
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
@@ -61,24 +61,24 @@ end
 
 gem "uglifier"
 
-gem "omniauth-github"
 
 gem "pry-rails"
 
 
 
-gem "rails-i18n", "~> 7.0.0"
+gem "rails-i18n", "~> 8.1"
 
 gem "kaminari"
 
 gem "meta-tags"
 
 gem "devise"
-gem "omniauth-line"
 gem "omniauth-rails_csrf_protection"
-gem "line-bot-api"
 
-gem "redis", "~> 4.0"
+# メールの送信
+gem "resend"
+
+gem "redis", "~> 5.0"
 
 gem "ruby-openai"
 gem "ransack"

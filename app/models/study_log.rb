@@ -20,11 +20,11 @@ class StudyLog < ApplicationRecord
   after_create :assign_badges
 
   def self.ransackable_attributes(auth_object = nil)
-    super + [ "content", "study_genre_id" ]
+    [ "content", "study_genre_id" ]
   end
 
   def self.ransackable_associations(auth_object = nil)
-    super + [ "study_genre" ]
+    [ "study_genre" ]
   end
 
   def ai_prompt

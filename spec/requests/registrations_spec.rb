@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe "メールアドレスでの登録", type: :request do
-  def sign_up(email)
+  def sign_up(email, **changes)
     post user_registration_path, params: {
-      user: { name: "利用者", email: email, password: "password123", password_confirmation: "password123" }
+      user: { name: "利用者", email: email, password: "password123", password_confirmation: "password123", terms_agreed: "1" }.merge(changes).compact
     }
   end
 
@@ -18,6 +18,18 @@ RSpec.describe "メールアドレスでの登録", type: :request do
   it "同じメールアドレスでは登録できない" do
     create(:user, email: "same@example.com")
     expect { sign_up("same@example.com") }.not_to change(User, :count)
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "規約に同意しなければ登録できない" do
+    [ "0", nil ].each do |agreed|
+      expect { sign_up("new@example.com", terms_agreed: agreed) }.not_to change(User, :count)
+      expect(response.body).to include("利用規約とプライバシーポリシーに同意してください")
+    end
+  end
+
+  it "短いパスワードでは登録できない" do
+    expect { sign_up("new@example.com", password: "a", password_confirmation: "a") }.not_to change(User, :count)
+    expect(response.body).to include("パスワードは8文字以上で入力してください")
   end
 end

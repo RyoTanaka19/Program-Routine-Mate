@@ -40,7 +40,7 @@ RSpec.describe "管理用の画面（/sidekiq）", type: :request do
     end
 
     # 正しいときは、鍵の先（Redisを使う画面）に進む
-    allow_any_instance_of(Sidekiq::WebApplication).to receive(:call).and_return([ 200, {}, [ "ok" ] ])
+    allow_any_instance_of(Sidekiq::Web::Application).to receive(:call).and_return([ 200, {}, [ "ok" ] ])
     open_with("admin", "secret-for-test")
     expect(response).to have_http_status(:ok)
   end

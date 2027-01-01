@@ -39,10 +39,10 @@ class StudyRemindersController < ApplicationController
             "study-reminder-form",
             partial: "study_reminders/form",
             locals: { study_reminder: @study_reminder }
-          ), status: :unprocessable_entity
+          ), status: :unprocessable_content
         end
         format.html do
-          render :new, status: :unprocessable_entity
+          render :new, status: :unprocessable_content
         end
       end
     end

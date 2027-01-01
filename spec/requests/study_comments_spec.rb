@@ -33,7 +33,7 @@ RSpec.describe "コメント", type: :request do
 
     it "空のコメントは保存しない" do
       expect { comment("") }.not_to change(StudyComment, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(CommentNotificationJob).not_to have_been_enqueued
     end
 

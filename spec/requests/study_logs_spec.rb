@@ -73,7 +73,7 @@ RSpec.describe "StudyLogs", type: :request do
 
       it "作成に失敗してnewテンプレートを再表示" do
         post study_logs_path, params: invalid_params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("学習記録の作成に失敗しました")
       end
     end
@@ -93,6 +93,43 @@ RSpec.describe "StudyLogs", type: :request do
         post study_logs_path, params: params_with_invalid_genre
         expect(response).to redirect_to(new_study_genre_path)
       end
+    end
+  end
+
+  describe "記録をごまかせないこと" do
+    before { sign_in user }
+    let(:other_genre) { create(:study_genre) }
+
+    def params(**changes)
+      { study_log: { content: "内容", text: "学び", study_genre_id: study_genre.id }.merge(changes) }
+    end
+
+    it "ほかの人のジャンルを選んでも、自分のジャンルに入る" do
+      study_genre
+      post study_logs_path, params: params(study_genre_id: other_genre.id)
+      expect(StudyLog.last.study_genre).to eq(study_genre)
+    end
+
+    it "編集で、ほかの人のジャンルには移せない" do
+      patch study_log_path(study_log), params: params(study_genre_id: other_genre.id)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(study_log.reload.study_genre).to eq(study_genre)
+    end
+
+    it "ほかの人の予定は使えない" do
+      reminder = create(:study_reminder)
+      expect { post study_logs_path, params: params(study_reminder_id: reminder.id) }.not_to change(StudyLog, :count)
+    end
+
+    it "日付は、いつも投稿した日になる" do
+      post study_logs_path, params: params(date: 1.year.from_now.to_date, total_study_time: 99_999)
+      expect(StudyLog.last).to have_attributes(date: Time.zone.today, total_study_time: nil)
+    end
+
+    it "編集しても、日付は変わらない" do
+      study_log.update!(date: 3.days.ago.to_date)
+      patch study_log_path(study_log), params: params(date: Time.zone.today, content: "直した内容")
+      expect(study_log.reload).to have_attributes(date: 3.days.ago.to_date, content: "直した内容")
     end
   end
 

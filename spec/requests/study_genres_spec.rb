@@ -64,14 +64,14 @@ RSpec.describe "StudyGenres", type: :request do
 
     it "21日に足りなければ足せない" do
       post study_genres_path, params: { study_genre: { name: "JavaScript" } }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("新しいジャンルを設定する条件が満たされていません。")
     end
 
     it "すでにあるジャンルは足せない" do
       record(study_genre, 21)
       post study_genres_path, params: { study_genre: { name: "Ruby" } }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("すでに設定しているジャンルは設定できません。")
     end
   end
@@ -123,14 +123,14 @@ RSpec.describe "StudyGenres", type: :request do
       change_to("Git")
       change_to("Ruby", user.study_genres.find_by!(name: "Git"))
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("前に設定したジャンルです。")
     end
 
     it "同じジャンルや、選べない名前には変えられない" do
       { "Ruby" => "現在のジャンルでの更新はできません。", "存在しないジャンル" => "ジャンルの更新に失敗しました。" }.each do |name, message|
         change_to(name)
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include(message)
       end
       expect(study_genre.reload.name).to eq("Ruby")
