@@ -367,23 +367,25 @@ ja:
     no_questions_left: '今日のAIの問題は、すべて挑戦しました。また明日挑戦してください。'
 
   study_badges:
+    title: '学習バッジ'
+    lead: '1つのジャンルで記録した日数に応じて、バッジがもらえます。休んでも日数は減りません。'
     names:
       first_study_log: '初めての学習記録達成!'
       two_days: '2日学習記録達成!'
       three_days: '3日学習記録達成!'
       five_days: '5日学習記録達成!'
       seven_days: '7日学習記録達成!'
-    descriptions:
-      first_study_log: '初めて学習記録を投稿したユーザーに付与されるバッジ'
-      two_days: '異なる2日で学習記録を投稿したユーザーに付与されるバッジ'
-      three_days: '異なる3日で学習記録を投稿したユーザーに付与されるバッジ'
-      five_days: '異なる5日で学習記録を投稿したユーザーに付与されるバッジ'
-      seven_days: '異なる7日で学習記録を投稿したユーザーに付与されるバッジ'
-    collection: 'さんのバッジコレクション'
+      fourteen_days: '14日学習記録達成!'
+      twenty_one_days: '21日学習記録達成!'
+    description: '1つのジャンルで、%{days}日分の学習記録を投稿した人がもらえるバッジ'
+    next_badge: '次のバッジまで、'
+    days_left: 'あと%{days}日'
+    next_record: '次の記録で、新しいバッジがもらえます。'
+    next_record_short: '次の記録でもらえます'
+    completed: 'おめでとうございます！すべてのバッジがそろいました。'
     earned: '獲得'
-    date_format: '%m/%d'
-    no_badge_message: 'まだバッジを獲得していません。'
-    encourage_message: 'さあ、学習を始めてバッジを集めましょう！'
+    write_today: '今日の記録を書く'
+    choose_genre: 'ジャンルを決める'
 
   sessions:
     login_title: 'ログイン'
