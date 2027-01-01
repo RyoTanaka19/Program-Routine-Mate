@@ -287,7 +287,6 @@ ja:
     alerts:
       past_date: '過去の日付には学習リマインダーを追加できません。'
       empty_title: '（タイトルなし）'
-      event_name: 'イベント名'
       event_time: '学習開始時間 - 学習終了時間'
     errors:
       render_failed: 'カレンダーのレンダリングに失敗しました:'

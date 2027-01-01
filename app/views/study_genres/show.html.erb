@@ -85,7 +85,7 @@
         },
         error: function(xhr, status, error) {
           console.error("<%= j t('study_genres.js.ajax_error_console') %>", status, error);
-          alert("<%= j t('study_genres.js.ajax_error_alert') %>");
+          showDialog({ title: "<%= j t('study_genres.js.ajax_error_alert') %>" });
         }
       });
     }
