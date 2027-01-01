@@ -12,7 +12,6 @@ class StudyLikesController < ApplicationController
     study_like = @study_log.study_likes.build(user: current_user)
 
     if study_like.save
-      LikeNotificationJob.perform_later(@study_log.id, current_user.id)
       respond_to do |format|
         format.html do
           flash[:notice] = t("study_likes.created")

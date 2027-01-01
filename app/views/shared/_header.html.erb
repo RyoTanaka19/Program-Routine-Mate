@@ -45,25 +45,26 @@
       end.join.html_safe
     %>
 
-    <!-- 通知（ほかの画面へ移っても、届いた通知を残す） -->
+    <!-- 通知（中身は、ベルを押したときと、新しく届いたときに取りに行く） -->
     <% if current_user %>
-    <div id="notifications" data-turbo-permanent class="relative w-14" data-controller="dropdown"
+    <div id="notifications" class="relative w-14" data-controller="dropdown"
          data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close turbo:before-cache@window->dropdown#close">
       <button id="notification-icon" type="button" class="w-full flex flex-col items-center text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-expanded="false" aria-controls="notification-area"
               data-dropdown-target="button" data-action="dropdown#toggle">
-        <span class="relative">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-8 w-8" aria-hidden="true">
-            <path fill="none" d="M0 0h24v24H0z"/>
-            <path d="M12 2C9.243 2 7 4.243 7 7v5H5v9h14v-9h-2V7c0-2.757-2.243-5-5-5z"/>
+        <%# 文字の高さがそろうように、ほかの絵と同じ高さにする %>
+        <span class="flex items-center h-12"><span class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-10 w-10" style="color: #ffd700" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9Zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0Z"/>
           </svg>
-          <span id="notification-count" class="absolute top-0 right-0 rounded-full bg-red-600 text-white text-xs w-5 h-5 flex items-center justify-center">0</span>
-        </span>
+          <%= render "notifications/count", count: current_user.notifications.unread.count %>
+        </span></span>
         <span class="mt-1 text-xs"><%= t('header.notifications') %></span>
       </button>
       <div id="notification-area" data-dropdown-target="menu"
-           class="hidden absolute left-1/2 transform -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0 top-full mt-2 z-50 w-72 max-h-96 overflow-y-auto bg-white shadow-lg rounded-lg p-4 text-sm text-gray-700 text-left">
-        <p id="notification-empty"><%= t('header.no_notifications') %></p>
+           class="hidden absolute left-1/2 transform -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0 top-full mt-2 z-50 w-72 bg-white shadow-lg rounded-lg overflow-hidden text-sm text-gray-700 text-left">
+        <div id="notification-list" class="max-h-96 overflow-y-auto"><p class="p-4 text-gray-600"><%= t('notifications.loading') %></p></div>
+        <%= link_to t('notifications.see_all'), notifications_path, class: "block p-3 border-t border-gray-200 text-center font-bold text-green-700 hover:bg-green-50 focus:outline-none focus:bg-green-50" %>
       </div>
     </div>
     <% end %>

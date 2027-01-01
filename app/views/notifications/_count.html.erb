@@ -1,0 +1,7 @@
+<%# まだ読んでいない数（0件のときは出さない） %>
+<span id="notification-count">
+  <% if count.positive? %>
+    <span class="absolute -top-1 -right-2 flex items-center justify-center h-5 px-1 rounded-full bg-red-600 text-white text-xs font-bold" style="min-width: 1.25rem" aria-hidden="true"><%= count > 99 ? "99+" : count %></span>
+    <span class="sr-only"><%= t('notifications.unread_count', count: count) %></span>
+  <% end %>
+</span>

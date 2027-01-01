@@ -21,20 +21,20 @@ RSpec.describe "コメント", type: :request do
       expect { comment("すごい") }.to change(study_log.study_comments, :count).by(1)
       expect(response).to redirect_to(study_log_path(study_log))
       expect(StudyComment.last).to have_attributes(user: user, text: "すごい")
-      expect(CommentNotificationJob).to have_been_enqueued.with(StudyComment.last.id)
+      expect(NotificationJob).to have_been_enqueued.with(StudyComment.last.notification.id)
     end
 
     it "自分の投稿へのコメントは、通知しない" do
       own_log = create(:study_log, user: user)
       post study_log_study_comments_path(own_log), params: { study_comment: { text: "メモ" } }
       expect(own_log.study_comments.count).to eq(1)
-      expect(CommentNotificationJob).not_to have_been_enqueued
+      expect(StudyComment.last.notification).to be_nil
     end
 
     it "空のコメントは保存しない" do
       expect { comment("") }.not_to change(StudyComment, :count)
       expect(response).to have_http_status(:unprocessable_content)
-      expect(CommentNotificationJob).not_to have_been_enqueued
+      expect(Notification.where(source_type: "StudyComment")).to be_empty
     end
 
     it "自分のコメントは、直すことも消すこともできる" do

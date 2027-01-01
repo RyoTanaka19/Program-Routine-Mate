@@ -55,6 +55,13 @@ end
     mount Sidekiq::Web => "/sidekiq"
     mount ActionCable.server => "/cable"
 
+    resources :notifications, only: [ :index, :update ] do
+      collection do
+        get :latest
+        patch :read_all
+      end
+    end
+
     get "calendar", to: "calendars#show"
     get "study_reminders", to: redirect("/calendar") # 前のカレンダーの場所
 
