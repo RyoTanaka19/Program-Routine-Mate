@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_100000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "title"
+    t.boolean "review", default: false, null: false
+    t.text "explanation"
     t.index ["study_log_id"], name: "index_study_challenges_on_study_log_id"
   end
 
@@ -103,8 +105,10 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_100000) do
     t.datetime "earned_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "study_genre_id"
     t.index ["study_badge_id"], name: "index_user_study_badges_on_study_badge_id"
-    t.index ["user_id", "study_badge_id"], name: "index_user_study_badges_on_user_id_and_study_badge_id", unique: true
+    t.index ["study_genre_id"], name: "index_user_study_badges_on_study_genre_id"
+    t.index ["user_id", "study_badge_id", "study_genre_id"], name: "index_user_study_badges_on_user_badge_and_genre", unique: true
     t.index ["user_id"], name: "index_user_study_badges_on_user_id"
   end
 
@@ -148,6 +152,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_100000) do
   add_foreign_key "study_logs", "study_genres"
   add_foreign_key "study_logs", "users"
   add_foreign_key "user_study_badges", "study_badges"
+  add_foreign_key "user_study_badges", "study_genres"
   add_foreign_key "user_study_badges", "users"
   add_foreign_key "user_study_genres", "study_genres"
   add_foreign_key "user_study_genres", "users"

@@ -1,6 +1,7 @@
+<% title "プライバシーポリシー" %>
 <div class="max-w-screen-md mx-auto px-4">
   <div class="bg-base-100 rounded-lg shadow-md p-6 md:p-10 m-4 md:m-8 leading-relaxed">
-    <h1 class="text-3xl md:text-5xl font-extrabold text-center mb-12">プライバシーポリシー</h1>
+    <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700 mb-8">プライバシーポリシー</h1>
 
     <p class="text-sm md:text-base mb-6">
       ProgramRoutineMate（以下「本サービス」）は、個人が開発・運営しているサービスです。本サービスでの、利用者の情報の取り扱いについて説明します。
@@ -16,7 +17,7 @@
           <li>プロフィール画像、自己紹介</li>
           <li>学習記録（学習内容、学んだこと、画像）、学習ジャンル、コメント、いいね、AIの問題への回答、届いた通知とそれを読んだ日時</li>
           <li>お問い合わせのときに入力したお名前、メールアドレス、内容</li>
-          <li>Cookieやアクセスの記録（見た画面、使った端末やブラウザの種類など）</li>
+          <li>Cookieやアクセスの記録（接続元のIPアドレス、見た画面、使った端末やブラウザの種類など）</li>
         </ul>
       </section>
 
@@ -28,7 +29,7 @@
           <li>学習記録をもとに、AIが問題と解説を作るため</li>
           <li>パスワード再設定などのメールを送るため</li>
           <li>お問い合わせに対応するため</li>
-          <li>不正な利用を防ぐため</li>
+          <li>不正な利用を防ぐため（続けて何度も操作されたときに、IPアドレスなどで数えて、一時的に止めます）</li>
           <li>使われ方を調べ、本サービスを改善するため</li>
         </ul>
       </section>
@@ -37,20 +38,20 @@
         <h2 class="text-lg md:text-xl font-semibold mb-3">3. ほかの人に見える情報</h2>
         <p class="text-sm md:text-base mb-4">学習記録、コメント、ユーザー名、プロフィール画像などは、<strong>ほかの人にも表示されます。</strong>学習記録とコメントは、ログインしていない人も見ることができます。メールアドレスは表示されません。</p>
         <p class="text-sm md:text-base mb-4">自己紹介は、ログインしている人が見ることができます。</p>
-        <p class="text-sm md:text-base">学習記録や画像に、氏名・住所・勤務先の情報など、知られたくない内容を書かないようお願いします。</p>
+        <p class="text-sm md:text-base">学習記録や画像に、氏名・住所・勤務先の情報など、知られたくない内容を書かないようお願いします。画像に含まれる撮影場所などの情報は、保存するときに消します。</p>
       </section>
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">4. AIへの送信</h2>
-        <p class="text-sm md:text-base mb-4">学習記録からAIの問題を作るときは、<strong>学習ジャンル、学習内容、学んだこと</strong>を、OpenAIのサービスに送ります。問題に答えたときは、<strong>問題と回答</strong>を送り、解説を作ります。</p>
-        <p class="text-sm md:text-base">メールアドレスやユーザー名は送りません。「いいえ」を選んで問題を作らなければ、学習記録は送られません。</p>
+        <p class="text-sm md:text-base mb-4">学習記録からAIの問題と解説を作るときは、<strong>学習ジャンル、そのジャンルの学習日数、学習内容、学んだこと、前に出した問題</strong>を、Anthropicのサービス（Claude）に送ります。問題への回答は送りません。</p>
+        <p class="text-sm md:text-base">メールアドレスやユーザー名は送りません。「本日はここまで」を選ぶなどして、問題を作らなければ、学習記録は送られません。</p>
       </section>
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">5. 利用している外部のサービス</h2>
         <p class="text-sm md:text-base mb-4">本サービスを動かすために、次のサービスを利用し、必要な情報を送ったり保存したりします。これらの会社は、日本の外にあるサーバーで情報を扱うことがあります。</p>
         <ul class="list-disc pl-8 space-y-1 text-sm md:text-base">
-          <li>OpenAI：AIの問題と解説の作成</li>
+          <li>Anthropic：AI（Claude）の問題と解説の作成</li>
           <li>Render：本サービスの運用と、情報の保存</li>
           <li>Amazon Web Services（S3）：画像の保存</li>
           <li>Resend：メールの送信</li>
@@ -66,8 +67,8 @@
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">7. アクセスの分析</h2>
-        <p class="text-sm md:text-base mb-4">本サービスは、使われ方を知るために、Google アナリティクスを利用しています。Google アナリティクスは、Cookieを使って情報を集めます。集められたくない場合は、Googleが配布している<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener" class="link link-primary underline">分析を止めるための機能</a>を、ブラウザに追加してください。</p>
-        <p class="text-sm md:text-base">詳しくは、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener" class="link link-primary underline">Googleの説明</a>をご覧ください。</p>
+        <p class="text-sm md:text-base mb-4">本サービスは、使われ方を知るために、Google アナリティクスを利用しています。Google アナリティクスは、Cookieを使って情報を集めます。集められたくない場合は、Googleが配布している<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener" class="text-green-700 underline">分析を止めるための機能</a>を、ブラウザに追加してください。</p>
+        <p class="text-sm md:text-base">詳しくは、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener" class="text-green-700 underline">Googleの説明</a>をご覧ください。</p>
       </section>
 
       <section>
@@ -79,13 +80,13 @@
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">9. 確認・訂正・削除の依頼</h2>
-        <p class="text-sm md:text-base">自分の情報の確認、訂正、利用の停止、削除を希望する場合は、<%= link_to "お問い合わせフォーム", contact_path, class: "link link-primary underline" %>からご連絡ください。本人であることを確かめたうえで対応します。</p>
+        <p class="text-sm md:text-base">自分の情報の確認、訂正、利用の停止、削除を希望する場合は、<%= link_to "お問い合わせフォーム", contact_path, class: "text-green-700 underline" %>からご連絡ください。本人であることを確かめたうえで対応します。</p>
         <p class="text-sm md:text-base mt-4">運営者の氏名と住所は、お問い合わせいただければ、遅れることなくお伝えします。</p>
       </section>
 
       <section>
         <h2 class="text-lg md:text-xl font-semibold mb-3">10. 内容の変更</h2>
-        <p class="text-sm md:text-base">必要に応じて、このプライバシーポリシーを変更することがあります。大きな変更があるときは、本サービスの画面でお知らせします。</p>
+        <p class="text-sm md:text-base">必要に応じて、このプライバシーポリシーを変更することがあります。変更するときは、変更する内容と始まる日を、前もってこの画面に載せます。</p>
       </section>
     </div>
 
