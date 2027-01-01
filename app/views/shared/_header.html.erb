@@ -21,7 +21,6 @@
           <li><%= link_to t('header.my_page'), user_path(current_user), class: "text-green-600" %></li>
           <li><%= link_to t('header.study_badges'), study_badges_path, class: "text-green-600" %></li>
           <li><%= link_to t('header.companions'), companions_users_path, class: "text-green-600" %></li>
-          <li><%= link_to t('header.withdraw'), confirm_withdrawal_user_path(current_user), class: "text-green-600 hover:text-green-800" %></li>
         </ul>
       </div>
       <% end %>

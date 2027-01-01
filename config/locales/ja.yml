@@ -71,7 +71,6 @@ ja:
     my_page: 'マイページ'
     study_badges: '学習バッジ'
     companions: '今週の仲間'
-    withdraw: '退会'
     login: 'ログイン'
     sign_up: '新規登録'
     use_guide: '使い方'
@@ -451,8 +450,22 @@ ja:
       not_started: 'これから始めます'
       achieved: '%{goal}日達成！'
     not_found: 'ユーザーが見つかりませんでした。'
-    withdrawal_reason_invalid: '退会理由の入力に問題があります'
-    withdrawal_completed: '退会が完了しました。ご利用ありがとうございました。'
+
+  withdrawal:
+    link: '退会'
+    title: '退会'
+    lead: '退会すると、次のものがすべて消えます。'
+    items:
+      - '登録した情報（メールアドレス、ユーザー名、画像など）'
+      - '学習記録、ジャンル、学習の予定'
+      - 'バッジ、コメント、いいね、AIの問題と回答'
+    irreversible: '消えたものは、元に戻せません。'
+    agree: 'すべて消えて、元に戻せないことを確認しました'
+    submit: '退会する'
+    confirm: '本当に退会しますか？'
+    wrong_password: '今のパスワードが違います'
+    not_agreed: '確認のチェックを入れてください'
+    completed: '退会が完了しました。ご利用ありがとうございました。'
 
   study_likes:
     created: 'いいねしました！'

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_060000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -132,7 +132,6 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_060000) do
     t.text "self_introduction"
     t.string "provider"
     t.string "uid"
-    t.text "withdrawal_reason"
     t.integer "ai_questions_count", default: 0, null: false
     t.date "ai_questions_on"
     t.index ["email"], name: "index_users_on_email", unique: true

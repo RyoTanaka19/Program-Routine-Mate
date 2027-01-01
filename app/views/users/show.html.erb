@@ -61,6 +61,13 @@
         <% end %>
       <% end %>
     </div>
+
+    <% if own %>
+      <%# めったに使わない操作なので、いちばん下に控えめに置く %>
+      <p class="mt-4 text-right">
+        <%= link_to t('withdrawal.link'), confirm_withdrawal_user_path(@user), class: "inline-flex items-center justify-center h-11 px-5 text-sm font-bold rounded-lg border border-red-600 bg-white text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600" %>
+      </p>
+    <% end %>
   </section>
 
   <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow">
