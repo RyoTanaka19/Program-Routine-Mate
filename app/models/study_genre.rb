@@ -6,19 +6,13 @@ class StudyGenre < ApplicationRecord
     "SQL" => "SQL",
     "PHP" => "PHP_(プログラミング言語)",
     "Laravel" => "Laravel",
-    "CakePHP" => "CakePHP",
     "ITパスポート試験" => "ITパスポート試験",
     "基本情報技術者試験" => "基本情報技術者試験",
-    "応用情報技術者試験" => "応用情報技術者試験",
     "アルゴリズム" => "アルゴリズム",
     "Web技術" => "WEB",
     "Java" => "Java",
-    "Spring Framework" => "Spring_Framework",
+    "Spring" => "Spring_Framework",
     "データベース設計" => "データベース設計",
-    "C言語" => "C言語",
-    "C++" => "C%2B%2B",
-    "C#" => "C_sharp",
-    "VBA" => "Visual_Basic_for_Applications",
     "Git" => "Git",
     "Docker" => "Docker",
     "AWS" => "Amazon_Web_Services",
@@ -29,11 +23,15 @@ class StudyGenre < ApplicationRecord
     "Python" => "Python",
     "Django" => "Django",
     "HTML" => "HyperText_Markup_Language",
-    "CSS" => "Cascading Style Sheets",
-    "Go" => "Go (プログラミング言語)",
-    "Swift" => "Swift (プログラミング言語)",
-    "Kotlin" => "Kotlin",
-    "Flutter" => "Flutter"
+    "CSS" => "Cascading Style Sheets"
+  }.freeze
+
+  # 新しくは選べないジャンル（前に記録した人の画面に、同じ名前で出すため）
+  RETIRED_GENRES = {
+    "Go" => "Go (プログラミング言語)", "CakePHP" => "CakePHP",
+    "Swift" => "Swift (プログラミング言語)", "Kotlin" => "Kotlin", "Flutter" => "Flutter",
+    "C言語" => "C言語", "C++" => "C%2B%2B", "C#" => "C_sharp", "VBA" => "Visual_Basic_for_Applications",
+    "応用情報技術者試験" => "応用情報技術者試験"
   }.freeze
 
   def self.ransackable_attributes(auth_object = nil)
@@ -63,6 +61,6 @@ class StudyGenre < ApplicationRecord
 
   # 表示名を取得
   def display_name
-    StudyGenre::GENRES.key(name) || name
+    GENRES.key(name) || RETIRED_GENRES.key(name) || name
   end
 end

@@ -434,6 +434,7 @@ ja:
       current_password: '現在のパスワード'
       google_hint: 'Googleで登録した方へ：パスワードをまだ決めていない場合は、下のリンクからメールを送り、パスワードを決めてください。'
       send_password_mail: 'パスワード設定'
+      achieved_genres: '21日達成したジャンル'
       posts: '%{name}さんの投稿'
       no_posts: 'まだ投稿がありません。'
       write_today: '本日の記録を書く'

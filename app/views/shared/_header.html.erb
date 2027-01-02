@@ -14,7 +14,7 @@
         { path: usage_path, icon: "usage.png", label: t('header.use_guide') },
         { path: study_logs_path, icon: "home.png", options: { data: { action: "click->loading#show" } }, label: t('header.post_list') },
         (current_user && { path: calendar_path, icon: "calendar.png", options: { data: { action: "click->loading#show" } }, label: t('header.calendar') }),
-        (current_user && { path: new_study_genre_path, icon: "icon.png", options: { data: { action: "click->loading#show" } }, label: t('header.genre') }),
+        (current_user && { path: new_study_genre_path, icon: "genre_badges/ruby.svg", options: { data: { action: "click->loading#show" } }, label: t('header.genre') }),
         (current_user && { path: new_study_log_path, icon: "study_logs.png", label: t('header.post') })
       ].compact.map do |link|
         link_to(link[:path], link[:options] || {}) do

@@ -1,0 +1,9 @@
+<%# 21日達成のバッジ（金色の枠の中に、ジャンルの絵を入れる。絵がないジャンルは名前を出す） %>
+<% image = GenreBadge.image(genre.display_name) %>
+<div class="<%= earned ? 'bg-white border-4 border-yellow-500 ring-2 ring-yellow-700 shadow-lg' : 'bg-gray-100 border-2 border-dashed border-gray-300' %> w-28 h-28 mx-auto rounded-full flex items-center justify-center" data-genre-mark>
+  <% if image %>
+    <%= image_tag image, alt: "", class: "w-[72px] h-[72px] #{'opacity-30' unless earned}" %>
+  <% else %>
+    <span class="text-base font-bold text-green-700 <%= 'opacity-40' unless earned %>" aria-hidden="true"><%= genre.display_name %></span>
+  <% end %>
+</div>

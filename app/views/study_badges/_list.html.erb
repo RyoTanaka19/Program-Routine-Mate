@@ -5,10 +5,16 @@
               elsif badge.goal? then "bg-yellow-400 border-4 border-yellow-600 text-yellow-900 shadow-lg"
               else "bg-green-600 border-4 border-green-700 text-white shadow" end %>
     <li class="w-1/2 sm:w-1/3 md:w-1/5 px-1 text-center" data-badge="<%= badge.days %>" data-earned="<%= badge.earned? %>">
-      <div class="<%= look %> w-24 h-24 mx-auto rounded-full flex items-center justify-center">
-        <span class="text-4xl font-bold"><%= badge.days %></span><span class="ml-1 text-sm font-bold">日</span>
-      </div>
-      <p class="mt-3 text-sm font-bold text-gray-700"><%= badge.name %></p>
+      <% genre_badge = badge.goal? && card.genre %>
+      <% if genre_badge %>
+        <%# ほかのバッジより大きいので、上下に少しはみ出させて名前の高さをそろえる %>
+        <div class="-my-2"><%= render "study_badges/genre_mark", genre: card.genre, earned: badge.earned? %></div>
+      <% else %>
+        <div class="<%= look %> w-24 h-24 mx-auto rounded-full flex items-center justify-center">
+          <span class="text-4xl font-bold"><%= badge.days %></span><span class="ml-1 text-sm font-bold">日</span>
+        </div>
+      <% end %>
+      <p class="mt-3 text-sm font-bold text-gray-700 break-words"><% if genre_badge %><span class="inline-block"><%= card.genre.display_name %></span> <% end %><span class="inline-block"><%= badge.name %></span></p>
       <p class="mt-1 text-sm <%= badge.earned? ? 'text-green-700' : 'text-gray-500' %>">
         <% if badge.earned? %>
           <%= l badge.earned_at.to_date, format: "%Y/%-m/%-d" %> <%= t('study_badges.earned') %>

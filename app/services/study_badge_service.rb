@@ -31,6 +31,12 @@ class StudyBadgeService
     [ current, *past ].map { |genre| new(user, genre) }
   end
 
+  # 21日達成のバッジをもらったジャンル（達成した順）
+  def self.achieved_genres(user)
+    StudyGenre.where(user: user).joins(user_study_badges: :study_badge)
+              .where(study_badges: { name: I18n.t(BADGES[GOAL]) }).order("user_study_badges.earned_at", :id)
+  end
+
   # まだジャンルを決めていない人は、genre が nil になる
   def initialize(user, genre)
     @user = user
