@@ -20,7 +20,7 @@
   </section>
 
   <!-- 使い方の流れ -->
-  <section data-aos="fade-up">
+  <section>
     <h2 class="text-2xl md:text-3xl font-bold text-center text-green-700"><%= t('home.steps.title') %></h2>
     <ol class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
       <% %w[genre record quiz].each.with_index(1) do |step, number| %>
@@ -34,7 +34,7 @@
   </section>
 
   <!-- こんな方におすすめ -->
-  <section data-aos="fade-up">
+  <section>
     <h2 class="text-2xl md:text-3xl font-bold text-center text-green-700"><%= t('home.recommended_for.title') %></h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
       <% { beginner: "mate2.png", overwhelmed: nil, fun_with_ai: "ai.png" }.each do |card, image| %>
@@ -61,7 +61,7 @@
 
   <!-- 次に進む場所（ログイン中だけ） -->
   <% if user_signed_in? %>
-    <section class="text-center" data-aos="fade-up">
+    <section class="text-center">
       <h2 class="text-2xl md:text-3xl font-bold text-green-700"><%= t('home.start_today') %></h2>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
         <% [
