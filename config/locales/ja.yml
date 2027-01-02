@@ -114,12 +114,13 @@ ja:
   study_genres:
     catalog:
       title: '学習するジャンルを決めよう'
-      lead: '21日間、1つのジャンルに集中します。迷ったら「はじめての方に」から選びましょう。'
-      current: '今のジャンル'
+      lead: '21日間、1つのジャンルに集中します。迷ったら「初学者におすすめ」の印が付いたものから選びましょう。'
+      current: '選択中のジャンル'
       can_add: '次のジャンルを選べます。'
       change_note: '変えると1日目から始まります。それまでの記録は残ります。'
       write_today: '本日の記録を書く'
       size: '%{count}個'
+      for_beginners: '初学者におすすめ'
       people: '今週%{count}人が学習中'
       posts: '投稿を見る（%{count}件）'
       login: 'ログインして決める'
@@ -127,9 +128,16 @@ ja:
       choose_label: '%{name}に決める'
       change: '変更'
       change_label: '%{name}に変える'
+      cancel:
+        button: '取り消す'
+        label: '%{name}の選択を取り消す'
+        confirm: '「%{name}」の選択を取り消しますか？'
+        keep: '%{days}日分の記録とバッジは残ります。'
+        back: '前に選んだ「%{name}」に戻ります。'
+        resume: 'もう一度選ぶと、続きから始まります。'
       confirm: '%{from}は%{days}日目です。%{to}に変えると、1日目から始まります。変えますか？'
       status:
-        current: '今のジャンル'
+        current: '選択中'
         achieved: '21日達成！'
         used: '前に学習しました'
     show:
@@ -147,10 +155,12 @@ ja:
       used_before: '前に設定したジャンルです。投稿画面の「学習ジャンル」で選ぶと、続きから記録できます。'
       no_change: '現在のジャンルでの更新はできません。'
       update_failed: 'ジャンルの更新に失敗しました。'
+      cannot_cancel: 'このジャンルは取り消せません。'
       not_found: '指定されたジャンルは見つかりません。'
     notices:
       created: 'ジャンルが設定されました。'
       updated: 'ジャンルが更新されました。'
+      canceled: '「%{name}」の選択を取り消しました。'
 
   devise:
     failure:

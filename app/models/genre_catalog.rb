@@ -2,16 +2,14 @@
 class GenreCatalog
   # 目的 => { 画面に出す名前 => 一言の説明 }（名前は StudyGenre::GENRES と合わせる）
   GROUPS = {
-    "はじめての方に" => {
+    "Webサービスを作りたい" => {
       "HTML" => "Webページの見出しや文章を作る言語",
       "CSS" => "Webページの色や配置を整える言語",
       "JavaScript" => "Webページに動きを付ける言語",
       "Ruby" => "読みやすく、Webサービス作りによく使われる言語",
-      "Python" => "短く書けて、AIやデータ分析によく使われる言語"
-    },
-    "Webサービスを作りたい" => {
-      "Ruby on Rails" => "RubyでWebサービスを作るための道具",
       "PHP" => "多くのWebサイトで使われている言語",
+      "Python" => "短く書けて、AIやデータ分析によく使われる言語",
+      "Ruby on Rails" => "RubyでWebサービスを作るための道具",
       "Laravel" => "PHPでWebサービスを作るための道具",
       "Django" => "PythonでWebサービスを作るための道具",
       "TypeScript" => "JavaScriptに、間違いを見つけやすくする仕組みを足した言語",
@@ -35,7 +33,12 @@ class GenreCatalog
     }
   }.freeze
 
-  Item = Struct.new(:label, :name, :description, :people, :posts, :status, keyword_init: true)
+  # 初学者におすすめの目印を付けるジャンル（迷わないように、ほかより先に並べる）
+  FOR_BEGINNERS = [ "HTML", "CSS", "JavaScript", "Ruby", "PHP", "Python" ].freeze
+
+  Item = Struct.new(:label, :name, :description, :people, :posts, :status, keyword_init: true) do
+    def for_beginners? = FOR_BEGINNERS.include?(label)
+  end
 
   # そのジャンルの、一言の説明
   def self.description(label)
@@ -74,12 +77,21 @@ class GenreCatalog
     StudyLog.joins(:study_genre).group("study_genres.name")
   end
 
-  # 自分が使ったことのあるジャンルは、選び直せないので印を付ける
+  # 自分が使ったことのあるジャンルは、選び直せないので印を付ける（取り消したものは、次を選べるときに選び直せる）
   def statuses
     return {} unless @user
 
-    @statuses ||= @user.study_genres.to_h do |genre|
-      [ genre.name, genre == @user.current_genre ? :current : (genre.achieved? ? :achieved : :used) ]
+    @statuses ||= begin
+      current = @user.current_genre
+      can_choose = current.nil? || current.achieved?
+      @user.study_genres.to_h { |genre| [ genre.name, status(genre, current, can_choose) ] }
     end
+  end
+
+  def status(genre, current, can_choose)
+    return :current if genre == current
+    return :achieved if genre.achieved?
+
+    :used unless genre.canceled_at && can_choose
   end
 end

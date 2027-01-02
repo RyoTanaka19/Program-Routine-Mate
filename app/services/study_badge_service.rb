@@ -26,7 +26,8 @@ class StudyBadgeService
 
   # 画面に並べる分。今のジャンルを先頭に、前に記録したジャンルを新しい順に続ける
   def self.cards(user)
-    current, *past = user.study_genres.order(created_at: :desc, id: :desc).to_a
+    current = user.current_genre
+    past = user.study_genres.where.not(id: current&.id).order(created_at: :desc, id: :desc).to_a
     past.select! { |genre| genre.study_logs.exists? || genre.user_study_badges.exists? }
     [ current, *past ].map { |genre| new(user, genre) }
   end

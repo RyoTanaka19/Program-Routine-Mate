@@ -113,9 +113,9 @@ end
     id == object&.user_id
   end
 
-  # 今取り組んでいるジャンル（最後に設定したもの）
+  # 今取り組んでいるジャンル（取り消していないもののうち、最後に設定したもの）
   def current_genre
-    study_genres.order(created_at: :desc, id: :desc).first
+    study_genres.where(canceled_at: nil).order(created_at: :desc, id: :desc).first
   end
 
   private

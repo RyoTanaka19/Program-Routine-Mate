@@ -1,5 +1,5 @@
 class StudyGenresController < ApplicationController
-  before_action :authenticate_user!, only: [ :new, :create, :edit, :update ]
+  before_action :authenticate_user!, only: [ :new, :create, :edit, :update, :cancel ]
 
   # ジャンルを見比べて、その場で決める画面
   def index
@@ -14,6 +14,12 @@ class StudyGenresController < ApplicationController
   def create
     unless can_create_new_genre?
       return add_flash_and_respond(t("study_genres.errors.create_condition_not_met"), :respond_with_create_error)
+    end
+
+    canceled = current_user.study_genres.where.not(canceled_at: nil).find_by(name: study_genre_params[:name])
+    if canceled && !canceled.achieved?
+      canceled.resume!
+      return redirect_to new_study_log_path(study_genre_id: canceled.id), notice: t("study_genres.notices.created")
     end
 
     if genre_name_exists?(study_genre_params[:name])
@@ -63,6 +69,17 @@ class StudyGenresController < ApplicationController
     end
   end
 
+  # 選択中のジャンルを取り消す（記録とバッジは残る）
+  def cancel
+    genre = current_user.study_genres.find_by(id: params[:id])
+    if genre.nil? || genre != current_user.current_genre || genre.achieved?
+      return redirect_to study_genres_path, alert: t("study_genres.errors.cannot_cancel"), status: :see_other
+    end
+
+    genre.cancel!
+    redirect_to study_genres_path, notice: t("study_genres.notices.canceled", name: genre.display_name), status: :see_other
+  end
+
   def show
     @study_genre = StudyGenre.find_by(id: params[:id])
 
@@ -80,6 +97,7 @@ class StudyGenresController < ApplicationController
   def set_catalog
     @current_genre = current_user&.current_genre
     @can_add_genre = @current_genre&.achieved?
+    @previous_genre = current_user.study_genres.where(canceled_at: nil).where.not(id: @current_genre.id).order(created_at: :desc, id: :desc).first if @current_genre
     @groups = GenreCatalog.new(current_user).groups
   end
 

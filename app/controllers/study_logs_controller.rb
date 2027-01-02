@@ -136,7 +136,7 @@ class StudyLogsController < ApplicationController
   end
 
   def find_or_last_study_genre
-    current_user.study_genres.find_by(id: params.dig(:study_log, :study_genre_id)) || current_user.study_genres.last
+    current_user.study_genres.find_by(id: params.dig(:study_log, :study_genre_id)) || current_user.current_genre
   end
 
   def render_json_errors(record, custom_messages = nil)
