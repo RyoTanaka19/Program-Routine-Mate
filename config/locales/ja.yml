@@ -124,7 +124,7 @@ ja:
       people: '今週%{count}人が学習中'
       posts: '投稿を見る（%{count}件）'
       login: 'ログインして決める'
-      choose: 'これに決める'
+      choose: '選択'
       choose_label: '%{name}に決める'
       change: '変更'
       change_label: '%{name}に変える'
@@ -266,7 +266,7 @@ ja:
   calendar:
     title: '学習カレンダー'
     month: '%{year}年%{month}月'
-    days_count: '%{count}日記録しました'
+    days_count: '全ジャンルで%{count}日記録しました'
     weekdays: ['月', '火', '水', '木', '金', '土', '日']
     today: '本日'
     previous: '前の月'

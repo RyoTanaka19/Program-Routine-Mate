@@ -36,7 +36,7 @@
         <% if i == 1 %>
           <div class="text-center">
             <h2 class="text-lg sm:text-xl font-bold text-gray-800"><%= t('calendar.month', year: @calendar.month.year, month: @calendar.month.month) %></h2>
-            <p class="text-sm text-gray-600"><%= t('calendar.days_count', count: @calendar.days_count) %></p>
+            <% if @calendar.days_count.positive? %><p class="text-sm text-gray-600"><%= t('calendar.days_count', count: @calendar.days_count) %></p><% end %>
           </div>
         <% end %>
         <% if month %>
@@ -67,7 +67,10 @@
                       <span><%= date.day %></span><span aria-hidden="true">✓</span>
                     <% end %>
                   <% elsif date == today %>
-                    <span class="<%= cell %> border-2 border-dashed border-green-600 text-green-700 font-bold"><span><%= date.day %></span><span class="text-xs"><%= t('calendar.today') %></span></span>
+                    <%= link_to @genre ? new_study_log_path : new_study_genre_path, id: "calendar_today", data: { turbo_frame: "_top" }, "aria-label": t(@genre ? 'calendar.write_today' : 'calendar.choose_genre'),
+                          class: "#{cell} border-2 border-dashed border-green-600 text-green-700 font-bold hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" do %>
+                      <span><%= date.day %></span><span class="text-xs"><%= t('calendar.today') %></span>
+                    <% end %>
                   <% else %>
                     <span class="<%= cell %> <%= date > today ? 'text-gray-400' : 'bg-gray-50 text-gray-600' %>"><%= date.day %></span>
                   <% end %>
