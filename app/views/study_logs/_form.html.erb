@@ -67,8 +67,15 @@
       <p class="text-gray-800"><%= l(@study_log.date || Time.zone.today, format: :reading) %></p>
     </div>
 
-    <%= f.submit new_record ? t('helpers.submit.study_log.create') : t('helpers.submit.study_log.update'),
-          class: "w-full py-3 bg-green-700 hover:bg-green-800 text-white font-bold rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 disabled:opacity-50 disabled:cursor-not-allowed",
-          data: { required_fields_target: "submit" } %>
+    <%# 編集では、左に「キャンセル」を並べる。書きかけなら、移る前に確かめる（unsaved-changes） %>
+    <% button = "w-full py-3 font-bold rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+    <div class="flex gap-3">
+      <% unless new_record %>
+        <%= link_to t('study_logs.form.cancel'), study_log_path(@study_log), class: "#{button} border border-gray-400 bg-white text-gray-700 hover:bg-gray-100" %>
+      <% end %>
+      <%= f.submit new_record ? t('helpers.submit.study_log.create') : t('helpers.submit.study_log.update'),
+            class: "#{button} bg-green-700 hover:bg-green-800 text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+            data: { required_fields_target: "submit" } %>
+    </div>
   <% end %>
 </div>

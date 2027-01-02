@@ -1,98 +1,66 @@
-<div class="min-h-screen bg-yellow-50 py-8 px-4 sm:px-6 lg:px-8">
-  <div class="w-full max-w-4xl p-4 sm:p-6 mx-auto bg-white border border-gray-300 rounded-md shadow-md">
-    <!-- 投稿者のプロフィール画像 -->
-    <div class="flex flex-col sm:flex-row sm:items-center mb-6 space-y-4 sm:space-y-0 sm:space-x-4">
-      <%= link_to user_path(@study_log.user), class: "flex items-center" do %>
-        <%= image_tag(user_icon(@study_log.user), class: "w-16 h-16 rounded-full object-cover") %>
-        <p class="text-lg font-semibold text-gray-700 sm:ml-4"><%= @study_log.user&.name || t('study_log.user_info_none') %></p>
+<% title @study_log.content %>
+<% own = current_user == @study_log.user %>
+<% small_button = "inline-flex items-center justify-center h-11 px-4 text-sm font-bold rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-offset-2" %>
+<div class="px-4 py-10">
+  <article class="w-full max-w-3xl mx-auto bg-white rounded-xl shadow p-5 sm:p-8">
+    <% if own %>
+      <div class="flex justify-end gap-2 mb-4">
+        <%= link_to t('study_log.buttons.edit'), edit_study_log_path(@study_log), class: "#{small_button} border-green-700 text-green-700 hover:bg-green-50 focus:ring-green-600" %>
+        <%= link_to t('study_log.buttons.delete'), study_log_path(@study_log), data: { turbo_method: :delete, turbo_confirm: t('study_log.confirmations.delete') },
+              class: "#{small_button} border-red-600 text-red-600 hover:bg-red-50 focus:ring-red-600" %>
+      </div>
+    <% end %>
+
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 break-words"><%= @study_log.content %></h1>
+
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <%= link_to user_path(@study_log.user), class: "inline-flex items-center min-w-0 text-green-700 font-bold hover:underline" do %>
+        <%= image_tag user_icon(@study_log.user), alt: "", class: "w-10 h-10 rounded-full object-cover" %>
+        <span class="ml-2 truncate"><%= @study_log.user.name %></span>
+      <% end %>
+      <p id="study-log-date" class="text-sm text-gray-600"><%= l @study_log.date, format: "%Y年%-m月%-d日" %>・<%= @study_log.study_genre.display_name %></p>
+    </div>
+
+    <% if @study_log.image? %>
+      <%= image_tag @study_log.image_url, alt: t('study_log.labels.study_image'), class: "block max-w-full h-auto mx-auto mt-6 rounded-lg border border-gray-200" %>
+    <% end %>
+
+    <section class="mt-8">
+      <h2 class="text-lg font-bold text-green-700"><%= t('study_log.labels.learned_things') %></h2>
+      <p class="mt-2 text-gray-800 leading-relaxed break-words whitespace-pre-wrap"><%= @study_log.text %></p>
+    </section>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-4">
+      <div id="likes" class="flex items-center space-x-1 text-gray-700">
+        <%= render "study_likes/like_button", study_log: @study_log %>
+        <%= render "study_likes/like_count", study_log: @study_log %>
+      </div>
+      <% if own %>
+        <% tweet_text = "#{@study_log.user.name} #{t('study_log.tweet_text')}: #{@study_log.content}" %>
+        <%= link_to "https://twitter.com/share?#{{ url: study_log_url(@study_log), text: tweet_text }.to_query}", target: "_blank", rel: "noopener",
+              class: "#{small_button} border-gray-400 text-gray-700 hover:bg-gray-100 focus:ring-gray-500" do %>
+          <i class="fa-brands fa-x-twitter mr-2" aria-hidden="true"></i><%= t('study_log.buttons.share') %>
+        <% end %>
       <% end %>
     </div>
 
-    <!-- 学習ジャンル -->
-    <p class="mb-6">
-      <strong><%= t('study_log.labels.study_genre') %>:</strong>
-      <%= @study_log.study_genre ? @study_log.study_genre.display_name : t('study_log.genre_not_selected') %>
-    </p>
+    <%= render "question_link", study_log: @study_log if own %>
+  </article>
 
-    <!-- 学習内容 -->
-    <div class="mb-6">
-      <p class="text-lg font-semibold text-gray-800"><%= t('study_log.labels.study_content') %>:</p>
-      <p class="border border-gray-300 rounded-md p-4 bg-gray-50 shadow-sm break-words whitespace-pre-wrap"><%= @study_log.content %></p>
+  <section id="comments" class="scroll-mt-32 md:scroll-mt-28 w-full max-w-3xl mx-auto mt-6 bg-white rounded-xl shadow p-5 sm:p-8">
+    <h2 class="text-lg font-bold text-green-700"><%= t('study_log.labels.comment_list') %></h2>
+    <div id="study_comments-list" class="mt-4 space-y-4">
+      <%# コメントが1件もないときだけ出る %>
+      <p class="hidden only:block text-gray-600"><%= t('study_comments.empty') %></p>
+      <%= render @study_comments %>
     </div>
 
-    <!-- 画像 -->
-    <div class="mb-6">
-      <p class="text-lg font-semibold"><%= t('study_log.labels.study_image') %>:</p>
-      <div class="border border-gray-300 rounded-md p-2 sm:p-4 shadow-sm">
-        <% if @study_log.image? %>
-          <%= image_tag @study_log.image_url, alt: t('study_log.labels.study_image'), class: "block max-w-full h-auto mx-auto rounded-md" %>
-        <% else %>
-          <%= image_tag "default_study_logs_image.png", alt: "", class: "w-full h-auto rounded-md object-cover", style: "max-height: 250px;" %>
-        <% end %>
-      </div>
+    <div class="mt-6 border-t border-gray-200 pt-6">
+      <% if user_signed_in? %>
+        <%= render "study_comments/form", study_comment: @study_comment, study_log: @study_log %>
+      <% else %>
+        <p class="text-gray-700"><%= t('study_log.login_prompt.comment_post') %><%= link_to t('study_log.login_prompt.login_link_text'), new_user_session_path, class: "text-green-700 font-bold underline" %>。</p>
+      <% end %>
     </div>
-
-    <!-- 学習内容から学んだこと -->
-    <div class="mb-6">
-      <p class="text-lg font-semibold"><%= t('study_log.labels.learned_things') %>:</p>
-      <p class="border border-gray-300 rounded-md p-4 bg-gray-50 shadow-sm break-words whitespace-pre-wrap"><%= @study_log.text %></p>
-    </div>
-
-    <!-- 編集・削除・シェアボタン (ユーザー本人のみ) -->
-    <% if user_signed_in? && @study_log.user == current_user %>
-      <div class="mt-6 flex flex-col space-y-3">
-        <!-- 編集ボタン -->
-        <%= link_to edit_study_log_path(@study_log), class: "inline-flex items-center justify-center px-6 py-2 bg-green-500 text-white font-semibold rounded-md hover:bg-green-600" do %>
-          <i class="fas fa-pencil-alt w-4 h-4 mr-2"></i> <%= t('study_log.buttons.edit') %>
-        <% end %>
-
-        <!-- 削除ボタン -->
-        <%= link_to study_log_path(@study_log), data: { turbo_method: :delete, turbo_confirm: t('study_log.confirmations.delete') }, class: "inline-flex items-center justify-center px-6 py-2 bg-red-500 text-white font-semibold rounded-md hover:bg-red-600" do %>
-          <i class="fas fa-trash w-4 h-4 mr-2"></i> <%= t('study_log.buttons.delete') %>
-        <% end %>
-    
-        <!-- シェアボタン -->
-        <div class="w-full flex justify-center text-gray-600">
-          <% tweet_text = "#{@study_log.user&.name || t('study_log.default_user')} #{t('study_log.tweet_text')}: #{@study_log.content}" %>
-          <% twitter_share_url = "https://twitter.com/share?url=#{CGI.escape(study_log_url(@study_log))}&text=#{CGI.escape(tweet_text)}" %>
-          
-          <%= link_to twitter_share_url, target: '_blank', title: t('study_log.buttons.share_twitter'), class: "block" do %>
-            <i class="fa-brands fa-square-x-twitter fa-2xl"></i>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
-
-    <!-- コメントフォーム -->
-    <div class="mt-6">
-      <%= render 'study_comments/form', study_comment: @study_comment, study_log: @study_log %>
-    </div>
-
-    <!-- いいねボタン -->
-    <%= render 'study_likes/like_button', study_log: @study_log %>
-
-    <% unless user_signed_in? %>
-      <div class="mt-6 bg-green-100 border-l-4 border-green-400 p-4 rounded-md text-center shadow-sm">
-        <p class="text-green-800 text-base sm:text-lg font-semibold">
-          <%= t('study_log.login_prompt.comment_post') %>
-          <%= link_to t('study_log.login_prompt.login_link_text'), new_user_session_path, class: "underline text-blue-600 hover:text-blue-800" %>。
-        </p>
-        <p class="text-sm text-gray-700 mt-1">
-          <%= t('study_log.login_prompt.comment_post_desc') %>
-        </p>
-      </div>
-    <% end %>
-
-    <!-- コメント一覧 -->
-    <div class="mt-6">
-      <h2 class="text-xl sm:text-2xl font-semibold text-center mb-4"><%= t('study_log.labels.comment_list') %></h2>
-      <div class="border border-gray-300 rounded-md shadow-sm p-4 bg-white overflow-x-auto">
-        <table class="w-full border-collapse text-sm sm:text-base">
-          <tbody id="study_comments-list">
-            <%= render @study_comments %>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  </section>
 </div>

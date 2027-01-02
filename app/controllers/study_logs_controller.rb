@@ -55,7 +55,7 @@ class StudyLogsController < ApplicationController
 
     respond_to do |format|
       if @study_log.update(study_log_params)
-        format.html { redirect_to study_logs_path, notice: t("study_logs.notices.updated") }
+        format.html { redirect_to @study_log, notice: t("study_logs.notices.updated") }
         format.json { render json: { success: true } }
       else
         format.html do
@@ -77,7 +77,8 @@ class StudyLogsController < ApplicationController
     @study_logs = @q.result(distinct: true)
                     .includes(:user, :study_genre, :study_liked_users)
                     .order(created_at: :desc)
-                    .page(params[:page])
+                    .page(params[:page]).per(12) # 2・3・4列のどれでも、最後の段までそろう数
+    @comment_counts = StudyComment.where(study_log_id: @study_logs.map(&:id)).group(:study_log_id).count
     @searched = build_search_params.values.any?(&:present?)
     @current_genre = current_user&.current_genre
     @review_log = current_user&.study_log_to_review
@@ -100,7 +101,7 @@ class StudyLogsController < ApplicationController
   def show
     @study_log = StudyLog.find(params[:id])
     @study_comment = StudyComment.new
-    @study_comments = @study_log.study_comments.includes(:user).order(created_at: :desc)
+    @study_comments = @study_log.study_comments.includes(:user).order(:created_at, :id)
     prepare_meta_tags(@study_log)
   end
 

@@ -1,18 +1,31 @@
-<%# 投稿一覧に並べる、1件分の記録 %>
-<article class="w-full max-w-[18rem] sm:w-64 flex flex-col border rounded-lg shadow bg-white overflow-hidden hover:shadow-md transition-shadow">
-  <%= link_to study_log_path(study_log), class: "block flex-1 hover:bg-gray-50", data: { action: "click->loading#show" } do %>
-    <%= image_tag study_log.image? ? study_log.image_url : "default_study_logs_image.png", alt: "", loading: "lazy", class: "w-full h-36 object-cover" %>
-    <div class="p-3 space-y-2">
+<%# 投稿一覧に並べる、1件分の記録（スマホは絵を左に置いた横長、広い画面は絵を上に置いた縦長） %>
+<% genre_name = study_log.study_genre.display_name %>
+<article class="w-full sm:w-64 flex flex-col border rounded-lg shadow bg-white overflow-hidden hover:shadow-md transition-shadow">
+  <%= link_to study_log_path(study_log), class: "flex sm:block flex-1 hover:bg-gray-50", data: { action: "click->loading#show" } do %>
+    <% if study_log.image? %>
+      <%= image_tag study_log.image_url, alt: "", loading: "lazy", class: "flex-shrink-0 w-24 h-24 sm:w-full sm:h-36 object-cover" %>
+    <% else %>
+      <%# 画像がないときは、学んだジャンルの絵（絵のないジャンルは名前） %>
+      <% genre_image = GenreBadge.image(genre_name) %>
+      <div class="flex-shrink-0 w-24 h-24 sm:w-full sm:h-36 flex items-center justify-center bg-green-50" data-genre-image>
+        <%= genre_image ? image_tag(genre_image, alt: "", loading: "lazy", class: "w-16 h-16 sm:w-24 sm:h-24") : tag.span(genre_name, class: "px-2 text-sm sm:text-xl font-bold text-green-700 text-center break-words") %>
+      </div>
+    <% end %>
+    <div class="flex-1 min-w-0 p-3 space-y-1 sm:space-y-2">
       <h2 class="text-base font-bold text-gray-800 line-clamp-2 break-words"><%= study_log.content %></h2>
-      <p class="text-sm text-gray-600"><%= study_log.study_genre&.display_name || "未設定" %></p>
-      <p class="text-sm text-gray-600"><%= l study_log.date, format: :long %></p>
+      <p class="text-sm text-gray-600"><span class="inline-block"><%= genre_name %></span>・<span class="inline-block"><%= l study_log.date, format: "%Y年%-m月%-d日" %></span></p>
     </div>
   <% end %>
 
-  <div class="flex items-center justify-between gap-2 px-3 pb-3 text-sm">
-    <div class="flex items-center space-x-1 text-gray-700">
-      <%= render "study_likes/like_button", study_log: study_log %>
-      <%= render "study_likes/like_count", study_log: study_log %>
+  <div class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+    <div class="flex items-center space-x-4 text-gray-700">
+      <div class="flex items-center space-x-1">
+        <%= render "study_likes/like_button", study_log: study_log %>
+        <%= render "study_likes/like_count", study_log: study_log %>
+      </div>
+      <%= link_to study_log_path(study_log, anchor: "comments"), class: "flex items-center space-x-1 hover:text-green-700", "aria-label": t("study_logs.comment_count", count: comment_count), data: { comment_count: comment_count } do %>
+        <i class="far fa-comment text-xl text-gray-500" aria-hidden="true"></i><span><%= comment_count %></span>
+      <% end %>
     </div>
     <%= link_to user_path(study_log.user), class: "flex items-center min-w-0 space-x-1 text-green-700 hover:underline" do %>
       <%= image_tag user_icon(study_log.user), alt: "", class: "w-6 h-6 rounded-full object-cover border border-gray-300" %>

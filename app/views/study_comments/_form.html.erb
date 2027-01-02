@@ -1,34 +1,13 @@
-<% if user_signed_in? %>
-  <%= turbo_frame_tag "study_comment_#{study_comment.id}" do %>
-    <!-- コメントフォーム全体をTurbo Frameで囲むことで、部分的な更新が可能に -->
-    <div class="row mb-3" id="study_comments-form">
-      <div class="col-lg-8 offset-lg-2">
-        
-        <%= form_with model: study_comment, 
-                      url: (study_comment.new_record? ? study_log_study_comments_path(study_log) : study_comment_path(study_comment)), 
-                      method: (study_comment.new_record? ? :post : :patch) do |form| %>
-
-          <!-- バリデーションエラーがあれば共通部品から表示 -->
-          <%= render 'shared/error_messages', object: form.object %>
-
-          <!-- コメントの入力ラベル -->
-          <%= form.label :text, t('study_comments.text_label') %>
-
-          <!-- コメント本文の入力フィールド -->
-          <%= form.text_area :text, 
-                class: "w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500",
-                autofocus: study_comment.new_record? %>
-
-          <!-- 対象の学習記録IDを隠しフィールドで送信（サーバー側でも紐付けに使用） -->
-          <%= form.hidden_field :study_log_id, value: study_comment.study_log_id %>
-
-          <br>
-
-          <!-- コメント送信ボタン。新規作成と編集で共通 -->
-          <%= form.submit (study_comment.new_record? ? t('study_comments.submit_new') : t('study_comments.submit_edit')), class: "bg-green-500 text-white hover:bg-green-600 rounded-md px-4 py-2" %>
-
-        <% end %>
-      </div>
+<%# 新しいコメントと、コメントの変更で共通。送ると、この枠の中だけが入れ替わる %>
+<% new_comment = study_comment.new_record? %>
+<% field_id = new_comment ? "new_study_comment_text" : "study_comment_text_#{study_comment.id}" %>
+<%= turbo_frame_tag new_comment ? "new_study_comment" : "study_comment_#{study_comment.id}", class: "block" do %>
+  <%= form_with model: study_comment, url: (new_comment ? study_log_study_comments_path(study_log) : study_comment_path(study_comment)) do |form| %>
+    <%= render "shared/error_messages", object: form.object %>
+    <%= form.label :text, t('study_comments.text_label'), for: field_id, class: "block font-bold text-gray-700" %>
+    <%= form.text_area :text, id: field_id, rows: 3, class: "mt-2 w-full p-3 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-600" %>
+    <div class="mt-2 text-right">
+      <%= form.submit t(new_comment ? 'study_comments.submit_new' : 'study_comments.submit_edit'), class: "h-11 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
     </div>
   <% end %>
 <% end %>

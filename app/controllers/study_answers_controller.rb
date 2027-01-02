@@ -1,6 +1,6 @@
 class StudyAnswersController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_study_challenge_and_log
+  before_action :set_study_challenge_and_log, except: :history
 
   # 前にあった回答の画面。今は、問題の画面でそのまま答える
   def answer
@@ -34,9 +34,10 @@ class StudyAnswersController < ApplicationController
     end
   end
 
-  # 何度か答えたときは、いちばん新しい回答の結果を見せる
+  # 一覧から開いたときは、選んだ回答の結果を見せる。指定がなければ、いちばん新しい回答にする
   def result
-    @study_answer = current_user.study_answers.where(study_challenge: @study_challenge).order(created_at: :desc, id: :desc).first
+    answers = current_user.study_answers.where(study_challenge: @study_challenge).order(created_at: :desc, id: :desc)
+    @study_answer = answers.find_by(id: params[:answer]) || answers.first
     redirect_to study_challenge_path(@study_challenge), alert: t("study_answers.answer_not_found") unless @study_answer
   end
 

@@ -169,30 +169,30 @@ ja:
   study_log:
     labels:
       study_genre: '学習ジャンル'
-      genre_not_selected: '未選択(変更のため)'
       study_content: '学習内容'
       study_image: '学習画像'
-      learned_things: '学習内容から学んだこと'
-      comment_list: 'コメント一覧'
-    user_info_none: 'ユーザー情報なし'
-    default_user: 'ユーザー'
+      learned_things: '学んだこと'
+      comment_list: 'コメント'
     buttons:
       edit: '編集'
       delete: '削除'
-      share_twitter: 'Twitterでシェア'
+      share: 'Xで共有'
+    question:
+      start: 'AIの問題に挑戦する'
+      answer: 'AIの問題に答える'
+      result: 'AIの問題の結果を見る'
     confirmations:
       delete: '本当に削除しますか?'
     tweet_text: 'さんの学習記録を投稿しました'
     login_prompt:
       comment_post: 'コメントを投稿するには、'
       login_link_text: 'ログインしてください'
-      comment_post_desc: 'ログイン後に他のユーザーと交流できます！'
 
   search:
     genre_label: 'ジャンルを選択'
-    genre_include_blank: 'すべて'
+    genre_include_blank: 'すべてのジャンル'
     keyword_label: 'キーワードで検索'
-    keyword_placeholder: '例: Ruby, 勉強会, SQL'
+    keyword_placeholder: '例: 画像の表示、配列'
     submit_button: '🔍 検索'
     result_count: '検索結果: %{count} 件'
     no_results: '検索結果がありません'
@@ -204,7 +204,7 @@ ja:
         study_genre_id: '学習ジャンル'
         content: '学習内容'
         image: '画像'
-        text: '学習内容から学んだこと'
+        text: '学んだこと'
         date: '日付'
 
   helpers:
@@ -219,9 +219,12 @@ ja:
       text: "例：\n・分かったこと：trで行を作る\n・つまずいたこと：thとtdのちがい\n・使ったコード：<td>りんご</td>"
 
   study_logs:
+    title: '投稿一覧'
+    comment_count: 'コメント%{count}件'
     weekly_people: '今週は%{count}人が記録しました'
     form:
       new_title: '本日の学習を記録する'
+      cancel: 'キャンセル'
       edit_title: '学習の記録を編集する'
       other_genre: '今のジャンルは「%{current}」です。このまま投稿すると「{genre}」の記録になります。'
       move_genre: 'このまま更新すると「%{current}」から「{genre}」の記録に変わります。'
@@ -286,6 +289,8 @@ ja:
     back_to_study_logs: '投稿一覧へ'
     result_page:
       title: '採点結果'
+      try_again: 'もう一度解く'
+      try_again_hint: '解説を読んで、|もう一度解いてみましょう。'
       correct_answer: '正解'
       your_answer: 'あなたの回答'
       explanation: '解説'
@@ -295,7 +300,7 @@ ja:
     choose_answer: '回答を選んでください。'
 
     history:
-      title: '過去の回答一覧'
+      title: 'AI問題の回答履歴'
       empty: 'まだ回答がありません。'
       details_link: '結果を見る'
 
@@ -455,6 +460,8 @@ ja:
     completed: '退会が完了しました。ご利用ありがとうございました。'
 
   study_likes:
+    add: 'いいねをする'
+    remove: 'いいねを取り消す'
     created: 'いいねしました！'
     destroyed: 'いいねを取り消しました。'
     already_liked: 'すでにいいねしています。'
@@ -463,10 +470,10 @@ ja:
   study_comments:
     user_name: "%{name}さん"
     deleted_user: "退会したユーザー"
-    posted_at: "投稿日: %{date}"
     edit: "編集"
     delete: "削除"
-    text_label: "コメント"
+    text_label: "コメントを書く"
+    empty: "まだコメントはありません。"
     submit_new: "送信"
     submit_edit: "変更"
     confirm_delete: "本当に削除しますか?"

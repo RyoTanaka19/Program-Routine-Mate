@@ -27,6 +27,11 @@ class StudyChallenge < ApplicationRecord
     end
   end
 
+  # 一覧に出す、コードを除いた問題文
+  def question_summary
+    question_blocks.filter_map { |kind, text| text if kind == :text }.join(" ").squish.presence || question_body.squish
+  end
+
   # { "A" => "選択肢の文", … }
   def choices
     lines = question_text[CHOICE_LINES].to_s.scan(/^([A-D])[.．:：]\s*(.*)$/).to_h
