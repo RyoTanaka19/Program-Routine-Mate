@@ -2,3 +2,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* 下に固定したフッターに、選んだ入力欄やボタンが隠れないようにする */
+html {
+  scroll-padding-bottom: 5rem;
+}

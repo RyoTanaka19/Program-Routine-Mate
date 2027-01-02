@@ -34,4 +34,13 @@ RSpec.describe "案内の画面", type: :request do
     get pwa_manifest_path(format: :json)
     expect(response.parsed_body).to include("name" => "ProgramRoutineMate", "start_url" => "/")
   end
+
+  it "どの画面でも、フッターを画面の下に固定して出す" do
+    [ root_path, study_logs_path, usage_path, new_user_session_path ].each do |path|
+      get path
+      footer = Nokogiri::HTML(response.body).at_css("footer")
+      expect(footer["class"].split).to include("sticky", "bottom-0")
+      expect(footer.css("a").map { |link| link["href"] }).to eq([ terms_path, privacy_path, contact_path ])
+    end
+  end
 end

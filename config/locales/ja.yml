@@ -99,6 +99,7 @@ ja:
     use_guide: '使い方'
 
   footer:
+    label: '規約とお問い合わせ'
     copyright: '© %{year} ProgramRoutineMate. All rights reserved.'
     terms: '利用規約'
     privacy_policy: 'プライバシーポリシー'
