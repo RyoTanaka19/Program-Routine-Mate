@@ -52,6 +52,14 @@ RSpec.describe "案内の画面", type: :request do
     end
   end
 
+  it "使い方では、7つの手順を写真つきで案内し、だれに何が見えるかを伝える" do
+    get usage_path
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("title").text).to eq("使い方 | ProgramRoutineMate")
+    expect(page.css("main ol > li img").map { |image| image["src"][/usage\/(\w+)/, 1] }).to eq(%w[genres record quiz challenge calendar badges posts])
+    expect(page.at_css("#questions").text).to include("AIの問題と回答は、自分だけに見えます。")
+  end
+
   it "タブ・共有・ホーム画面のアイコンを、男の子の絵にそろえる" do
     get root_path
     page = Nokogiri::HTML(response.body)

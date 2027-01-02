@@ -1,14 +1,12 @@
-
-
-![Image](app/assets/images/ogp.png)
+![ProgramRoutineMate](app/assets/images/ogp.png)
 
 ## ▪️ サービス概要
 
-[Program-Routine-Mate]は、プログラミング初学者が仲間と学習を楽しく継続できるサービスです。
-学習記録を投稿すると、他のユーザーからコメントや応援が届き、通知機能で繋がりを感じられます。
-さらに、学習継続日数に応じたランキング機能や、投稿内容をもとにAIが自動生成する練習問題など、
-モチベーションを高める仕組みを多数搭載。
-一歩ずつ習慣化しながら、仲間と一緒にプログラミングスキルを伸ばせます。
+ProgramRoutineMateは、**21日間、1つのジャンルを学び続ける**ための、プログラミング初学者向けの学習記録サービスです。
+学んだことを記録すると、21個のマスが1つずつ埋まり、AIがその記録から練習問題を作ります。
+休んでも、埋まったマスは減りません。
+
+現在は、公開の準備中です。
 
 ## ▪️ このサービスへの思い・作りたい理由
 
@@ -22,121 +20,153 @@ RUNTEQではコミュニティが非常に活発で、MattermostやDiscordを通
 この経験から、「コミュニティの力で学習は加速し、継続しやすくなる」と強く実感しました。
 卒業後も同じような環境で学習を続けたい、さらにRUNTEQ生以外の人ともつながりたいという思いから、このサービスの開発を始めました。
 
-## ▪️ ユーザー層について
+## ▪️ 解決したいこと
 
-- 一人では学習が続かない初学者
-  - 他のユーザーの学習記録を閲覧したり、いいね・コメントで交流することで、学習のモチベーションを高められます。
+| 初学者の悩み | このサービスでの工夫 |
+| --- | --- |
+| 何から学べばよいか分からない | 目的ごとにジャンルをまとめ、「初学者におすすめ」の印を付けた |
+| 手を広げすぎて、続かない | 一度に取り組むジャンルを1つにしぼり、21日分で次に進む |
+| 1日休むと、やめてしまう | 連続した日数ではなく、**記録した日数**を数える。休んでも減らない |
+| 学んだつもりで、身についていない | 自分の記録からAIが問題を作り、数日後に復習の問題も出す |
+| 一人では、やる気が続かない | ほかの人の記録を見て、いいねやコメントを送り合える |
 
-- 着実に習慣化したい初学者
-  - 幅広い分野（例：Ruby、Ruby on Rails、HTML・CSS、JavaScript、SQL、Git、Dockerなど）を一度に学ぶのは挫折の原因になりがちです。
-    本サービスでは、1つの分野を3週間（習慣化の目安）ごとに取り組む仕組みで、無理なく習慣化を支援します。
-- 学習状況を可視化したい初学者
-  - GitHubのContributions Graphのように、学習記録をカレンダー形式で表示し、自分の継続状況を一目で把握できます。
-- 学習を楽しみながら続けたい初学者
-  - 継続日数に応じたバッジ獲得、ランキング機能、学習記録からAIが自動生成する問題など、ゲーム感覚で学習を継続できる仕組みを提供します。
+## ▪️ 機能紹介
 
-## ▪️ サービスの利用イメージ
+| ジャンルを選ぶ | 学んだことを記録する |
+| --- | --- |
+| ![ジャンルを選ぶ画面](app/assets/images/usage/genres.png) | ![記録を書く画面](app/assets/images/usage/record.png) |
+| 23のジャンルから1つを選びます。途中で変えても、それまでの記録は残ります。 | 学習内容・学んだこと・画像を記録します。書いている間にログインが切れても、入力した内容は元に戻ります。 |
 
-- 学習ジャンル設定
-  - 初回投稿前に、自分が取り組むジャンル（例：Ruby、JavaScriptなど）を設定できます。
-  途中でジャンル変更や追加（最大3つまで）も可能です。
+| AIの問題に挑戦する | 21日チャレンジ |
+| --- | --- |
+| ![採点結果の画面](app/assets/images/usage/quiz.png) | ![21日チャレンジの画面](app/assets/images/usage/challenge.png) |
+| 記録をもとに、Claudeが4択の問題と解説を作ります。間違えたら、もう一度解けます。 | 記録した日数だけマスが埋まります。埋まったマスから、その日の記録を見られます。 |
 
-- 学習記録投稿
-  - ジャンルごとに「学習内容」「画像」「学んだこと」を記録できます。
-    1ジャンルにつき21日間継続投稿を目指します。
-    投稿後、AIが学習内容を分析し、自動で練習問題を生成。すぐ挑戦可能です。
+| 学習カレンダー | スタンプとバッジ |
+| --- | --- |
+| ![学習カレンダーの画面](app/assets/images/usage/calendar.png) | ![スタンプとバッジの画面](app/assets/images/usage/badges.png) |
+| 学習した日とジャンルを、月ごとに見られます。 | 日数に応じてスタンプがたまり、21日でジャンルごとのバッジがもらえます。 |
 
-- ユーザー交流
-  - 投稿に「いいね」や「コメント」が可能です。
-  - コメントすると相手に通知も可能です。
-  - 自分の記録はTwitterでシェア可能です。
+| 投稿一覧 | |
+| --- | --- |
+| ![投稿一覧の画面](app/assets/images/usage/posts.png) | ほかの人の記録を、ジャンルやキーワードで探せます。いいねやコメントが届くと、画面を読み直さなくてもベルの数字が増えます。 |
 
-- 学習の可視化
-  - Contributions Graph：投稿日ごとに色がつく。学習時間が長いほど濃く表示します。
-    学習カレンダー：開始時間・終了時間を記録が表示されます。
-    通知機能：設定時間の開始・終了時にアラートが来ます。
+## ▪️ 工夫したところ
 
-- 情報・参考機能
-  - ジャンル詳細ページでWikipediaの概要表示されます。
-    グラフで学習継続状況を確認できます。
-    他ユーザーのジャンル一覧から学習テーマを探せます。
+### 続けやすさを優先して、機能を減らした
+以前は、ランキング、学習時間の記録、Wikipediaの説明、グラフなどもありました。
+「21日間、1つのジャンルを学び続ける」という目的に合うかを1つずつ見直し、必要なものだけを残しました。
 
-- ゲーム要素
-  - 継続日数に応じたバッジ獲得できます。
-  - 毎日投稿でランキング戦に参加（同率順位あり）できます。
-   
+### AIの問題の質と安全
+- 問題・正解・解説を**1回でまとめて**作り、正解と解説が食い違わないようにした
+- 正解の場所がかたよらないよう、選択肢はアプリ側で混ぜる
+- AIに送るのは学習の記録だけで、名前やメールアドレスは送らない
+- 使いすぎを防ぐため、1人1日3回までにした。作れなかったときは、回数を減らさない
 
-## ▪️ ユーザーの獲得・宣伝方法
+### 動かす費用と手間を減らした
+通知のために使っていたRedisとSidekiqをやめ、ActionCableだけで届けるようにしました。
 
-　RUNTEQの学習仲間やTwitterでのshareによるユーザーの獲得します。
+### 直しても壊れないようにした
+RSpecのテストを約300件用意し、変更のたびに、GitHub Actionsでテスト・RuboCop・Brakeman（安全の検査）を動かしています。
 
-## ▪️ サービスの差別化ポイント・推しポイント
+## ▪️ 使用技術
 
-- 21日習慣化サイクル
-  - 習慣化に必要と言われる3週間ごとに新しいジャンルを追加可能です。
-    一度に手を広げすぎず、着実にスキルを積み上げられます。
-- 学習の徹底可視化
-  - 21日チャレンジのマスやカレンダーなどで学習状況を視覚化します。
-  - ユーザーインタビューでも「学習の見える化」が高評価でした。
-- 楽しく続けられるゲーム要素
-  - バッジ獲得、ランキング戦、AI生成の問題挑戦など、学習をエンタメ化。
+| カテゴリ | 技術 |
+| --- | --- |
+| バックエンド | Ruby 3.4 / Ruby on Rails 8.1 |
+| フロントエンド | Hotwire（Turbo・Stimulus）/ Tailwind CSS |
+| データベース | PostgreSQL |
+| AI | Claude API（Claude Sonnet 5.6） |
+| 認証 | Devise / Googleログイン |
+| リアルタイム通信 | ActionCable |
+| 画像の保存 | CarrierWave / Amazon S3 |
+| メール | Resend |
+| テスト・検査 | RSpec / RuboCop / Brakeman |
+| CI | GitHub Actions |
+| 開発環境 | Docker |
 
-- 多彩な通知機能でモチベ維持
-  - 自分だけでなく他ユーザーの学習開始も通知（ブラウザ通知）されます。
-    仲間と一緒に学んでいる感覚を醸成します。
+## ▪️ ER図
 
-## ■ 機能紹介
+```mermaid
+erDiagram
+    users ||--o{ study_genres : "選ぶ"
+    users ||--o{ study_logs : "記録する"
+    study_genres ||--o{ study_logs : "分ける"
+    study_logs ||--o{ study_challenges : "AIの問題"
+    study_challenges ||--o{ study_answers : "回答"
+    users ||--o{ study_answers : "答える"
+    study_logs ||--o{ study_comments : "コメント"
+    users ||--o{ study_comments : "書く"
+    study_logs ||--o{ study_likes : "いいね"
+    users ||--o{ study_likes : "付ける"
+    users ||--o{ notifications : "受け取る"
+    users ||--o{ user_study_badges : "もらう"
+    study_badges ||--o{ user_study_badges : "種類"
+    study_genres ||--o{ user_study_badges : "ジャンル"
 
+    users {
+        string email
+        string name
+        string profile_image
+        integer ai_questions_count
+    }
+    study_genres {
+        bigint user_id FK
+        string name
+        datetime canceled_at
+    }
+    study_logs {
+        bigint user_id FK
+        bigint study_genre_id FK
+        string content
+        text text
+        string image
+        date date
+    }
+    study_challenges {
+        bigint study_log_id FK
+        text user_response
+        text explanation
+        boolean review
+    }
+    study_answers {
+        bigint study_challenge_id FK
+        bigint user_id FK
+        string user_answer
+        string correct_answer
+    }
+    study_comments {
+        bigint study_log_id FK
+        bigint user_id FK
+        text text
+    }
+    study_likes {
+        bigint study_log_id FK
+        bigint user_id FK
+    }
+    notifications {
+        bigint user_id FK
+        string source_type
+        bigint source_id
+        datetime read_at
+    }
+    study_badges {
+        string name
+    }
+    user_study_badges {
+        bigint user_id FK
+        bigint study_badge_id FK
+        bigint study_genre_id FK
+        datetime earned_at
+    }
+```
 
+## ▪️ 画面遷移図
 
-| 会員登録・ログイン                                                                                                                               | 投稿一覧                                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img width="1916" height="991" alt="read_me_login" src="https://github.com/user-attachments/assets/ddc8c805-296b-43ab-b04a-166740d33141" />      | <img width="1920" height="996" alt="study_logs" src="https://github.com/user-attachments/assets/7df5fa53-2539-416d-99f5-e27e6f3584a1" />               |
-| **devise**を用いて、標準的なメールアドレス/パスワード認証を実装しました。さらに、**Google**ログインにも対応し、ユーザーは好みの方法でスムーズにサインイン可能です。 | 投稿された学習記録は、一覧に表示されます。**ransack + オートコンプリート機能を組み合わせたマルチ検索**を搭載しました。学習ジャンルや学習内容で直感的に絞り込みができ、探したい記録を素早く見つけられます。 |
+[Figma](https://www.figma.com/design/l76ZQiTKnKvVSaeN2Gx7GI/Program-Routin-Mate-%E7%94%BB%E9%9D%A2%E9%81%B7%E7%A7%BB%E5%9B%B3?node-id=0-1&p=f&t=WXJwUnWwraNNPRDn-0)（開発を始めたころの設計です）
 
-| ジャンル・記録                                                                                                                                           | カレンダー                                                                                                                                                                                                                                 |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![study_genres_logs](https://github.com/user-attachments/assets/6315d6d6-b5a1-4acc-9ac1-7705fe33d0e7)                                                    | ![usage_study_reminder](https://github.com/user-attachments/assets/91a40330-c7c8-400b-ba62-d44d9ee8dc91)                                         |
-| 学習ジャンルを設定し、21日間分の学習記録の投稿。学習内容を基に、**OPenAPI**を活用した AI自動的にが問題を生成し、すぐに挑戦可能です。 | 学習カレンダーの日付をクリックして、学習開始時間と学習終了時間を設定して、**Actioncable**によるアプリ内でリアルタイム通知で学習予定をお知らせします。 |
-
-| ジャンル詳細                                                                                                 | ジャンル一覧                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![study_genre_detail](https://github.com/user-attachments/assets/4bd5dc20-c49f-4275-aafd-5ed61e88c6be)       | <img width="1920" height="991" alt="user_study_genre" src="https://github.com/user-attachments/assets/0121a634-4a57-4d28-934c-399c4cdd156b" /> |
-| 設定した学習ジャンルについて **Wikipedia REST API**にを使って詳細な説明をアプリ内で閲覧可能できます。また、**Chart.js**を用いて学習記録の投稿数をグラフで確認できるため、モチベーション維持しながら学習を続けられます。| ジャンル一覧では、**Chart.js**によるユーザーが何のジャンルの学習をしているかをグラフで把握可能です。学習したいジャンルに迷った時の参考として活用できます。     |
-
-| バッジ獲得                                                                                                                                | ランキング戦                                                                                                                                |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img width="1920" height="992" alt="study_batge" src="https://github.com/user-attachments/assets/9d65efb1-7711-4930-97e5-acc8d8bc9c00" /> | <img width="1921" height="993" alt="study_rankig" src="https://github.com/user-attachments/assets/cd2bc706-5839-473b-b5c1-7cbdc50208c3" /> |
-| 継続的に学習記録を投稿するとバッジを獲得できます。                                                                                        | 学習継続によるランキング戦で、他のユーザーと競い合いがらモチベーションを高められます。                                                                    |
-
-## 今後の開発について
+## ▪️ 今後の開発について
 GitHubと連携し、このWebアプリからリポジトリを作成できるようにしたり、
 学習記録に応じて個人のGitHubの「草（貢献グラフの緑）」が増えるような機能の実装に挑戦したいと考えています。
 
 また、ユーザーの意見を参考にしながら、開発やUI・UXのブラッシュアップも進めていきたいと思っています。
-  
-## 使用技術
-
-
-| カテゴリ       | 技術                                                                     |
-| -------------- | ------------------------------------------------------------------------ |
-| フロントエンド | Rails 7.2.2 / Tailwind CSS/ Hotwire                                       |
-| バックエンド   | Rails 7.2.2 (Ruby 3.2.3)                                                 |
-| データベース   | PostgresSQL                                                               |
-| 開発環境       | Docker                                                                   |
-| インフラ       | Render / Amazon S3                                                       |
-| 認証           | Devise / Google 認証                                                     |
-| リアルタイム通信 | ActionCable |
-| ライブラリ     | Cal-Heatmap.js / Chart.js / FullCalendar.js / Aos.js                           |
-| API            | OpenAI API / Wikipedia REST API / Google Sheets API / Resend             |
-| VCS            | GitHub                                                                   |
-| CI/CD          | GitHub Actions                                                           |
-| テスト         | RSpec                                                                    |
-
-## 画面遷移図
-
-Figma: https://www.figma.com/design/l76ZQiTKnKvVSaeN2Gx7GI/Program-Routin-Mate-%E7%94%BB%E9%9D%A2%E9%81%B7%E7%A7%BB%E5%9B%B3?node-id=0-1&p=f&t=WXJwUnWwraNNPRDn-0
-
-## ER 図
-
-[![Image from Gyazo](https://i.gyazo.com/3907509997d1a3541fd30f49a6708d44.png)](https://gyazo.com/3907509997d1a3541fd30f49a6708d44)

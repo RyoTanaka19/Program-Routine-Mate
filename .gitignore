@@ -42,3 +42,6 @@
 .env
 /public/uploads
 
+
+# テストの記録（自動で作られる）
+/coverage
