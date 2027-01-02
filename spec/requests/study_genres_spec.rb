@@ -33,6 +33,14 @@ RSpec.describe "StudyGenres", type: :request do
       expect(labels).to match_array(StudyGenre::GENRES.keys)
     end
 
+    it "初学者におすすめのジャンルだけに印を付け、先に並べる" do
+      get study_genres_path
+      cards = Nokogiri::HTML(response.body).css("[data-genre]")
+      marked = cards.select { |item| item.text.include?("初学者におすすめ") }.map { |item| item["data-genre"] }
+      expect(marked).to eq([ "HTML", "CSS", "JavaScript", "Ruby", "PHP", "Python" ])
+      expect(cards.first(6).map { |item| item["data-genre"] }).to eq(marked)
+    end
+
     it "今週学習している人だけを数え、投稿を見に行ける" do
       create(:study_log, user: user, study_genre: study_genre)
       create(:study_log, user: user, study_genre: study_genre)
@@ -60,9 +68,71 @@ RSpec.describe "StudyGenres", type: :request do
       sign_in user
       record(study_genre, 5)
       get study_genres_path
-      expect(card("Ruby").text).to include("今のジャンル")
-      expect(card("Ruby").at_css("form")).to be_nil
+      expect(card("Ruby").text).to include("選択中")
+      expect(card("Ruby").text).not_to include("変更")
       expect(card("SQL").at_css("form")["data-turbo-confirm"]).to include("Rubyは5日目です。SQLに変えると、1日目から始まります。")
+    end
+  end
+
+  describe "選択の取り消し" do
+    before { sign_in user }
+
+    def cancel_form
+      get study_genres_path
+      card("Ruby").at_css("form[action='#{cancel_study_genre_path(study_genre)}']")
+    end
+
+    it "記録がなければ、確認してから選択を取り消す" do
+      expect(cancel_form["data-turbo-confirm"]).to eq("「Ruby」の選択を取り消しますか？")
+      patch cancel_study_genre_path(study_genre)
+      expect(response).to redirect_to(study_genres_path)
+      expect(user.current_genre).to be_nil
+      expect(StudyGenre.exists?(study_genre.id)).to be(false)
+    end
+
+    it "記録とバッジは残し、もう一度選ぶと続きから始まる" do
+      record(study_genre, 3)
+      expect(cancel_form["data-turbo-confirm"]).to include("3日分の記録とバッジは残ります。", "続きから始まります。")
+      expect { patch cancel_study_genre_path(study_genre) }.not_to change { [ user.study_logs.count, user.user_study_badges.count ] }
+      expect(user.current_genre).to be_nil
+
+      [ study_genres_path, study_logs_path, study_badges_path, calendar_path, user_path(user), study_genre_path(study_genre) ].each do |path|
+        get path
+        expect(response).to have_http_status(:ok)
+      end
+      get new_study_log_path
+      expect(response).to redirect_to(new_study_genre_path)
+
+      get study_genres_path
+      expect(card("Ruby").text).to include("これに決める")
+      expect { post study_genres_path, params: { study_genre: { name: "Ruby" } } }.not_to change(StudyGenre, :count)
+      expect(user.current_genre).to eq(study_genre)
+      expect(user.current_genre.continuous_days).to eq(3)
+    end
+
+    it "前に選んだジャンルがあれば、そこへ戻る" do
+      study_genre.update_column(:created_at, 1.day.ago)
+      record(study_genre, 2)
+      change_to("Java")
+      java = user.current_genre
+      get study_genres_path
+      expect(card("Java").at_css("form")["data-turbo-confirm"]).to eq("「Java」の選択を取り消しますか？\n前に選んだ「Ruby」に戻ります。")
+      patch cancel_study_genre_path(java)
+      expect(user.current_genre).to eq(study_genre)
+    end
+
+    it "21日達成したジャンル、選択中でないジャンル、ほかの人のジャンルは取り消せない" do
+      patch cancel_study_genre_path(other_study_genre)
+      expect(other_user.current_genre).to eq(other_study_genre)
+
+      record(study_genre, 21)
+      expect(cancel_form).to be_nil
+      patch cancel_study_genre_path(study_genre)
+      expect(user.current_genre).to eq(study_genre)
+
+      create(:study_genre, user: user, name: "Java")
+      patch cancel_study_genre_path(study_genre)
+      expect(study_genre.reload.canceled_at).to be_nil
     end
   end
 

@@ -59,6 +59,16 @@ class StudyGenre < ApplicationRecord
     study_logs.select(:date).distinct.count
   end
 
+  # 選択を取り消す。記録やバッジがあれば残す
+  def cancel!
+    study_logs.exists? || user_study_badges.exists? ? update_column(:canceled_at, Time.current) : destroy!
+  end
+
+  # 取り消したジャンルを、もう一度選ぶ（日数は続きから）
+  def resume!
+    update_columns(canceled_at: nil, created_at: Time.current)
+  end
+
   # 表示名を取得
   def display_name
     GENRES.key(name) || RETIRED_GENRES.key(name) || name

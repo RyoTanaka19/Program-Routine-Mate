@@ -35,6 +35,7 @@ end
   # root "posts#index"
   root "static_pages#top"
   resources :study_genres, except: [ :destroy ] do
+    patch :cancel, on: :member
     resources :study_logs, only: %i[ index show new create edit update destroy ] do
       collection do
         get :autocomplete

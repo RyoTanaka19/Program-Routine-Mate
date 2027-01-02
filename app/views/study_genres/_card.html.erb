@@ -1,4 +1,7 @@
 <li data-genre="<%= item.label %>" class="flex flex-col p-4 rounded-lg border <%= item.status == :current ? 'border-green-600 bg-green-50' : 'border-gray-200' %>">
+  <% if item.for_beginners? %>
+    <p class="self-start mb-2 px-3 py-1 rounded-full bg-yellow-100 border border-yellow-400 text-xs font-bold text-yellow-900"><span aria-hidden="true">🔰</span> <%= t('study_genres.catalog.for_beginners') %></p>
+  <% end %>
   <h3 class="font-bold text-gray-800"><%= item.label %></h3>
   <p class="mt-1 text-sm text-gray-600"><%= item.description %></p>
   <p class="mt-2 mb-3 text-sm">
@@ -11,6 +14,17 @@
     <% outline = "w-full h-11 rounded-lg font-bold bg-white border border-green-700 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600" %>
     <% if item.status %>
       <p class="h-11 flex items-center justify-center text-sm font-bold text-gray-600"><%= t("study_genres.catalog.status.#{item.status}") %></p>
+      <% if item.status == :current && !@can_add_genre %>
+        <% days = @current_genre.continuous_days %>
+        <% message = [
+             t('study_genres.catalog.cancel.confirm', name: item.label),
+             (t('study_genres.catalog.cancel.keep', days: days) if days.positive?),
+             if @previous_genre then t('study_genres.catalog.cancel.back', name: @previous_genre.display_name)
+             elsif days.positive? then t('study_genres.catalog.cancel.resume') end
+           ].compact.join("\n") %>
+        <%= button_to t('study_genres.catalog.cancel.button'), cancel_study_genre_path(@current_genre), method: :patch, form: { data: { turbo_confirm: message } },
+              class: "w-full h-11 rounded-lg font-bold bg-white border border-gray-400 text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-500", "aria-label": t('study_genres.catalog.cancel.label', name: item.label) %>
+      <% end %>
     <% elsif !user_signed_in? %>
       <%= link_to t('study_genres.catalog.login'), new_user_session_path, class: "#{outline} flex items-center justify-center" %>
     <% elsif @current_genre.nil? || @can_add_genre %>
