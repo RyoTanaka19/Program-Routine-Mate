@@ -117,12 +117,20 @@ RSpec.describe "StudyAnswers", type: :request do
     it "解説では、選択肢の印で分かる正解をくり返さない" do
       post submit_path, params: { study_answer: { user_answer: "B" } }
       get result_path
-      expect(page.at_css("#explanation p").text).to eq("りんごだからです")
+      expect(page.at_css("#explanation li").text).to eq("りんごだからです")
 
       study_challenge.update!(explanation: nil)
       post submit_path, params: { study_answer: { user_answer: "B" } }
       get result_path
-      expect(page.at_css("#explanation p").text).to eq("正解は「A. りんご」です。")
+      expect(page.at_css("#explanation li").text).to eq("正解は「A. りんご」です。")
+    end
+
+    it "解説は1文ずつに分け、1文目を太字にする" do
+      study_challenge.update!(explanation: "altは「代わり。言葉」です。見えないとき（通信が遅い。など）に出ます！\nsrcは場所です")
+      post submit_path, params: { study_answer: { user_answer: "B" } }
+      get result_path
+      expect(page.css("#explanation li").map(&:text)).to eq([ "altは「代わり。言葉」です。", "見えないとき（通信が遅い。など）に出ます！", "srcは場所です" ])
+      expect(page.css("#explanation li.font-bold").size).to eq(1)
     end
 
     it "一覧には、問題文のコードを出さない。前の場所からも開ける" do
