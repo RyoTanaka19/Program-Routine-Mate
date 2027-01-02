@@ -12,11 +12,6 @@ class ProfileImageUploader < CarrierWave::Uploader::Base
   end
 
 
-  def default_url(*args)
-    "/images/fallback/" + [ version_name, "default_study_logs_image.png" ].compact.join("_")
-  end
-
-
   def extension_allowlist
     %w[jpg jpeg png webp]
   end

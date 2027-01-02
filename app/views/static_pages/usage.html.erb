@@ -1,36 +1,47 @@
-<div style="display: flex; flex-direction: column; align-items: center; max-width: 800px; margin: auto; padding: 2rem; font-size: 16px; line-height: 1.7;">
+<% title "使い方" %>
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">使い方</h1>
+  <p class="mt-3 text-center text-gray-700"><%= phrases("1つのジャンルを、|21日分記録することを|目指します。") %></p>
 
-  <h1 style="font-size: 2rem; margin-bottom: 2rem;">使い方</h1>
-
-  <%# --- セクション単位でボックス化して、余白を統一 --- %>
-  <% sections = [
-    ["ログイン", "ヘッダーのログインをクリックするとログイン画面に遷移。新規登録していない場合、新規登録から行ってください。また、Googleでもログインできます。パスワードを忘れた場合、パスワードリセット可能です。", "usage_study_login.png"],
-
-    ["学習ジャンル設定・投稿", "学習記録を投稿する前に「ジャンル設定」をしましょう。設定後、ジャンルに応じた投稿の記録が可能になります。", "usage_study_genre1.gif"],
-    ["", "21日分を記録すると、次のジャンルを選べます。その前に変えると、再び1日目からスタートです。それまでの記録は、元のジャンルに残ります。", "usage_study_genre2.gif"],
-    ["", "「選択中のジャンル」の名前をクリックすると、ジャンルの説明と記録を確認できます。", "usage_study_genre3.gif"],
-    ["", "ジャンルごとに、今週学習している人の数と、投稿を確認できます。", "usage_study_genre4.png"],
-    ["", "投稿一覧ではユーザーの学習記録と、今週記録した人数を確認できます。", "usage_study_log_list.png"],
-
-    ["AIからの挑戦", "学習記録を投稿すると、学習内容と学んだことに基づいてAIが問題を出してくれる機能もあります。3日たつと、投稿一覧で復習の問題にも挑戦できます。", "usage_study_log_ai.png"],
-
-    ["学習カレンダー", "ヘッダーの「カレンダー」では、学習した日に印が付きます。印の付いた日を押すと、その日の投稿を見られます。", "usage_calendar.png"],
-
-    ["詳細・コメント・いいね・Share", "投稿詳細では、投稿時間の確認やコメント・いいね・Twitterシェアが可能です。", "usage_likes_comment_share.png"],
-
-    ["スタンプとバッジ", "「スタンプとバッジ」では、記録した日数に応じてジャンルごとにたまるスタンプと、21日達成でもらえるバッジを確認できます。", "usage_study_badge.png"],
-
-    ["退会", "マイページのいちばん下の「退会」から退会できます。登録した情報と学習記録はすべて削除され、元に戻せません。同じメールアドレスで、もう一度登録できます。", "usage_Withdrawal.png"]
+  <%# 画面の写真は app/assets/images/usage にある（READMEでも同じものを使う） %>
+  <% steps = [
+    [ "ジャンルを選ぶ", "学習するジャンルを1つ選びます。迷ったら「初学者におすすめ」の印が付いたものがおすすめです。", "genres" ],
+    [ "学んだことを記録する", "「投稿」から、学習内容と学んだことを書きます。画像も付けられます。", "record" ],
+    [ "AIの問題に挑戦する", "記録をもとに、AIが4択の問題を作ります。問題は1日3回まで作れます。3日たつと、復習の問題も出ます。", "quiz" ],
+    [ "進み具合を見る", "記録した日数だけ、マスが埋まります。休んでも、埋まったマスは減りません。", "challenge" ],
+    [ "学習した日を振り返る", "「カレンダー」で印の付いた日を押すと、その日の記録を見られます。", "calendar" ],
+    [ "スタンプとバッジを集める", "日数に応じてスタンプがたまり、21日分を記録するとバッジがもらえます。そのあとは、次のジャンルに進めます。", "badges" ],
+    [ "仲間の記録を見る", "「投稿一覧」で、ほかの人の記録を見られます。いいねやコメントをすると、相手に通知が届きます。", "posts" ]
   ] %>
+  <ol class="mt-8 space-y-6">
+    <% steps.each.with_index(1) do |(name, text, image), number| %>
+      <li class="bg-white rounded-xl shadow p-5 sm:p-8">
+        <h2 class="flex items-center gap-3 text-lg sm:text-xl font-bold text-green-700">
+          <span class="flex items-center justify-center flex-shrink-0 w-9 h-9 rounded-full bg-green-700 text-white text-base"><%= number %></span><%= name %>
+        </h2>
+        <p class="mt-3 text-gray-700 leading-relaxed"><%= text %></p>
+        <%= link_to image_path("usage/#{image}.png"), class: "block mt-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-600", "aria-label": "#{name}画面の写真を大きく見る" do %>
+          <%= image_tag "usage/#{image}.png", alt: "", width: 1280, height: 800, loading: "lazy", class: "w-full h-auto rounded-lg border border-gray-200" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
 
-  <% sections.each do |title, text, image| %>
-    <div style="margin-bottom: 3rem; width: 100%;">
-      <% if title.present? %>
-        <h2 style="font-size: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #3b82f6; padding-left: 0.5rem; color: #1e40af;"><%= title %></h2>
+  <% questions = [
+    [ "途中でジャンルを変えられますか？", "変えられます。新しいジャンルは1日目から始まり、それまでの記録は残ります。" ],
+    [ "ほかの人に見えるものは何ですか？", "学習の記録、コメント、いいねは、ほかの人にも見えます。AIの問題と回答は、自分だけに見えます。" ],
+    [ "パスワードを忘れました。", "ログイン画面の「パスワードを忘れた方はこちら」から、新しいパスワードを決められます。" ],
+    [ "退会するには？", "マイページのいちばん下にある「退会」から進めます。登録した情報と記録はすべて消え、元に戻せません。" ]
+  ] %>
+  <section id="questions" class="mt-10">
+    <h2 class="text-xl sm:text-2xl font-bold text-center text-green-700">よくある質問</h2>
+    <dl class="mt-6 bg-white rounded-xl shadow divide-y divide-gray-200">
+      <% questions.each do |question, answer| %>
+        <div class="p-5">
+          <dt class="font-bold text-gray-800"><%= question %></dt>
+          <dd class="mt-2 text-gray-700 leading-relaxed"><%= answer %></dd>
+        </div>
       <% end %>
-      <p style="margin-bottom: 1rem;"><%= text %></p>
-      <%= link_to image_tag(image, style: "width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.05);"), image_path(image) %>
-    </div>
-  <% end %>
-
+    </dl>
+  </section>
 </div>

@@ -30,19 +30,12 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <!-- ✅ AOS（Animate On Scroll） -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-
     <!-- Stylesheets & JavaScript -->
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 
     <%= action_cable_meta_tag %>
     <%= display_meta_tags(default_meta_tags) %>
-
-  <!-- Tailwind CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
   </head>
 
   <body class="flex flex-col min-h-screen bg-yellow-50" data-controller="loading"<%= ' data-signed-in="true"'.html_safe if user_signed_in? %>>
@@ -61,17 +54,6 @@
 
     <!-- フッター -->
     <%= render 'shared/footer' %>
-
-    <!-- ✅ AOS 初期化（Turbo対応） -->
-    <script>
-      document.addEventListener('turbo:load', () => {
-        AOS.init({
-          once: true,       // 一度だけアニメーション
-          duration: 800,    // アニメーションの長さ（ms）
-          delay: 100        // 全体の遅延
-        });
-      });
-    </script>
 
     <!-- ローディングスピナー -->
     <div data-loading-target="spinner" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 hidden">

@@ -10,6 +10,11 @@ class StudyAnswer < ApplicationRecord
     explanation.to_s.sub(/\A正解は「.*」です。\n+/, "")
   end
 
+  # 読みやすいように、理由を1文ずつに分ける（「」や（）の中では分けない）
+  def reason_sentences
+    reason.scan(/(?:「[^」\n]*」|（[^）\n]*）|[^。！？\n])+[。！？]*/).map(&:strip).compact_blank
+  end
+
   def correct?
     user_answer == correct_answer
   end

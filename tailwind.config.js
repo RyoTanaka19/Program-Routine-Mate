@@ -1,12 +1,16 @@
+const colors = require('tailwindcss/colors');
+
 module.exports = {
   content: [
-    './app/views/**/*.html.erb',
+    './app/views/**/*.erb',
     './app/helpers/**/*.rb',
     './app/assets/stylesheets/**/*.css',
     './app/javascript/**/*.js',
   ],
   theme: {
     extend: {
+      // アプリの緑と黄色（濃い緑に白い文字でも読みやすい）
+      colors: { green: colors.emerald, yellow: colors.amber },
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0', transform: 'translateY(10px)' },
