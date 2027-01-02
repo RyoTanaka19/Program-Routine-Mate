@@ -71,7 +71,6 @@ ja:
     logout_confirm: 'ログアウトしますか？'
     my_page: 'マイページ'
     study_badges: '学習バッジ'
-    companions: '今週学習した人'
     login: 'ログイン'
     sign_up: '新規登録'
     use_guide: '使い方'
@@ -126,7 +125,7 @@ ja:
       login: 'ログインして決める'
       choose: 'これに決める'
       choose_label: '%{name}に決める'
-      change: 'これに変える'
+      change: '変更'
       change_label: '%{name}に変える'
       confirm: '%{from}は%{days}日目です。%{to}に変えると、1日目から始まります。変えますか？'
       status:
@@ -210,6 +209,7 @@ ja:
       text: "例：\n・分かったこと：trで行を作る\n・つまずいたこと：thとtdのちがい\n・使ったコード：<td>りんご</td>"
 
   study_logs:
+    weekly_people: '今週は%{count}人が記録しました'
     form:
       new_title: '本日の学習を記録する'
       edit_title: '学習の記録を編集する'
@@ -483,19 +483,3 @@ ja:
     updated: 'コメントを編集しました'
     not_found_study_log: '投稿が見つかりません'
     not_found_study_comment: 'コメントが見つかりません'
-
-  companions:
-    title: '今週学習した人'
-    lead: '月曜日から本日までに、学習を記録した人です。'
-    open_posts: '名前を押すと、その人の投稿を見られます。'
-    see_posts: '投稿一覧を見る'
-    count: '今週は%{count}人が記録しました'
-    only_me: 'あなたが、今週の最初の1人です！'
-    only_one: '今週の最初の1人が、記録を始めました'
-    nobody: '今週の最初の1人になりましょう'
-    me: 'あなた'
-    name: '%{name}さん'
-    join: '本日の記録を書くと、あなたもここに並びます。'
-    write_today: '本日の記録を書く'
-    choose_genre: 'ジャンルを決める'
-

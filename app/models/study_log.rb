@@ -20,6 +20,9 @@ class StudyLog < ApplicationRecord
   # 学習した日が新しい順
   scope :newest, -> { includes(:study_genre).order(date: :desc, id: :desc) }
 
+  # 今週（月曜日から本日まで）の記録
+  scope :this_week, -> { where(date: Time.zone.today.beginning_of_week..Time.zone.today) }
+
   # バッジ付与をStudyBadgeServiceに委譲
   after_create :assign_badges
 

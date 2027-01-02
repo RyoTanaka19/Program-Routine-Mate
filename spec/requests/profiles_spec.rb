@@ -179,6 +179,6 @@ RSpec.describe "マイページでの編集", type: :request do
     expect(page.at_css("#profile_profile_image img")["src"]).to include("default_user_icon")
     button = page.at_css("button[aria-controls='user-menu']")
     expect(button.text.strip).to eq("メニュー")
-    expect(page.css("#user-menu a").map(&:text)).to eq([ "マイページ", "学習バッジ", "今週学習した人", "ログアウト" ])
+    expect(page.css("#user-menu a").map(&:text)).to eq([ "マイページ", "学習バッジ", "ログアウト" ])
   end
 end

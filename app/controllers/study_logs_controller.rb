@@ -81,6 +81,7 @@ class StudyLogsController < ApplicationController
     @searched = build_search_params.values.any?(&:present?)
     @current_genre = current_user&.current_genre
     @review_log = current_user&.study_log_to_review
+    @weekly_people = StudyLog.this_week.distinct.count(:user_id) unless @searched
   end
 
   def autocomplete

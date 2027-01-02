@@ -9,12 +9,6 @@ class UsersController < ApplicationController
     redirect_to(root_path, alert: t("users.not_found"))
   end
 
-  # 今週学習した人
-  def companions
-    @companions = WeeklyCompanions.new(page: params[:page])
-    @recorded_today = current_user.study_logs.exists?(date: Time.zone.today)
-  end
-
   # 退会の確認画面
   def confirm_withdrawal
   end

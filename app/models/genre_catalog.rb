@@ -63,8 +63,7 @@ class GenreCatalog
 
   # 今週（月曜日から）記録した人数。やめた人は含めない
   def people
-    today = Time.zone.today
-    @people ||= logs.where(date: today.beginning_of_week..today).distinct.count(:user_id)
+    @people ||= logs.this_week.distinct.count(:user_id)
   end
 
   def posts
