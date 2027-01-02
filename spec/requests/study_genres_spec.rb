@@ -214,7 +214,7 @@ RSpec.describe "StudyGenres", type: :request do
       change_to("Git")
 
       patch study_log_path(study_log), params: { study_log: { content: "書き直した" } }
-      expect(response).to redirect_to(study_logs_path)
+      expect(response).to redirect_to(study_log_path(study_log))
       expect(study_log.reload).to have_attributes(content: "書き直した", study_genre: study_genre)
     end
 

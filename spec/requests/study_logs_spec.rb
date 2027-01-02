@@ -126,6 +126,16 @@ RSpec.describe "StudyLogs", type: :request do
       patch study_log_path(study_log), params: params(date: Time.zone.today, content: "直した内容")
       expect(study_log.reload).to have_attributes(date: 3.days.ago.to_date, content: "直した内容")
     end
+
+    it "編集画面のキャンセルと、保存したあとは、詳細画面に戻る。新しい投稿にはキャンセルを出さない" do
+      get edit_study_log_path(study_log)
+      expect(Nokogiri::HTML(response.body).at_css("#study-log-form a[href='#{study_log_path(study_log)}']").text).to eq("キャンセル")
+      patch study_log_path(study_log), params: params(content: "直した内容")
+      expect(response).to redirect_to(study_log_path(study_log))
+
+      get new_study_log_path
+      expect(Nokogiri::HTML(response.body).at_css("#study-log-form").text).not_to include("キャンセル")
+    end
   end
 
   describe "GET /index" do
@@ -344,7 +354,7 @@ RSpec.describe "StudyLogs", type: :request do
     it "文字数の上限を超えると保存せず、欄のすぐ下で知らせて、入力した内容を残す" do
       expect { post study_logs_path, params: params(content: "あ" * 101, text: "い" * 2001) }.not_to change(StudyLog, :count)
       errors = page.css("main form p[role=alert]").map(&:text).reject(&:empty?)
-      expect(errors).to contain_exactly(start_with("学習内容は100文字以内"), start_with("学習内容から学んだことは2000文字以内"))
+      expect(errors).to contain_exactly(start_with("学習内容は100文字以内"), start_with("学んだことは2000文字以内"))
       expect(page.at_css("main input[name='study_log[content]']")["value"]).to eq("あ" * 101)
 
       # 改行は、画面と同じように1文字と数える

@@ -55,7 +55,7 @@ class StudyLogsController < ApplicationController
 
     respond_to do |format|
       if @study_log.update(study_log_params)
-        format.html { redirect_to study_logs_path, notice: t("study_logs.notices.updated") }
+        format.html { redirect_to @study_log, notice: t("study_logs.notices.updated") }
         format.json { render json: { success: true } }
       else
         format.html do

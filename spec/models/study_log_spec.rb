@@ -19,7 +19,7 @@ RSpec.describe StudyLog, type: :model do
     it 'textがなければ無効' do
       log = build(:study_log, text: nil, user: user, study_genre: study_genre)
       log.validate
-      expect(log.errors.full_messages).to include("学習内容から学んだことを入力してください")
+      expect(log.errors.full_messages).to include("学んだことを入力してください")
     end
 
     it 'dateがなければ無効' do

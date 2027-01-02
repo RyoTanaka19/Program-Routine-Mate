@@ -204,7 +204,7 @@ ja:
         study_genre_id: '学習ジャンル'
         content: '学習内容'
         image: '画像'
-        text: '学習内容から学んだこと'
+        text: '学んだこと'
         date: '日付'
 
   helpers:
@@ -224,6 +224,7 @@ ja:
     weekly_people: '今週は%{count}人が記録しました'
     form:
       new_title: '本日の学習を記録する'
+      cancel: 'キャンセル'
       edit_title: '学習の記録を編集する'
       other_genre: '今のジャンルは「%{current}」です。このまま投稿すると「{genre}」の記録になります。'
       move_genre: 'このまま更新すると「%{current}」から「{genre}」の記録に変わります。'
