@@ -132,7 +132,7 @@ class StudyLogsController < ApplicationController
   # バッジをもらったときは、その場で知らせる
   def created_message
     days = @study_log.earned_badge_days
-    [ t("study_logs.notices.created"), (t("study_logs.notices.earned_badge", days: days) if days) ].compact.join("\n")
+    [ t("study_logs.notices.created"), (t("study_logs.notices.earned_badge", days: days, kind: t(days == StudyBadgeService::GOAL ? "study_badges.badge" : "study_badges.stamp")) if days) ].compact.join("\n")
   end
 
   def find_or_last_study_genre

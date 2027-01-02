@@ -42,24 +42,24 @@ RSpec.describe "StudyChallenges", type: :request do
       expect(QuestionMaker).not_to have_received(:call)
     end
 
-    it "1日5回まで。記録を消しても回数は戻らず、次の日にはまた作れる" do
-      5.times do
+    it "1日3回まで。記録を消しても回数は戻らず、次の日にはまた作れる" do
+      3.times do
         log = create(:study_log, user: user, study_genre: study_genre)
         make_question(log)
         log.destroy
       end
-      expect(QuestionMaker).to have_received(:call).exactly(5).times
+      expect(QuestionMaker).to have_received(:call).exactly(3).times
 
       make_question
       expect(response).to redirect_to(study_logs_path)
-      expect(flash[:alert]).to include("1日5回まで")
-      expect(QuestionMaker).to have_received(:call).exactly(5).times
+      expect(flash[:alert]).to include("1日3回まで")
+      expect(QuestionMaker).to have_received(:call).exactly(3).times
 
       get new_study_log_study_challenge_path(new_log)
       expect(response.body).to include("また明日挑戦してください")
       expect(response.body).not_to include("はい、挑戦する")
 
-      travel_to(1.day.from_now) { expect(user.reload.ai_questions_left).to eq(5) }
+      travel_to(1.day.from_now) { expect(user.reload.ai_questions_left).to eq(3) }
     end
 
     it "作れなかったときは、回数に入れない" do
@@ -68,7 +68,7 @@ RSpec.describe "StudyChallenges", type: :request do
       expect(response).to redirect_to(study_logs_path)
       follow_redirect!
       expect(response.body).to include("問題の生成に失敗しました。")
-      expect(user.reload.ai_questions_left).to eq(5)
+      expect(user.reload.ai_questions_left).to eq(3)
     end
   end
 
@@ -102,7 +102,7 @@ RSpec.describe "StudyChallenges", type: :request do
       review = log.study_challenges.reviews.sole
       expect(response).to redirect_to(study_challenge_path(review))
       expect(QuestionMaker).to have_received(:call).with(log)
-      expect(user.reload.ai_questions_left).to eq(4)
+      expect(user.reload.ai_questions_left).to eq(2)
 
       # 答えるまでは続きから。もう一度押しても、作り直さない
       expect(review_card["data-review"]).to eq(log.id.to_s)
@@ -126,14 +126,14 @@ RSpec.describe "StudyChallenges", type: :request do
 
     it "その日のAIの回数を使い切っていたら、すすめない" do
       log_from(3)
-      5.times { user.count_ai_question! }
+      3.times { user.count_ai_question! }
       expect(review_card).to be_nil
     end
   end
 
   it "問題に挑戦しないときは「本日はここまで」で終えられる" do
     get new_study_log_study_challenge_path(study_log)
-    expect(response.body).to include("本日はここまで", "本日は、あと5回挑戦できます")
+    expect(response.body).to include("本日はここまで", "本日は、あと3回挑戦できます")
   end
 
   describe "GET /study_challenges/:id" do

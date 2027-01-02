@@ -92,7 +92,7 @@ RSpec.describe "StudyGenres", type: :request do
 
     it "記録とバッジは残し、もう一度選ぶと続きから始まる" do
       record(study_genre, 3)
-      expect(cancel_form["data-turbo-confirm"]).to include("3日分の記録とバッジは残ります。", "続きから始まります。")
+      expect(cancel_form["data-turbo-confirm"]).to include("3日分の記録とスタンプは残ります。", "続きから始まります。")
       expect { patch cancel_study_genre_path(study_genre) }.not_to change { [ user.study_logs.count, user.user_study_badges.count ] }
       expect(user.current_genre).to be_nil
 

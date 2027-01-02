@@ -12,7 +12,6 @@ module Myapp
     config.load_defaults 7.2
 
     config.time_zone = "Tokyo" #  日本時間の設定
-    config.active_job.queue_adapter = :sidekiq
     config.active_record.default_timezone = :local
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do

@@ -25,7 +25,6 @@ class StudyChallengesController < ApplicationController
   def show
     @study_challenge = current_user.study_challenges.find(params[:id])
     @study_log = @study_challenge.study_log
-    @question_only = @study_challenge.question_text
   end
 
   private

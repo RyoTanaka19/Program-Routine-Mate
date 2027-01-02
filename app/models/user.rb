@@ -83,7 +83,7 @@ end
   attr_accessor :terms_agreed
   validates :terms_agreed, acceptance: { message: "に同意してください" }, on: :create
 
-  AI_QUESTIONS_PER_DAY = 5
+  AI_QUESTIONS_PER_DAY = 3 # 記録の問題と復習で2回。1回分の余裕を持たせる
 
   # 今日、あと何問をAIに作ってもらえるか
   def ai_questions_left

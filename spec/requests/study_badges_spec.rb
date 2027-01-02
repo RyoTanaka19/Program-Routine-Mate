@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe "学習バッジ", type: :request do
+RSpec.describe "スタンプとバッジ", type: :request do
   let(:user) { create(:user) }
 
   before { sign_in user }
@@ -31,8 +31,8 @@ RSpec.describe "学習バッジ", type: :request do
     get study_badges_path
     expect(badges).to eq(1 => true, 3 => true, 7 => false, 14 => false, 21 => false)
     expect(page.at_css("[data-badge='7']").text).to include("あと3日")
-    expect(page.title).to eq("学習バッジ | ProgramRoutineMate")
-    expect(page.at_css("#current_badges").text.squish).to include("#{genre.display_name}：4日目", "次のバッジまで、あと3日")
+    expect(page.title).to eq("スタンプとバッジ | ProgramRoutineMate")
+    expect(page.at_css("#current_badges").text.squish).to include("#{genre.display_name}：4日目", "次のスタンプまで、あと3日")
   end
 
   it "前にもらった2日のバッジは、持っている人にだけ見せる" do
@@ -58,7 +58,7 @@ RSpec.describe "学習バッジ", type: :request do
     first = create(:study_genre, user: user, name: "HyperText_Markup_Language", created_at: 2.months.ago)
     21.times { |i| create(:study_log, user: user, study_genre: first, date: 30.days.ago.to_date + i) }
     get study_badges_path
-    expect(page.at_css("#current_badges").text).to include("21日達成！", "すべてのバッジがそろいました")
+    expect(page.at_css("#current_badges").text).to include("21日達成！", "スタンプもバッジもそろいました")
     expect(page.at_css("#current_badges a[href='#{new_study_genre_path}']").text).to include("次のジャンルを決める")
 
     second = create(:study_genre, user: user, name: "Ruby")
@@ -68,7 +68,7 @@ RSpec.describe "学習バッジ", type: :request do
     past = page.at_css("[data-past-genre='#{first.id}']")
     expect(past.text).to include("HTML")
     expect(past.css("[data-earned='true']").size).to eq(5)
-    expect(user.notifications.newest.first.message).to eq("Rubyの「はじめの一歩」バッジを獲得しました！")
+    expect(user.notifications.newest.first.message).to eq("Rubyの「はじめの一歩」スタンプを獲得しました！")
   end
 
   it "21日達成のバッジは、ジャンルの絵で見せ、絵のない前のジャンルは名前を出す" do

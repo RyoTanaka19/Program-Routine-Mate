@@ -15,7 +15,8 @@ module Notifiable
     return unless recipient
 
     saved = create_notification!(user: recipient)
-    NotificationJob.perform_later(saved.id)
+    # 画面を開いている人に、届いたことだけを知らせる（中身は画面が取りに来る）
+    ActionCable.server.broadcast("notification_channel_#{recipient.id}", { id: saved.id })
   rescue StandardError => e
     # 通知がうまくいかなくても、コメントやいいねはそのまま残す
     Rails.logger.error("[Notifiable] 通知のエラー: #{e.class} #{e.message}")

@@ -1,0 +1,10 @@
+<%# 問題文。コードは、文章と分けて灰色の枠に入れる %>
+<div id="question" class="space-y-4 text-base sm:text-lg leading-relaxed text-gray-800">
+  <% study_challenge.question_blocks.each do |kind, text| %>
+    <% if kind == :code %>
+      <pre class="p-4 rounded-lg border border-gray-300 bg-gray-100 text-sm sm:text-base font-mono whitespace-pre-wrap break-words"><code><%= text %></code></pre>
+    <% else %>
+      <p class="whitespace-pre-line break-words"><%= text %></p>
+    <% end %>
+  <% end %>
+</div>

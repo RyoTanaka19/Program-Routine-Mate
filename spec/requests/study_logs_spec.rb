@@ -196,14 +196,14 @@ RSpec.describe "StudyLogs", type: :request do
       expect(card.text).not_to include("本日の記録を書く")
     end
 
-    it "次のバッジまでの日数を出し、バッジの画面へ進める" do
+    it "次のスタンプ（21日はバッジ）までの日数を出し、その画面へ進める" do
       { 0 => 1, 1 => 2, 3 => 4, 6 => 1, 7 => 7, 14 => 7, 20 => 1 }.each do |days, left|
         genre.study_logs.destroy_all
         genre.user_study_badges.destroy_all
         record(*1..days)
         get study_logs_path
         link = Nokogiri::HTML(response.body).at_css("#challenge #next_badge")
-        expect(link.text.strip).to eq("次のバッジまで、あと#{left}日")
+        expect(link.text.strip).to eq("次の#{days < 14 ? "スタンプ" : "バッジ"}まで、あと#{left}日")
         expect(link["href"]).to eq(study_badges_path)
       end
     end
@@ -320,11 +320,11 @@ RSpec.describe "StudyLogs", type: :request do
       Rack::Test::UploadedFile.new(path, type, original_filename: name)
     end
 
-    it "見出しと、だれでも見られること、本日の日付を見せる" do
+    it "見出しと、本日の日付を見せる" do
       travel_to(Time.zone.local(2027, 1, 1, 12)) { get new_study_log_path }
       expect(page.title).to eq("本日の学習を記録する | ProgramRoutineMate")
       expect(page.at_css("h1").text).to eq("本日の学習を記録する")
-      expect(page.at_css("main").text).to include("投稿は、だれでも見られます。", "2027年1月1日（金）")
+      expect(page.at_css("main").text).to include("2027年1月1日（金）")
       expect(page.css("main [required]").map { |field| field["name"] }).to eq([ "study_log[content]", "study_log[text]" ])
       expect(page.at_css("main input[type=file]")["accept"]).to eq("image/jpeg,image/png,image/gif")
 
@@ -365,7 +365,7 @@ RSpec.describe "StudyLogs", type: :request do
     it "バッジをもらった投稿のときだけ、その場で知らせる" do
       2.times { |i| create(:study_log, user: user, study_genre: study_genre, date: (i + 1).days.ago.to_date) }
       post study_logs_path, params: params
-      expect(flash[:notice]).to eq("学習記録が作成されました！\n3日のバッジを獲得しました！")
+      expect(flash[:notice]).to eq("学習記録が作成されました！\n3日のスタンプを獲得しました！")
       post study_logs_path, params: params
       expect(flash[:notice]).to eq("学習記録が作成されました！")
     end

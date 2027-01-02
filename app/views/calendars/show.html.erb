@@ -1,9 +1,10 @@
+<% title t('calendar.title') %>
 <% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
 <% today = Time.zone.today %>
 <% goal = StudyGenre::REQUIRED_DAYS %>
 <% recorded_today = current_user.study_logs.exists?(date: today) %>
 <% button = "inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
-<div class="w-full max-w-2xl bg-white rounded-xl shadow p-5 sm:p-8">
+<div class="w-full max-w-3xl bg-white rounded-xl shadow p-4 sm:p-8">
   <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('calendar.title') %></h1>
 
   <section id="calendar_progress" class="mt-5 text-center">
@@ -49,38 +50,57 @@
       <% end %>
     </div>
 
-    <table class="w-full mt-4 table-fixed">
-      <thead>
-        <tr><% t('calendar.weekdays').each do |day| %><th scope="col" class="pb-2 text-sm font-bold text-gray-600"><%= day %></th><% end %></tr>
-      </thead>
-      <tbody>
-        <% @calendar.weeks.each do |week| %>
-          <tr>
-            <% week.each do |date| %>
-              <td class="p-0.5 sm:p-1">
-                <% if date %>
-                  <% cell = "flex flex-col items-center justify-center h-12 sm:h-14 rounded-lg text-sm" %>
-                  <% if @calendar.recorded?(date) %>
-                    <% chosen = date == @calendar.selected %>
-                    <%= link_to calendar_path(day: date.iso8601), data: { date: date.iso8601 }, "aria-label": t('calendar.see_day', date: l(date, format: :long)), "aria-current": ("date" if chosen),
-                          class: "#{cell} bg-green-600 text-white font-bold hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 #{'ring-2 ring-offset-2 ring-green-800' if chosen}" do %>
-                      <span><%= date.day %></span><span aria-hidden="true">✓</span>
-                    <% end %>
-                  <% elsif date == today %>
-                    <%= link_to @genre ? new_study_log_path : new_study_genre_path, id: "calendar_today", data: { turbo_frame: "_top" }, "aria-label": t(@genre ? 'calendar.write_today' : 'calendar.choose_genre'),
-                          class: "#{cell} border-2 border-dashed border-green-600 text-green-700 font-bold hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" do %>
-                      <span><%= date.day %></span><span class="text-xs"><%= t('calendar.today') %></span>
-                    <% end %>
-                  <% else %>
-                    <span class="<%= cell %> <%= date > today ? 'text-gray-400' : 'bg-gray-50 text-gray-600' %>"><%= date.day %></span>
-                  <% end %>
-                <% end %>
-              </td>
+    <% weekend = { 6 => "text-blue-700", 0 => "text-red-600" } # 土曜は青、日曜は赤 %>
+    <div class="mt-4 rounded-lg border border-gray-300 overflow-hidden">
+      <table class="w-full table-fixed border-collapse">
+        <thead>
+          <tr class="bg-green-50">
+            <% t('calendar.weekdays').each_with_index do |day, i| %>
+              <th scope="col" class="py-2 text-sm font-bold border-gray-300 <%= 'border-l' if i.positive? %> <%= weekend.fetch((i + 1) % 7, 'text-gray-700') %>"><%= day %></th>
             <% end %>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% @calendar.weeks.each do |week| %>
+            <tr>
+              <% week.each_with_index do |date, i| %>
+                <td class="p-0 border-t border-gray-300 <%= 'border-l' if i.positive? %> <%= 'bg-gray-100' unless date %>">
+                  <% if date %>
+                    <% cell = "flex flex-col h-16 sm:h-20 p-1 sm:p-2 text-sm" %>
+                    <% link = "#{cell} focus:outline-none focus:ring-2 focus:ring-inset focus:ring-green-700" %>
+                    <% number = capture do %>
+                      <% if date == today %>
+                        <span class="flex items-center justify-center w-6 h-6 rounded-full bg-green-700 text-white font-bold"><%= date.day %></span>
+                      <% else %>
+                        <span class="flex items-center justify-center w-6 h-6 <%= weekend.fetch(date.wday, 'text-gray-700') %>"><%= date.day %></span>
+                      <% end %>
+                    <% end %>
+                    <% if @calendar.recorded?(date) %>
+                      <% chosen = date == @calendar.selected %>
+                      <% names = @calendar.genre_names(date) %>
+                      <%= link_to calendar_path(day: date.iso8601), data: { date: date.iso8601 }, "aria-label": t('calendar.see_day', date: l(date, format: :long)), "aria-current": ("date" if chosen),
+                            class: "#{link} #{chosen ? 'bg-green-100' : 'hover:bg-green-50'}" do %>
+                        <%= number %>
+                        <%# スマホでは幅がせまいので、✓だけを出す %>
+                        <span class="mt-auto px-1 py-1 rounded bg-green-700 text-white text-xs font-bold text-center truncate">✓<span class="hidden sm:inline"> <%= names.first %><%= " +#{names.size - 1}" if names.size > 1 %></span></span>
+                      <% end %>
+                    <% elsif date == today %>
+                      <%= link_to @genre ? new_study_log_path : new_study_genre_path, id: "calendar_today", data: { turbo_frame: "_top" }, "aria-label": t(@genre ? 'calendar.write_today' : 'calendar.choose_genre'),
+                            class: "#{link} bg-yellow-50 hover:bg-green-50" do %>
+                        <%= number %>
+                        <span class="mt-auto py-1 rounded border border-dashed border-green-700 text-green-700 text-xs font-bold text-center"><%= t('calendar.today') %></span>
+                      <% end %>
+                    <% else %>
+                      <div class="<%= cell %>"><%= number %></div>
+                    <% end %>
+                  <% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
 
     <% if @calendar.selected_logs.any? %>
       <section id="calendar_day" class="mt-6">

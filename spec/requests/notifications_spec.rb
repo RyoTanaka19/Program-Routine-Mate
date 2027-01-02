@@ -114,7 +114,7 @@ RSpec.describe "通知", type: :request do
       UserStudyBadge.where(user: owner).delete_all
       earned = owner.user_study_badges.create!(study_badge: badge, earned_at: Time.current)
       get notifications_path
-      expect(page.text).to include("「初めての記録」バッジを獲得しました！")
+      expect(page.text).to include("「初めての記録」スタンプを獲得しました！")
       patch notification_path(earned.notification)
       expect(response).to redirect_to(study_badges_path)
     end
@@ -177,7 +177,7 @@ RSpec.describe "通知", type: :request do
   end
 
   it "すぐに届ける仕組みが止まっていても、コメントと通知は残る" do
-    allow(NotificationJob).to receive(:perform_later).and_raise("Redisにつながらない")
+    allow(ActionCable.server).to receive(:broadcast).and_raise("つながらない")
     expect { comment }.to change(StudyComment, :count).by(1).and change(Notification, :count).by(1)
   end
 end

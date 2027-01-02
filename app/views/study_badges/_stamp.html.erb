@@ -1,0 +1,10 @@
+<%# 1〜14日のスタンプ（はんこの形。まだのものは、灰色の点線にする） %>
+<% color = earned ? "text-red-700" : "text-gray-500" %>
+<svg class="w-24 h-24 mx-auto <%= color %>" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true" data-stamp>
+  <g <%= 'transform="rotate(-10 50 50)"'.html_safe if earned %>>
+    <circle cx="50" cy="50" r="46" stroke-width="<%= earned ? 4 : 2 %>" <%= 'stroke-dasharray="5 5"'.html_safe unless earned %>></circle>
+    <% if earned %><circle cx="50" cy="50" r="39" stroke-width="1.5"></circle><% end %>
+    <text x="50" y="<%= earned ? 56 : 62 %>" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800"><tspan font-size="32"><%= days %></tspan><tspan font-size="13" dx="2">日</tspan></text>
+    <% if earned %><text x="50" y="74" text-anchor="middle" fill="currentColor" stroke="none" font-size="12" font-weight="700"><%= t('study_badges.stamped') %></text><% end %>
+  </g>
+</svg>

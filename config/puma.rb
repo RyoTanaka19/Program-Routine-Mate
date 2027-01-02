@@ -27,6 +27,9 @@ threads threads_count, threads_count
 port ENV.fetch("PORT", 3000)
 
 # Allow puma to be restarted by `bin/rails restart` command.
+# 通知をアプリの中だけで届けているため（config/cable.yml）、1つのプロセスで動かす
+workers 0
+
 plugin :tmp_restart
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.

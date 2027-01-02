@@ -1,5 +1,3 @@
-require "sidekiq/web"
-
 Rails.application.routes.draw do
   devise_for :users, controllers: {
     omniauth_callbacks: "users/omniauth_callbacks",
@@ -53,7 +51,6 @@ end
     get "form", to: redirect("/contact") # 前のお問い合わせの場所
     get "usage", to: "static_pages#usage"
 
-    mount Sidekiq::Web => "/sidekiq"
     mount ActionCable.server => "/cable"
 
     resources :notifications, only: [ :index, :update ] do
