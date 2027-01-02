@@ -227,7 +227,7 @@ RSpec.describe "StudyGenres", type: :request do
     it "まだ記録がなければ、本人にだけ書くボタンを出す" do
       get study_genre_path(study_genre)
       expect(response.body).to include("まだ記録がありません。")
-      expect(response.body).not_to include("今日の記録を書く")
+      expect(response.body).not_to include("本日の記録を書く")
       sign_in user
       get study_genre_path(study_genre)
       expect(Nokogiri::HTML(response.body).at_css("#genre_progress a[href='#{new_study_log_path}']")).to be_present

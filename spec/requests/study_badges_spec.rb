@@ -19,10 +19,10 @@ RSpec.describe "学習バッジ", type: :request do
     expect(page.at_css("main a[href='#{new_study_genre_path}'], section a[href='#{new_study_genre_path}']").text).to include("ジャンルを決める")
   end
 
-  it "0個でジャンルがあるときは、今日の記録へ案内する" do
+  it "0個でジャンルがあるときは、本日の記録へ案内する" do
     create(:study_genre, user: user)
     get study_badges_path
-    expect(page.at_css("section a[href='#{new_study_log_path}']").text).to include("今日の記録を書く")
+    expect(page.at_css("section a[href='#{new_study_log_path}']").text).to include("本日の記録を書く")
   end
 
   it "もらったバッジと、次のバッジまでの日数を見せる" do
@@ -42,7 +42,7 @@ RSpec.describe "学習バッジ", type: :request do
     expect(badges.keys).to eq([ 1, 2, 3, 7, 14, 21 ])
   end
 
-  it "今日の記録がまだなら、書くボタンをいつも出す" do
+  it "本日の記録がまだなら、書くボタンをいつも出す" do
     genre = create(:study_genre, user: user)
     create(:study_log, user: user, study_genre: genre, date: Time.zone.yesterday)
     get study_badges_path
@@ -51,7 +51,7 @@ RSpec.describe "学習バッジ", type: :request do
     create(:study_log, user: user, study_genre: genre, date: Time.zone.today)
     get study_badges_path
     expect(page.at_css("#current_badges a")).to be_nil
-    expect(page.at_css("#current_badges").text).to include("今日の記録ができました")
+    expect(page.at_css("#current_badges").text).to include("本日の記録ができました")
   end
 
   it "21日達成したら次のジャンルへ案内し、次のジャンルでは1日目からもらえる。前のバッジも残る" do

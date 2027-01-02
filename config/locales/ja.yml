@@ -43,7 +43,7 @@ ja:
         fun_with_ai:
           title: 'AIなどで楽しく続けたい初学者の人へ'
           text: '学習記録からAIが最適な問題を出題。バッジを集めながら、楽しく続けられます!'
-    start_today: '今日の学習をはじめよう'
+    start_today: '本日の学習をはじめよう'
     menu:
       study_logs:
         label: '学習投稿記録一覧'
@@ -112,7 +112,7 @@ ja:
       current: '今のジャンル'
       can_add: '次のジャンルを選べます。'
       change_note: '変えると1日目から始まります。それまでの記録は残ります。'
-      write_today: '今日の記録を書く'
+      write_today: '本日の記録を書く'
       size: '%{count}個'
       people: '今週%{count}人が学習中'
       posts: '投稿を見る（%{count}件）'
@@ -204,7 +204,7 @@ ja:
 
   study_logs:
     form:
-      new_title: '今日の学習を記録する'
+      new_title: '本日の学習を記録する'
       edit_title: '学習の記録を編集する'
       public_note: '投稿は、だれでも見られます。'
       other_genre: '今のジャンルは「%{current}」です。このまま投稿すると「{genre}」の記録になります。'
@@ -251,7 +251,7 @@ ja:
     month: '%{year}年%{month}月'
     days_count: '%{count}日記録しました'
     weekdays: ['月', '火', '水', '木', '金', '土', '日']
-    today: '今日'
+    today: '本日'
     previous: '前の月'
     next: '次の月'
     see_day: '%{date}の投稿を見る'
@@ -261,8 +261,8 @@ ja:
     choose_genre: 'ジャンルを決める'
     next_genre: '次のジャンルを決める'
     first_day: '最初の1日を記録しましょう。'
-    done_today: '今日の記録ができました。また明日も書きましょう。'
-    write_today: '今日の記録を書く'
+    done_today: '本日の記録ができました。また明日も書きましょう。'
+    write_today: '本日の記録を書く'
 
   study_answers:
     result_page:
@@ -342,11 +342,11 @@ ja:
     next_record_short: '次の記録でもらえます'
     completed: 'おめでとうございます！すべてのバッジがそろいました。'
     day: '%{days}日目'
-    done_today: '今日の記録ができました。また明日も書きましょう。'
+    done_today: '本日の記録ができました。また明日も書きましょう。'
     next_genre: '次のジャンルを決める'
     past: 'これまでのジャンル'
     earned: '獲得'
-    write_today: '今日の記録を書く'
+    write_today: '本日の記録を書く'
     choose_genre: 'ジャンルを決める'
 
   password_reset:
@@ -429,7 +429,7 @@ ja:
       send_password_mail: 'パスワード設定'
       posts: '%{name}さんの投稿'
       no_posts: 'まだ投稿がありません。'
-      write_today: '今日の記録を書く'
+      write_today: '本日の記録を書く'
       choose_genre: 'ジャンルを決める'
       day: '%{goal}日中、%{days}日目'
       not_started: 'これから始めます'
@@ -478,7 +478,7 @@ ja:
 
   companions:
     title: '今週学習した人'
-    lead: '月曜日から今日までに、学習を記録した人です。'
+    lead: '月曜日から本日までに、学習を記録した人です。'
     open_posts: '名前を押すと、その人の投稿を見られます。'
     see_posts: '投稿一覧を見る'
     count: '今週は%{count}人が記録しました'
@@ -487,7 +487,7 @@ ja:
     nobody: '今週の最初の1人になりましょう'
     me: 'あなた'
     name: '%{name}さん'
-    join: '今日の記録を書くと、あなたもここに並びます。'
-    write_today: '今日の記録を書く'
+    join: '本日の記録を書くと、あなたもここに並びます。'
+    write_today: '本日の記録を書く'
     choose_genre: 'ジャンルを決める'
 

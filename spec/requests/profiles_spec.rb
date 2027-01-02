@@ -133,7 +133,7 @@ RSpec.describe "マイページでの編集", type: :request do
 
     create(:study_genre, user: user)
     get user_path(user)
-    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("今日の記録を書く")
+    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("本日の記録を書く")
   end
 
   it "投稿は、学習した日の新しい順に10件ずつ、日付とジャンルを添えて出す" do

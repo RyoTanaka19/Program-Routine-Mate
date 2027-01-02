@@ -58,7 +58,7 @@ RSpec.describe "今週学習した人", type: :request do
 
     create(:study_genre, user: me)
     get companions_users_path
-    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("今日の記録を書く")
+    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("本日の記録を書く")
   end
 
   it "人が増えても、データベースへの問い合わせは増えない" do
@@ -86,13 +86,13 @@ RSpec.describe "今週学習した人", type: :request do
     page = Nokogiri::HTML(response.body)
     expect(page.title).to eq("今週学習した人 | ProgramRoutineMate")
     expect(page.at_css("h1").text).to eq("今週学習した人")
-    expect(page.at_css("main").text).to include("月曜日から今日までに、学習を記録した人です。")
+    expect(page.at_css("main").text).to include("月曜日から本日までに、学習を記録した人です。")
   end
 
-  it "今週書いた人にも、今日まだなら書くボタンを出す" do
+  it "今週書いた人にも、本日まだなら書くボタンを出す" do
     record(me, Date.new(2027, 1, 4))
     get companions_users_path
-    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("今日の記録を書く")
+    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("本日の記録を書く")
     expect(page.at_css("main").text).to include("名前を押すと、その人の投稿を見られます。")
     expect(page.at_css("main").text).not_to include("あなたもここに並びます")
 
