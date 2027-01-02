@@ -1,0 +1,9 @@
+<%# 自分の記録から、AIの問題へ進むボタン。まだ・途中・回答済みで、行き先を変える %>
+<% challenge = study_log.study_challenges.where(review: false).last %>
+<% label, path = if challenge.nil? then [ :start, new_study_log_study_challenge_path(study_log) ]
+                 elsif challenge.study_answers.exists? then [ :result, result_study_log_study_challenge_study_answers_path(study_log, challenge) ]
+                 else [ :answer, study_challenge_path(challenge) ]
+                 end %>
+<div id="question-link" class="mt-6 text-center">
+  <%= link_to t("study_log.question.#{label}"), path, class: "inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+</div>

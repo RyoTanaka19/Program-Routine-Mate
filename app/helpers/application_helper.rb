@@ -19,6 +19,7 @@ module ApplicationHelper
     when "study_genres" then :genre
     when "notifications" then :notifications
     when "study_badges" then :menu
+    when "study_answers" then :menu if action_name == "history"
     when "users" then :menu if @user == current_user
     when "static_pages" then :guide if action_name == "usage"
     end

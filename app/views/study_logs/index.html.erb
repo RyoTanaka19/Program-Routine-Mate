@@ -1,17 +1,18 @@
-<div class="px-4 py-8">
+<% title t('study_logs.title') %>
+<div class="px-4 py-6 sm:py-8">
   <% if user_signed_in? %>
-    <div class="mb-12"><%= render "challenge", genre: @current_genre %></div>
-    <% if @review_log %><div class="mb-12"><%= render "review", study_log: @review_log %></div><% end %>
+    <div class="mb-6 sm:mb-12"><%= render "challenge", genre: @current_genre %></div>
+    <% if @review_log %><div class="mb-6 sm:mb-12"><%= render "review", study_log: @review_log %></div><% end %>
   <% end %>
 
-  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700">投稿一覧</h1>
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('study_logs.title') %></h1>
   <%# 0人や1人のときは、さみしく見えるので出さない %>
-  <% if @weekly_people.to_i > 1 %><p id="weekly_people" class="mt-3 text-center text-gray-700"><%= t('study_logs.weekly_people', count: @weekly_people) %></p><% end %>
+  <% if @weekly_people.to_i > 1 %><p id="weekly_people" class="mt-1 sm:mt-3 text-center text-gray-700"><%= t('study_logs.weekly_people', count: @weekly_people) %></p><% end %>
 
   <%= render "search_form" %>
 
   <div class="flex flex-wrap gap-4 justify-center">
-    <%= render partial: "card", collection: @study_logs, as: :study_log %>
+    <% @study_logs.each do |study_log| %><%= render "card", study_log: study_log, comment_count: @comment_counts.fetch(study_log.id, 0) %><% end %>
   </div>
 
   <% if @study_logs.total_count.zero? && !@searched %>

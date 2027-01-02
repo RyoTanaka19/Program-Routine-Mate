@@ -89,6 +89,7 @@ RSpec.describe "StudyAnswers", type: :request do
       expect(page.at_css("#result").text.strip).to eq("不正解")
       expect(choices).to eq([ "✓ 正解 A. りんご", "B. みかん", "✕ あなたの回答 C. ぶどう", "D. もも" ])
       expect(page.at_css("#explanation").text).to include("解説")
+      expect(page.at_css("main a[href='#{answer_path}']").text).to eq("もう一度解く")
       expect(page.text).not_to include("正答率")
     end
 
@@ -98,16 +99,50 @@ RSpec.describe "StudyAnswers", type: :request do
       get result_path
       expect(page.at_css("#result").text.strip).to eq("正解")
       expect(choices.first).to eq("✓ 正解 あなたの回答 A. りんご")
+      expect(page.at_css("main").text).not_to include("もう一度解く")
+    end
+
+    it "一覧から開いたときは、選んだ回答の結果を見せる。ほかの人の回答は開けない" do
+      old = answer(study_challenge, "C", "A", created_at: 1.day.ago)
+      answer(study_challenge, "A", "A")
+      others = create(:study_answer, study_challenge: study_challenge, user: create(:user), user_answer: "B", correct_answer: "A")
+      get study_answers_path
+      get page.at_css("[data-answer='#{old.id}'] a")["href"]
+      expect(page.at_css("#result").text.strip).to eq("不正解")
+
+      get result_study_log_study_challenge_study_answers_path(study_log, study_challenge, answer: others.id)
+      expect(page.at_css("#result").text.strip).to eq("正解")
+    end
+
+    it "解説では、選択肢の印で分かる正解をくり返さない" do
+      post submit_path, params: { study_answer: { user_answer: "B" } }
+      get result_path
+      expect(page.at_css("#explanation p").text).to eq("りんごだからです")
+
+      study_challenge.update!(explanation: nil)
+      post submit_path, params: { study_answer: { user_answer: "B" } }
+      get result_path
+      expect(page.at_css("#explanation p").text).to eq("正解は「A. りんご」です。")
+    end
+
+    it "一覧には、問題文のコードを出さない。前の場所からも開ける" do
+      study_challenge.update!(user_response: "どうなりますか？\n\n<a href=\"/a\">見本</a>\n\nA. 開く\nB. 閉じる\nC. 消える\nD. 止まる\n正解: A")
+      answer(study_challenge, "A", "A")
+      get "/study_logs/#{study_log.id}/study_challenges/#{study_challenge.id}/study_answers/history"
+      expect(response).to redirect_to("/study_answers")
+      follow_redirect!
+      expect(page.at_css("[data-answer]").text).to include("どうなりますか？")
+      expect(page.at_css("[data-answer]").text).not_to include("見本")
     end
 
     it "過去の回答を、自分の分だけ新しい順に並べる" do
-      get history_study_log_study_challenge_study_answers_path(study_log, study_challenge)
+      get study_answers_path
       expect(page.text).to include("まだ回答がありません")
 
       old = answer(study_challenge, "C", "A", created_at: 1.day.ago)
       new = answer(study_challenge, "A", "A")
       create(:study_answer, study_challenge: create(:study_challenge, user_response: "ほかの人の問題\n正解: A"), user: create(:user))
-      get history_study_log_study_challenge_study_answers_path(study_log, study_challenge)
+      get study_answers_path
       cards = page.css("[data-answer]")
       expect(cards.map { |card| card["data-answer"].to_i }).to eq([ new.id, old.id ])
       expect(cards.last.text.squish).to include("不正解", "あなたの回答：C. ぶどう", "正解：A. りんご")

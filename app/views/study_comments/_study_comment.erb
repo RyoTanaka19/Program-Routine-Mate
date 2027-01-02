@@ -1,69 +1,21 @@
-<tr id="study_comment_<%= study_comment.id %>" class="scroll-mt-32 md:scroll-mt-28">
-  <td>
-    <div class="flex items-start space-x-4 my-4">
-      <!-- プロフィール画像 -->
-      <% comment_user = study_comment.user %>
-      <div class="flex-shrink-0">
-        <% if comment_user.present? %>
-          <%= link_to user_path(comment_user) do %>
-            <%= image_tag(
-              user_icon(comment_user),
-              class: "w-12 h-12 rounded-full object-cover"
-            ) %>
-          <% end %>
-        <% else %>
-          <%= image_tag(
-            user_icon(nil),
-            class: "w-12 h-12 rounded-full object-cover"
-          ) %>
-        <% end %>
+<% comment_user = study_comment.user %>
+<% small_link = "inline-flex items-center h-11 px-3 text-sm font-bold hover:underline focus:outline-none focus:ring-2 rounded" %>
+<div id="study_comment_<%= study_comment.id %>" class="scroll-mt-32 md:scroll-mt-28 flex items-start gap-3">
+  <% icon = image_tag(user_icon(comment_user), alt: comment_user&.name.to_s, class: "w-10 h-10 rounded-full object-cover") %>
+  <div class="flex-shrink-0"><%= comment_user ? link_to(icon, user_path(comment_user)) : icon %></div>
+
+  <div class="flex-1 min-w-0 bg-yellow-50 border border-gray-200 rounded-lg p-4">
+    <p class="flex flex-wrap items-baseline gap-x-3">
+      <span class="text-sm font-bold text-gray-700 break-words"><%= comment_user ? t("study_comments.user_name", name: comment_user.name) : t("study_comments.deleted_user") %></span>
+      <span class="text-xs text-gray-600"><%= l study_comment.created_at, format: "%Y/%-m/%-d %H:%M" %></span>
+    </p>
+    <p class="mt-2 text-gray-800 leading-relaxed break-words whitespace-pre-wrap"><%= study_comment.text %></p>
+
+    <% if user_signed_in? && current_user == comment_user %>
+      <div class="mt-1 -mb-2 flex justify-end">
+        <%= link_to t("study_comments.edit"), edit_study_comment_path(study_comment), data: { turbo_stream: true }, id: "button-edit-#{study_comment.id}", class: "#{small_link} text-green-700 focus:ring-green-600" %>
+        <%= link_to t("study_comments.delete"), study_comment_path(study_comment), data: { turbo_method: :delete, turbo_confirm: t("study_comments.confirm_delete") }, id: "button-delete-#{study_comment.id}", class: "#{small_link} text-red-600 focus:ring-red-600" %>
       </div>
-
-      <!-- コメント吹き出し -->
-      <div class="relative bg-yellow-100 border border-gray-200 rounded-lg p-4 shadow-sm w-full max-w-3xl">
-        <!-- 吹き出しの三角形 -->
-        <div class="absolute -left-3 top-5 w-0 h-0 border-t-8 border-b-8 border-r-8 border-transparent border-r-yellow-100"></div>
-
-        <!-- 投稿者名 -->
-        <% if comment_user.present? %>
-          <p class="text-sm font-semibold text-gray-700 mb-1">
-            <%= t("study_comments.user_name", name: comment_user.name) %>
-          </p>
-        <% else %>
-          <p class="text-sm font-semibold text-gray-500 mb-1">
-            <%= t("study_comments.deleted_user") %>
-          </p>
-        <% end %>
-
-        <!-- 投稿日 -->
-        <p class="text-xs text-gray-500 mb-1">
-          <%= t("study_comments.posted_at", date: study_comment.created_at.strftime("%Y年%m月%d日 %H:%M")) %>
-        </p>
-
-        <!-- コメント本文 -->
-        <p class="text-gray-800 text-sm leading-relaxed whitespace-pre-wrap">
-          <%= simple_format(study_comment.text) %>
-        </p>
-
-        <!-- 編集/削除ボタン（右端） -->
-        <% if user_signed_in? && current_user == study_comment.user %>
-          <div class="mt-2 flex justify-end space-x-2">
-            <%= link_to edit_study_comment_path(study_comment),
-                  class: "inline-flex items-center px-3 py-1.5 text-sm bg-green-500 text-white rounded hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-blue-300",
-                  data: { turbo_stream: true },
-                  id: "button-edit-#{study_comment.id}" do %>
-              <i class="fas fa-pencil-alt mr-1"></i> <%= t("study_comments.edit") %>
-            <% end %>
-
-            <%= link_to study_comment_path(study_comment),
-                  class: "inline-flex items-center px-3 py-1.5 text-sm bg-red-500 text-white rounded hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300",
-                  data: { turbo_method: :delete, turbo_confirm: t("study_comments.confirm_delete") },
-                  id: "button-delete-#{study_comment.id}" do %>
-              <i class="fas fa-trash mr-1"></i> <%= t("study_comments.delete") %>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
-    </div>
-  </td>
-</tr>
+    <% end %>
+  </div>
+</div>

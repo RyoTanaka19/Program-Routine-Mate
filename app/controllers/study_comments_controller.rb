@@ -18,7 +18,7 @@ class StudyCommentsController < ApplicationController
       respond_to do |format|
         format.turbo_stream { render :create_error }
         format.html {
-          @study_comments = @study_log.study_comments.includes(:user)
+          @study_comments = @study_log.study_comments.includes(:user).order(:created_at, :id)
           render "study_logs/show", status: :unprocessable_content
         }
       end

@@ -74,7 +74,7 @@ resources :study_logs do
         get :answer
         post :submit_answer
         get :result
-        get :history
+        get :history, to: redirect("/study_answers") # 前の回答一覧の場所
       end
     end
   end
@@ -84,4 +84,5 @@ resources :study_logs do
 end
     resources :study_challenges, only: [ :show ]
     resources :study_badges, only: [ :index ]
+    get "study_answers", to: "study_answers#history"
 end

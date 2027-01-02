@@ -147,10 +147,19 @@ RSpec.describe "StudyLogs", type: :request do
       expect(page.at_css("main a[href='#{new_user_session_path}']")).to be_present
     end
 
+    it "1ページに12件を並べ、コメントの件数から、詳細画面のコメントへ進める" do
+      logs = Array.new(13) { |i| create(:study_log, user: user, study_genre: study_genre, created_at: i.minutes.ago) }
+      2.times { StudyComment.create!(user: create(:user), study_log: logs[1], text: "すごい") }
+      get study_logs_path
+      expect(page.at_css("title").text).to eq("投稿一覧 | ProgramRoutineMate")
+      expect(page.css("main article [data-comment-count]").map { |link| link["data-comment-count"].to_i }).to eq([ 0, 2, *Array.new(10, 0) ])
+      expect(page.css("main article [data-comment-count]")[1]["href"]).to eq(study_log_path(logs[1], anchor: "comments"))
+    end
+
     it "検索の件数は、ページに分かれていても全部の数を出す" do
-      12.times { |i| create(:study_log, user: user, study_genre: study_genre, content: "検索用#{i}") }
+      13.times { |i| create(:study_log, user: user, study_genre: study_genre, content: "検索用#{i}") }
       get study_logs_path, params: { q: { content_cont: "検索用" } }
-      expect(response.body).to include("検索結果: 12 件")
+      expect(response.body).to include("検索結果: 13 件")
 
       get study_logs_path, params: { q: { content_cont: "どこにもない" } }
       expect(response.body).to include("検索結果がありません", "すべての投稿を見る")

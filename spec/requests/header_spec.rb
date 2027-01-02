@@ -13,7 +13,7 @@ RSpec.describe "ヘッダーと画面の名前", type: :request do
   it "今いる画面にだけ、印が付く" do
     {
       usage_path => "使い方", study_logs_path => "投稿一覧", calendar_path => "カレンダー", study_genres_path => "ジャンル",
-      new_study_log_path => "投稿", notifications_path => "通知", study_badges_path => "メニュー", user_path(user) => "メニュー"
+      new_study_log_path => "投稿", notifications_path => "通知", study_badges_path => "メニュー", study_answers_path => "メニュー", user_path(user) => "メニュー"
     }.each do |path, label|
       get path
       marked = page.css("a[aria-current], button[aria-current]").reject { |node| node.ancestors("#user-menu").any? }
