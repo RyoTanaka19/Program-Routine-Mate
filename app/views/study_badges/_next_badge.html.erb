@@ -1,0 +1,2 @@
+<%# 次のバッジまでの日数（学習バッジの画面と、投稿一覧の21日チャレンジで使う） %>
+<% if next_badge.days_left.zero? %><%= t('study_badges.next_record') %><% else %><%= t('study_badges.next_badge') %><%= t('study_badges.days_left', days: next_badge.days_left) %><% end %>

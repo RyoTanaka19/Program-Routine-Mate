@@ -196,9 +196,22 @@ RSpec.describe "StudyLogs", type: :request do
       expect(card.text).not_to include("本日の記録を書く")
     end
 
+    it "次のバッジまでの日数を出し、バッジの画面へ進める" do
+      { 0 => 1, 1 => 2, 3 => 4, 6 => 1, 7 => 7, 14 => 7, 20 => 1 }.each do |days, left|
+        genre.study_logs.destroy_all
+        genre.user_study_badges.destroy_all
+        record(*1..days)
+        get study_logs_path
+        link = Nokogiri::HTML(response.body).at_css("#challenge #next_badge")
+        expect(link.text.strip).to eq("次のバッジまで、あと#{left}日")
+        expect(link["href"]).to eq(study_badges_path)
+      end
+    end
+
     it "21日たまったら、次のジャンルへ案内する" do
       record(*1..22)
       expect(card.text).to include("21日達成")
+      expect(card.at_css("#next_badge")).to be_nil
       expect(card.css("li a").size).to eq(21)
       expect(card.at_css("a[href='#{new_study_genre_path}']")).to be_present
     end

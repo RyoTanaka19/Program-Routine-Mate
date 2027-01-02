@@ -12,10 +12,8 @@
     <p class="mt-2 text-center font-bold text-gray-700">
       <% if next_badge.nil? %>
         <%= t('study_badges.completed') %>
-      <% elsif next_badge.days_left.zero? %>
-        <%= t('study_badges.next_record') %>
       <% else %>
-        <%= t('study_badges.next_badge') %><%= t('study_badges.days_left', days: next_badge.days_left) %>
+        <%= render "study_badges/next_badge", next_badge: next_badge %>
       <% end %>
     </p>
 
