@@ -104,7 +104,7 @@ RSpec.describe "StudyGenres", type: :request do
       expect(response).to redirect_to(new_study_genre_path)
 
       get study_genres_path
-      expect(card("Ruby").text).to include("これに決める")
+      expect(card("Ruby").css("button").map { |button| button.text.strip }).to eq(%w[選択])
       expect { post study_genres_path, params: { study_genre: { name: "Ruby" } } }.not_to change(StudyGenre, :count)
       expect(user.current_genre).to eq(study_genre)
       expect(user.current_genre.continuous_days).to eq(3)
@@ -155,11 +155,11 @@ RSpec.describe "StudyGenres", type: :request do
       sign_in user
       record(study_genre, 20)
       get new_study_genre_path
-      expect(response.body).not_to include("これに決める")
+      expect(Nokogiri::HTML(response.body).css("[data-genre] button").map { |button| button.text.strip }).not_to include("選択")
 
       create(:study_log, user: user, study_genre: study_genre, date: 20.days.ago.to_date)
       get new_study_genre_path
-      expect(response.body).to include("これに決める")
+      expect(Nokogiri::HTML(response.body).css("[data-genre] button").map { |button| button.text.strip }).to include("選択")
     end
   end
 

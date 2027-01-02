@@ -40,7 +40,7 @@ RSpec.describe "学習カレンダー", type: :request do
 
       get calendar_path
       expect(marked).to eq(%w[2027-01-04 2027-01-19])
-      expect(page.text).to include("2027年1月", "2日記録しました")
+      expect(page.text).to include("2027年1月", "全ジャンルで2日記録しました")
       expect(page.at_css("#calendar_progress").text).to include("Ruby", "2日目", "本日の記録を書く")
     end
 
@@ -81,9 +81,30 @@ RSpec.describe "学習カレンダー", type: :request do
       expect(page.text).to include("最初の1日を記録しましょう")
     end
 
+    it "本日のマスから記録を書きに行け、0日の月は日数を出さない" do
+      genre
+      get calendar_path
+      expect(page.at_css("#calendar_today")["href"]).to eq(new_study_log_path)
+      expect(page.text).not_to include("日記録しました")
+
+      log("2027-01-20")
+      get calendar_path
+      expect(page.at_css("#calendar_today")).to be_nil
+    end
+
+    it "日数は、すべてのジャンルを合わせて、同じ日を1回だけ数える" do
+      log("2027-01-04")
+      log("2027-01-05")
+      other = create(:study_genre, user: user, name: "SQL")
+      %w[2027-01-05 2027-01-06].each { |date| create(:study_log, user: user, study_genre: other, date: Date.parse(date)) }
+      get calendar_path
+      expect(page.text).to include("全ジャンルで3日記録しました")
+    end
+
     it "ジャンルを決めていない人には、ジャンルを決める画面を案内する" do
       get calendar_path
       expect(page.at_css("#calendar_progress a")["href"]).to eq(new_study_genre_path)
+      expect(page.at_css("#calendar_today")["href"]).to eq(new_study_genre_path)
     end
 
     it "本日の記録があれば、書くボタンの代わりに、できたことを伝える" do
