@@ -109,7 +109,9 @@ RSpec.describe "マイページでの編集", type: :request do
     allow(Devise).to receive(:mailer_sender).and_return("from@example.com")
     user.update!(provider: "google_oauth2", uid: "1")
     get user_path(user, edit: "email")
-    expect(response.body).to include("パスワード設定")
+    expect(response.body).not_to include("パスワード設定", "Googleで登録した方へ")
+    get user_path(user, edit: "password")
+    expect(response.body).to include("パスワード設定", "Googleで登録した方へ")
 
     post user_password_path, params: { user: { email: user.email } }
     expect(response).to redirect_to(user_path(user))
