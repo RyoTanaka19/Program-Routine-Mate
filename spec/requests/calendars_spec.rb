@@ -41,7 +41,7 @@ RSpec.describe "学習カレンダー", type: :request do
       get calendar_path
       expect(marked).to eq(%w[2027-01-04 2027-01-19])
       expect(page.text).to include("2027年1月", "2日記録しました")
-      expect(page.at_css("#calendar_progress").text).to include("Ruby", "2日目", "今日の記録を書く")
+      expect(page.at_css("#calendar_progress").text).to include("Ruby", "2日目", "本日の記録を書く")
     end
 
     it "印の付いた日を開くと、その日の投稿だけを見られる" do
@@ -86,10 +86,10 @@ RSpec.describe "学習カレンダー", type: :request do
       expect(page.at_css("#calendar_progress a")["href"]).to eq(new_study_genre_path)
     end
 
-    it "今日の記録があれば、書くボタンの代わりに、できたことを伝える" do
+    it "本日の記録があれば、書くボタンの代わりに、できたことを伝える" do
       log("2027-01-20")
       get calendar_path
-      expect(page.at_css("#calendar_progress").text).to include("今日の記録ができました")
+      expect(page.at_css("#calendar_progress").text).to include("本日の記録ができました")
       expect(page.at_css("#calendar_progress a")).to be_nil
     end
 

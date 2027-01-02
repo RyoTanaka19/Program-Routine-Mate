@@ -11,13 +11,18 @@ module ApplicationHelper
     user&.profile_image? ? user.profile_image.url : "default_user_icon.svg"
   end
 
+  # 「|」で区切った文を、言葉の途中で改行しないように出す
+  def phrases(text)
+    safe_join(text.split("|").map { |phrase| tag.span(phrase, class: "inline-block") })
+  end
+
   def default_meta_tags
     {
       site: "ProgramRoutineMate",
-      title: "プログラミング学習を共有するアプリです",
+      title: "21日間、1つのジャンルを学び続ける",
       reverse: true,
       charset: "utf-8",
-      description: "初学者がプログラミング学習を継続し、他の学習者と共有するアプリです。",
+      description: "プログラミングの学習を、毎日少しずつ記録するサービスです。休んでも、進んだ日数は減りません。",
       keywords: "プログラミング, 学習, 継続, 初学者",
       canonical: "https://program-routine-mate.com",
       separator: "|",

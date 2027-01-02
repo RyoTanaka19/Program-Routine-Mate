@@ -109,7 +109,9 @@ RSpec.describe "マイページでの編集", type: :request do
     allow(Devise).to receive(:mailer_sender).and_return("from@example.com")
     user.update!(provider: "google_oauth2", uid: "1")
     get user_path(user, edit: "email")
-    expect(response.body).to include("パスワード設定")
+    expect(response.body).not_to include("パスワード設定", "Googleで登録した方へ")
+    get user_path(user, edit: "password")
+    expect(response.body).to include("パスワード設定", "Googleで登録した方へ")
 
     post user_password_path, params: { user: { email: user.email } }
     expect(response).to redirect_to(user_path(user))
@@ -133,7 +135,7 @@ RSpec.describe "マイページでの編集", type: :request do
 
     create(:study_genre, user: user)
     get user_path(user)
-    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("今日の記録を書く")
+    expect(page.at_css("main a[href='#{new_study_log_path}']").text).to include("本日の記録を書く")
   end
 
   it "投稿は、学習した日の新しい順に10件ずつ、日付とジャンルを添えて出す" do

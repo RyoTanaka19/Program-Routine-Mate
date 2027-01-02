@@ -185,15 +185,15 @@ RSpec.describe "StudyLogs", type: :request do
 
     it "同じ日は1日と数え、休んでも減らず、マスから記録を開ける" do
       record(9, 5, 5)
-      expect(card.text).to include("Ruby", "2日目", "あと19日", "今日の記録はまだです")
+      expect(card.text).to include("Ruby", "2日目", "あと19日", "本日の記録はまだです")
       expect(card.css("li").size).to eq(21)
       expect(card.css("li a").map { |a| a["href"] }).to eq([ *challenger.study_logs.order(:date, :id).uniq(&:date).map { |log| study_log_path(log) }, new_study_log_path ])
     end
 
-    it "今日の記録を書いたら、そのことを伝える" do
+    it "本日の記録を書いたら、そのことを伝える" do
       record(0)
-      expect(card.text).to include("1日目", "あと20日", "今日の記録ができました")
-      expect(card.text).not_to include("今日の記録を書く")
+      expect(card.text).to include("1日目", "あと20日", "本日の記録ができました")
+      expect(card.text).not_to include("本日の記録を書く")
     end
 
     it "21日たまったら、次のジャンルへ案内する" do
@@ -307,10 +307,10 @@ RSpec.describe "StudyLogs", type: :request do
       Rack::Test::UploadedFile.new(path, type, original_filename: name)
     end
 
-    it "見出しと、だれでも見られること、今日の日付を見せる" do
+    it "見出しと、だれでも見られること、本日の日付を見せる" do
       travel_to(Time.zone.local(2027, 1, 1, 12)) { get new_study_log_path }
-      expect(page.title).to eq("今日の学習を記録する | ProgramRoutineMate")
-      expect(page.at_css("h1").text).to eq("今日の学習を記録する")
+      expect(page.title).to eq("本日の学習を記録する | ProgramRoutineMate")
+      expect(page.at_css("h1").text).to eq("本日の学習を記録する")
       expect(page.at_css("main").text).to include("投稿は、だれでも見られます。", "2027年1月1日（金）")
       expect(page.css("main [required]").map { |field| field["name"] }).to eq([ "study_log[content]", "study_log[text]" ])
       expect(page.at_css("main input[type=file]")["accept"]).to eq("image/jpeg,image/png,image/gif")
