@@ -99,6 +99,7 @@ RSpec.describe "学習カレンダー", type: :request do
       %w[2027-01-05 2027-01-06].each { |date| create(:study_log, user: user, study_genre: other, date: Date.parse(date)) }
       get calendar_path
       expect(page.text).to include("全ジャンルで3日記録しました")
+      expect(page.css("[data-date]").map { |cell| cell.text.squish }).to eq([ "4 ✓ Ruby", "5 ✓ Ruby +1", "6 ✓ SQL" ])
     end
 
     it "ジャンルを決めていない人には、ジャンルを決める画面を案内する" do

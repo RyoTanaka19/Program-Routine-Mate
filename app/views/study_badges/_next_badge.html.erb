@@ -1,2 +1,3 @@
-<%# 次のバッジまでの日数（学習バッジの画面と、投稿一覧の21日チャレンジで使う） %>
-<% if next_badge.days_left.zero? %><%= t('study_badges.next_record') %><% else %><%= t('study_badges.next_badge') %><%= t('study_badges.days_left', days: next_badge.days_left) %><% end %>
+<%# 次のスタンプ（21日はバッジ）までの日数。スタンプとバッジの画面と、投稿一覧の21日チャレンジで使う %>
+<% kind = t(next_badge.goal? ? 'study_badges.badge' : 'study_badges.stamp') %>
+<% if next_badge.days_left.zero? %><%= t('study_badges.next_record', kind: kind) %><% else %><%= t('study_badges.next_badge', kind: kind) %><%= t('study_badges.days_left', days: next_badge.days_left) %><% end %>

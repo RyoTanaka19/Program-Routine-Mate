@@ -1,16 +1,26 @@
-<div class="flex items-center justify-center min-h-screen px-6 sm:px-10 lg:px-16 bg-yellow-50">
-  <div class="text-center w-full max-w-lg bg-white rounded-lg shadow-md p-8">
-    <h2 class="text-3xl font-extrabold mb-6 text-green-700 tracking-wide">
-      <%= @study_challenge.review? ? t("study_challenges.review.title") : t("study_challenges.show.title") %>
-    </h2>
+<% page_title = @study_challenge.review? ? t("study_challenges.review.title") : t("study_challenges.show.title") %>
+<% title page_title %>
+<% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
+<div class="w-full max-w-2xl bg-white rounded-xl shadow p-5 sm:p-8">
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= page_title %></h1>
 
-    <pre class="bg-green-50 p-6 rounded-md text-left whitespace-pre-wrap text-base sm:text-lg overflow-y-auto max-h-[24rem] leading-relaxed font-mono shadow-inner border border-green-200">
-      <%= @study_challenge.question_text %>
-    </pre>
+  <%# 枠の中でスクロールさせず、問題文と選択肢を全部見せて、そのまま答えられるようにする %>
+  <div class="mt-6"><%= render "study_challenges/question", study_challenge: @study_challenge %></div>
 
-    <%= link_to answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge),
-                class: "inline-block mt-8 bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 text-white font-semibold px-8 py-3 rounded-md transition-colors" do %>
-      <%= t("study_challenges.show.answer_button") %>
-    <% end %>
-  </div>
+  <%= form_with scope: :study_answer, url: submit_answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge), local: true, class: "mt-8", data: { action: "submit->loading#show" } do |f| %>
+    <fieldset>
+      <legend class="font-bold text-gray-800"><%= t("study_challenges.show.choose") %></legend>
+      <div class="mt-3 space-y-3">
+        <% @study_challenge.choices.each do |letter, text| %>
+          <label class="flex items-start gap-3 p-4 rounded-lg border border-gray-300 cursor-pointer hover:bg-green-50 has-[:checked]:border-green-700 has-[:checked]:bg-green-50 focus-within:ring-2 focus-within:ring-green-600">
+            <%= f.radio_button :user_answer, letter, required: true, class: "w-5 h-5 mt-0.5 sm:mt-1 flex-shrink-0 accent-green-700" %>
+            <span class="min-w-0 text-base sm:text-lg text-gray-800 break-words"><strong><%= letter %>.</strong> <%= text %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <div class="mt-8 text-center">
+      <%= f.submit t("study_challenges.show.answer_button"), class: "w-full sm:w-auto h-12 px-10 bg-green-700 text-white font-bold rounded-lg cursor-pointer hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+    </div>
+  <% end %>
 </div>

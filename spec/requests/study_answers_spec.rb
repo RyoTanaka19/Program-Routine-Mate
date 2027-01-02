@@ -4,14 +4,14 @@ RSpec.describe "StudyAnswers", type: :request do
   let(:user) { create(:user) }
   let(:study_log) { create(:study_log, user: user, study_genre: create(:study_genre, user: user)) }
   let!(:study_challenge) { create(:study_challenge, study_log: study_log, user_response: "1つ目の問題\n\nA. りんご\nB. みかん\nC. ぶどう\nD. もも\n正解: A", explanation: "りんごだからです") }
-  let(:answer_path) { answer_study_log_study_challenge_study_answers_path(study_log, study_challenge) }
+  let(:answer_path) { study_challenge_path(study_challenge) }
   let(:submit_path) { submit_answer_study_log_study_challenge_study_answers_path(study_log, study_challenge) }
   let(:result_path) { result_study_log_study_challenge_study_answers_path(study_log, study_challenge) }
 
   before { sign_in user }
 
-  def score
-    Nokogiri::HTML(response.body).text.gsub(/\s+/, "")[/\d+点\/\d+点/]
+  def page
+    Nokogiri::HTML(response.body)
   end
 
   describe "回答の画面" do
@@ -25,6 +25,19 @@ RSpec.describe "StudyAnswers", type: :request do
       expect(main.css("label").map { |label| label.text.squish }).to eq([ "A. りんご", "B. みかん", "C. ぶどう", "D. もも" ])
       expect(main.text.scan("みかん").size).to eq(1)
     end
+  end
+
+  it "前の回答の画面を開いても、問題の画面へ移る" do
+    get answer_study_log_study_challenge_study_answers_path(study_log, study_challenge)
+    expect(response).to redirect_to(answer_path)
+  end
+
+  it "問題文の中のコードを、文章と分けて見せる" do
+    study_challenge.update!(user_response: "次のリンクを押すと、どうなりますか？\n<a href=\"/a\">見本</a>\n\nA. 開く\nB. 閉じる\nC. 消える\nD. 止まる\n正解: A")
+    get answer_path
+    question = Nokogiri::HTML(response.body).at_css("#question")
+    expect(question.css("p").map(&:text)).to eq([ "次のリンクを押すと、どうなりますか？" ])
+    expect(question.css("code").map(&:text)).to eq([ "<a href=\"/a\">見本</a>" ])
   end
 
   describe "回答を送る" do
@@ -66,26 +79,38 @@ RSpec.describe "StudyAnswers", type: :request do
                             correct_answer: correct_answer, explanation: "解説", **options)
     end
 
-    let!(:other_challenge) { create(:study_challenge, study_log: study_log, user_response: "2つ目の問題\n正解: B") }
-
-    it "答えていない問題は、点数に入れない" do
-      answer(study_challenge, "A", "A")
-      get result_path
-      expect(score).to eq("1点/1点")
+    def choices
+      page.css("#choices li").map { |choice| choice.text.squish }
     end
 
-    it "まちがえた問題は、点にならない" do
-      answer(study_challenge, "A", "A")
-      answer(other_challenge, "C", "B")
-      get result_path
-      expect(score).to eq("1点/2点")
-    end
-
-    it "同じ問題に何度か答えたら、いちばん新しい回答で採点する" do
-      answer(study_challenge, "A", "A", created_at: 1.day.ago)
+    it "正解と、自分の回答に印を付け、解説を見せる" do
       answer(study_challenge, "C", "A")
       get result_path
-      expect(score).to eq("0点/1点")
+      expect(page.at_css("#result").text.strip).to eq("不正解")
+      expect(choices).to eq([ "✓ 正解 A. りんご", "B. みかん", "✕ あなたの回答 C. ぶどう", "D. もも" ])
+      expect(page.at_css("#explanation").text).to include("解説")
+      expect(page.text).not_to include("正答率")
+    end
+
+    it "同じ問題に何度か答えたら、いちばん新しい回答の結果を見せる" do
+      answer(study_challenge, "C", "A", created_at: 1.day.ago)
+      answer(study_challenge, "A", "A")
+      get result_path
+      expect(page.at_css("#result").text.strip).to eq("正解")
+      expect(choices.first).to eq("✓ 正解 あなたの回答 A. りんご")
+    end
+
+    it "過去の回答を、自分の分だけ新しい順に並べる" do
+      get history_study_log_study_challenge_study_answers_path(study_log, study_challenge)
+      expect(page.text).to include("まだ回答がありません")
+
+      old = answer(study_challenge, "C", "A", created_at: 1.day.ago)
+      new = answer(study_challenge, "A", "A")
+      create(:study_answer, study_challenge: create(:study_challenge, user_response: "ほかの人の問題\n正解: A"), user: create(:user))
+      get history_study_log_study_challenge_study_answers_path(study_log, study_challenge)
+      cards = page.css("[data-answer]")
+      expect(cards.map { |card| card["data-answer"].to_i }).to eq([ new.id, old.id ])
+      expect(cards.last.text.squish).to include("不正解", "あなたの回答：C. ぶどう", "正解：A. りんご")
     end
 
     it "まだ答えていなければ、回答の画面へ移る" do

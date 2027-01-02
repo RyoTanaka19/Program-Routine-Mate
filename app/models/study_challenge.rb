@@ -17,6 +17,16 @@ class StudyChallenge < ApplicationRecord
     question_text.sub(CHOICE_LINES, "").strip
   end
 
+  # 問題文を、文章（:text）とコード（:code）に分ける
+  def question_blocks
+    question_body.split(/\n\s*\n/).flat_map do |paragraph|
+      lines = paragraph.lines
+      sentences = lines.take_while { |line| line.match?(/[。？?]\s*\z/) }
+      rest = lines.drop(sentences.size).join.chomp
+      [ [ :text, sentences.join.strip ], [ rest.match?(/[<>{}();=]/) ? :code : :text, rest ] ].reject { |_, text| text.blank? }
+    end
+  end
+
   # { "A" => "選択肢の文", … }
   def choices
     lines = question_text[CHOICE_LINES].to_s.scan(/^([A-D])[.．:：]\s*(.*)$/).to_h

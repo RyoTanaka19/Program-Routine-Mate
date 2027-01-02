@@ -1,65 +1,37 @@
-<h1 class="text-3xl font-bold mb-6 text-center text-green-700">
-  <%= t('study_answers.history.title') %>
-</h1>
+<% title t('study_answers.history.title') %>
+<div class="w-full max-w-3xl mx-auto px-4 py-10">
+  <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('study_answers.history.title') %></h1>
 
-<div class="overflow-x-auto">
-  <table class="min-w-full border border-gray-300 rounded-lg divide-y divide-gray-200">
-    <thead class="bg-green-100">
-      <tr>
-        <% headers = [
-          t('study_answers.history.headers.question_title'),
-          t('study_answers.history.headers.your_answer'),
-          t('study_answers.history.headers.correct_answer'),
-          t('study_answers.history.headers.explanation'),
-          t('study_answers.history.headers.answered_at'),
-          t('study_answers.history.headers.result'),
-          t('study_answers.history.headers.details')
-        ] %>
-        <% headers.each do |header| %>
-          <th class="px-4 py-3 text-left text-sm font-semibold text-green-800 whitespace-nowrap">
-            <%= header %>
-          </th>
-        <% end %>
-      </tr>
-    </thead>
-
-    <tbody class="bg-white divide-y divide-gray-200">
+  <% if @study_answers.any? %>
+    <ul class="mt-8 space-y-4">
       <% @study_answers.each do |answer| %>
-        <tr class="hover:bg-green-50">
-          <td class="px-4 py-3 max-w-xs whitespace-normal">
-            <%= link_to truncate(answer.study_challenge.question_text, length: 40),
-                        study_log_study_challenge_path(answer.study_challenge.study_log, answer.study_challenge),
-                        class: "text-green-600 hover:underline" %>
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap font-mono"><%= answer.user_answer %></td>
-          <td class="px-4 py-3 whitespace-nowrap font-mono"><%= answer.correct_answer %></td>
-          <td class="px-4 py-3 max-w-xs whitespace-normal text-gray-700">
-            <%= truncate(answer.explanation, length: 60) %>
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
-            <%= answer.created_at.strftime("%Y/%m/%d %H:%M") %>
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap font-semibold">
-            <% if answer.user_answer == answer.correct_answer %>
-              <span class="text-green-600"><%= t('study_answers.history.result.correct') %></span>
-            <% else %>
-              <span class="text-red-600"><%= t('study_answers.history.result.incorrect') %></span>
-            <% end %>
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap">
-            <%= link_to t('study_answers.history.details_link'),
-                        result_study_log_study_challenge_study_answers_path(answer.study_challenge.study_log, answer.study_challenge),
-                        class: "text-blue-600 hover:underline" %>
-          </td>
-        </tr>
+        <% challenge = answer.study_challenge %>
+        <% choices = challenge.choices %>
+        <li class="bg-white rounded-xl shadow p-5" data-answer="<%= answer.id %>">
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
+            <span class="px-3 py-1 rounded-full font-bold <%= answer.correct? ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>"><%= t(answer.correct? ? 'study_answers.correct' : 'study_answers.incorrect') %></span>
+            <span><%= challenge.study_log.study_genre&.display_name %></span>
+            <time datetime="<%= answer.created_at.iso8601 %>"><%= l answer.created_at, format: "%Y/%-m/%-d %H:%M" %></time>
+          </p>
+          <p class="mt-3 font-bold text-gray-800 break-words"><%= truncate(challenge.question_body.squish, length: 80) %></p>
+          <p class="mt-2 text-gray-700 break-words"><%= t('study_answers.result_page.your_answer') %>：<%= answer.user_answer %>. <%= choices[answer.user_answer] %></p>
+          <% unless answer.correct? %>
+            <p class="mt-1 text-green-700 break-words"><%= t('study_answers.result_page.correct_answer') %>：<%= answer.correct_answer %>. <%= choices[answer.correct_answer] %></p>
+          <% end %>
+          <p class="mt-3 text-right">
+            <%= link_to t('study_answers.history.details_link'), result_study_log_study_challenge_study_answers_path(challenge.study_log, challenge),
+                  class: "inline-block px-2 py-2 font-bold text-green-700 underline hover:text-green-900 rounded focus:outline-none focus:ring-2 focus:ring-green-600" %>
+          </p>
+        </li>
       <% end %>
-    </tbody>
-  </table>
-</div>
+    </ul>
+    <%= paginate @study_answers %>
+  <% else %>
+    <p class="mt-8 text-center text-gray-600"><%= t('study_answers.history.empty') %></p>
+  <% end %>
 
-<div class="text-center mt-6">
-  <%= link_to t('study_answers.history.back_to_study_logs'),
-              study_logs_path,
-              data: { action: "click->loading#show" },
-              class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded shadow transition" %>
+  <p class="mt-8 text-center">
+    <%= link_to t('study_answers.back_to_study_logs'), study_logs_path, data: { action: "click->loading#show" },
+          class: "inline-flex items-center justify-center h-12 px-6 bg-green-700 text-white font-bold rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+  </p>
 </div>

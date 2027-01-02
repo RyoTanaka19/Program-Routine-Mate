@@ -20,6 +20,11 @@ class StudyCalendar
     logs_by_date.key?(date)
   end
 
+  # その日に学習したジャンルの名前
+  def genre_names(date)
+    logs_by_date.fetch(date, []).filter_map { |log| log.study_genre&.display_name }.uniq
+  end
+
   def days_count
     logs_by_date.size
   end

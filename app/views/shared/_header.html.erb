@@ -1,49 +1,49 @@
 <!-- ヘッダー部分 -->
-<div class="flex flex-col md:flex-row items-center h-auto md:h-20 p-4 md:p-6 bg-green-600 sticky top-0 justify-between z-50">
+<div class="flex flex-col md:flex-row items-center h-auto md:h-20 px-2 py-1 md:p-6 bg-green-700 sticky top-0 justify-between z-50">
 
   <!-- 左側：トップへのリンク -->
-  <div class="flex items-center w-full md:w-auto mb-2 md:mb-0">
-    <%= link_to root_path, class: "px-4 py-2 rounded-full bg-gradient-to-r from-green-600 via-emerald-500 to-lime-400 text-white text-lg sm:text-xl font-extrabold tracking-wide shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out" do %>
+  <div class="flex items-center w-full md:w-auto mb-1 md:mb-0">
+    <%= link_to root_path, class: "px-4 py-2 rounded-full bg-gradient-to-r from-green-700 via-emerald-500 to-lime-400 text-white text-lg sm:text-xl font-extrabold tracking-wide shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out" do %>
       <span class="font-logo">ProgramRoutineMate</span>
     <% end %>
   </div>
 
-  <div class="flex flex-wrap md:flex-nowrap justify-center md:justify-end items-center gap-4 md:gap-1 lg:gap-4 w-full md:w-auto">
-    <%= 
-      [
-        { path: usage_path, icon: "usage.png", label: t('header.use_guide') },
-        { path: study_logs_path, icon: "home.png", options: { data: { action: "click->loading#show" } }, label: t('header.post_list') },
-        (current_user && { path: calendar_path, icon: "calendar.png", options: { data: { action: "click->loading#show" } }, label: t('header.calendar') }),
-        (current_user && { path: new_study_genre_path, icon: "genre_badges/ruby.svg", options: { data: { action: "click->loading#show" } }, label: t('header.genre') }),
-        (current_user && { path: new_study_log_path, icon: "study_logs.png", label: t('header.post') })
-      ].compact.map do |link|
-        link_to(link[:path], link[:options] || {}) do
-          content_tag(:div, class: "flex flex-col items-center w-16") do
-            image_tag(link[:icon], class: "rounded-full w-12 h-12 shadow hover:shadow-md") +
-            content_tag(:span, link[:label], class: "mt-1 text-xs text-white text-center")
-          end
-        end
-      end.join.html_safe
-    %>
+  <div class="flex justify-between md:justify-end items-center md:gap-1 lg:gap-4 w-full md:w-auto">
+    <% item_class = "flex-auto md:flex-none flex flex-col items-center md:w-16 rounded-lg text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white" %>
+    <% loading = { action: "click->loading#show" } %>
+    <% links = [ [ :guide, usage_path, "usage.png", t('header.use_guide'), {} ], [ :posts, study_logs_path, "home.png", t('header.post_list'), loading ] ] %>
+    <% if current_user
+         links += [ [ :calendar, calendar_path, "calendar.png", t('header.calendar'), loading ],
+                    [ :genre, new_study_genre_path, "genre_badges/ruby.svg", t('header.genre'), loading ],
+                    [ :post, new_study_log_path, "study_logs.png", t('header.post'), {} ] ]
+       end %>
+    <% links.each do |key, path, icon, label, data| %>
+      <%= link_to path, class: item_class, style: "min-width: 2.5rem", data: data, "aria-current": ("page" if header_section == key) do %>
+        <%= image_tag icon, alt: "", class: "rounded-full w-8 h-8 md:w-12 md:h-12 shadow hover:shadow-md" %>
+        <%= header_label label, header_section == key %>
+      <% end %>
+    <% end %>
 
     <!-- 通知（中身は、ベルを押したときと、新しく届いたときに取りに行く） -->
     <% if current_user %>
-    <div id="notifications" class="relative w-16" data-controller="dropdown"
+    <%# スマホでは、一覧が画面からはみ出さないように、ヘッダーの右端に合わせて出す %>
+    <div id="notifications" class="flex-auto md:flex-none md:relative md:w-16" style="min-width: 2.5rem" data-controller="dropdown"
          data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close turbo:before-cache@window->dropdown#close">
       <button id="notification-icon" type="button" class="w-full flex flex-col items-center text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              <%= 'aria-current="true"'.html_safe if header_section == :notifications %>
               aria-expanded="false" aria-controls="notification-area"
               data-dropdown-target="button" data-action="dropdown#toggle">
         <%# 文字の高さがそろうように、ほかの絵と同じ高さにする %>
-        <span class="flex items-center h-12"><span class="relative">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-10 w-10" style="color: #ffd700" fill="currentColor" aria-hidden="true">
+        <span class="flex items-center h-8 md:h-12"><span class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-7 w-7 md:h-10 md:w-10" style="color: #ffd700" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" clip-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9Zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0Z"/>
           </svg>
           <%= render "notifications/count", count: current_user.notifications.unread.count %>
         </span></span>
-        <span class="mt-1 text-xs"><%= t('header.notifications') %></span>
+        <%= header_label t('header.notifications'), header_section == :notifications %>
       </button>
       <div id="notification-area" data-dropdown-target="menu"
-           class="hidden absolute left-1/2 transform -translate-x-1/2 md:left-auto md:-right-[68px] lg:-right-20 md:translate-x-0 top-full mt-2 z-50 w-72 bg-white shadow-lg rounded-lg overflow-hidden text-sm text-gray-700 text-left">
+           class="hidden absolute right-2 md:-right-[68px] lg:-right-20 top-full mt-2 z-50 w-72 bg-white shadow-lg rounded-lg overflow-hidden text-sm text-gray-700 text-left">
         <div id="notification-list" class="max-h-96 overflow-y-auto"><p class="p-4 text-center text-gray-600"><%= t('notifications.loading') %></p></div>
         <%= link_to t('notifications.see_all'), notifications_path, class: "block p-3 border-t border-gray-200 text-center font-bold text-green-700 hover:bg-green-50 focus:outline-none focus:bg-green-50" %>
       </div>
@@ -53,29 +53,29 @@
     <% if user_signed_in? %>
       <!-- 自分のメニュー -->
       <% item = "block px-4 py-3 text-sm text-gray-700 hover:bg-green-50 focus:bg-green-50 focus:outline-none" %>
-      <div class="relative" data-controller="dropdown"
+      <div class="relative flex-auto md:flex-none" style="min-width: 2.5rem" data-controller="dropdown"
            data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close turbo:before-cache@window->dropdown#close">
-        <button type="button" class="flex flex-col items-center w-16 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        <button type="button" class="w-full md:w-16 flex flex-col items-center rounded-lg text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-expanded="false" aria-controls="user-menu"
                 data-dropdown-target="button" data-action="dropdown#toggle">
-          <span class="flex items-center h-12"><%= image_tag user_icon(current_user), alt: "", class: "w-10 h-10 rounded-full object-cover" %></span>
-          <span class="mt-1 text-xs text-white"><%= t('header.menu') %></span>
+          <span class="flex items-center h-8 md:h-12"><%= image_tag user_icon(current_user), alt: "", class: "w-7 h-7 md:w-10 md:h-10 rounded-full object-cover" %></span>
+          <%= header_label t('header.menu'), header_section == :menu %>
         </button>
         <div id="user-menu" data-dropdown-target="menu"
              class="hidden absolute right-0 top-full mt-2 w-40 py-1 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-          <%= link_to t('header.my_page'), user_path(current_user), class: item %>
-          <%= link_to t('header.study_badges'), study_badges_path, class: item %>
+          <%= link_to t('header.my_page'), user_path(current_user), class: item, "aria-current": ("page" if current_page?(user_path(current_user))) %>
+          <%= link_to t('header.study_badges'), study_badges_path, class: item, "aria-current": ("page" if current_page?(study_badges_path)) %>
           <%= link_to t('header.logout'), destroy_user_session_path, data: { turbo_method: :delete, turbo_confirm: t('header.logout_confirm') }, class: "#{item} border-t border-gray-200" %>
         </div>
       </div>
     <% else %>
       <!-- ログイン・新規登録を選ぶメニュー -->
-      <div class="relative" data-controller="dropdown"
+      <div class="relative flex-auto md:flex-none" style="min-width: 2.5rem" data-controller="dropdown"
            data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close turbo:before-cache@window->dropdown#close">
-        <button type="button" class="flex flex-col items-center w-16 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        <button type="button" class="w-full md:w-16 flex flex-col items-center rounded-lg text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-expanded="false" aria-controls="login-menu"
                 data-dropdown-target="button" data-action="dropdown#toggle">
-          <%= image_tag "login.png", alt: "", class: "w-12 h-12 p-1 object-contain" %>
+          <%= image_tag "login.png", alt: "", class: "w-8 h-8 md:w-12 md:h-12 p-1 object-contain" %>
           <span class="mt-1 text-xs text-white flex items-center whitespace-nowrap">
             <%# 新規登録の画面にいる間は「新規登録」と出す %>
             <%= controller_path == "users/registrations" ? t('header.sign_up') : t('header.login') %>

@@ -45,7 +45,7 @@ ja:
           text: '学ぶことが多すぎて、|どれも中途半端に…。|21日間、|1つのジャンルに|集中して|習慣にできます。'
         fun_with_ai:
           title: '楽しく続けたい方'
-          text: '記録をもとに、|AIが問題を出します。|バッジを集めながら、|楽しく続けられます。'
+          text: '記録をもとに、|AIが問題を出します。|スタンプを集めながら、|楽しく続けられます。'
     start:
       title: '21日間の学習を|はじめよう'
       sign_up: '新規登録'
@@ -70,7 +70,7 @@ ja:
     logout: 'ログアウト'
     logout_confirm: 'ログアウトしますか？'
     my_page: 'マイページ'
-    study_badges: '学習バッジ'
+    study_badges: 'スタンプとバッジ'
     login: 'ログイン'
     sign_up: '新規登録'
     use_guide: '使い方'
@@ -83,7 +83,7 @@ ja:
   notifications:
     title: '通知'
     empty: '通知はありません'
-    empty_hint: 'コメントやいいね、バッジが届くと、ここに表示されます。'
+    empty_hint: 'コメント・いいね・スタンプ・バッジが届くと、ここに表示されます。'
     loading: '読み込んでいます…'
     see_all: 'すべての通知を見る'
     see_posts: '投稿一覧を見る'
@@ -96,7 +96,7 @@ ja:
     messages:
       comment: '%{name}さんがあなたの学習記録「%{content}」にコメントしました！'
       like: '%{name}さんがあなたの学習記録「%{content}」にいいねしました！'
-      badge: '「%{name}」バッジを獲得しました！'
+      badge: '「%{name}」%{kind}を獲得しました！'
       in_genre: '%{genre}の%{text}'
   study_log:
     post: '投稿'
@@ -132,7 +132,7 @@ ja:
         button: '取り消す'
         label: '%{name}の選択を取り消す'
         confirm: '「%{name}」の選択を取り消しますか？'
-        keep: '%{days}日分の記録とバッジは残ります。'
+        keep: '%{days}日分の記録とスタンプは残ります。'
         back: '前に選んだ「%{name}」に戻ります。'
         resume: 'もう一度選ぶと、続きから始まります。'
       confirm: '%{from}は%{days}日目です。%{to}に変えると、1日目から始まります。変えますか？'
@@ -223,7 +223,6 @@ ja:
     form:
       new_title: '本日の学習を記録する'
       edit_title: '学習の記録を編集する'
-      public_note: '投稿は、だれでも見られます。'
       other_genre: '今のジャンルは「%{current}」です。このまま投稿すると「{genre}」の記録になります。'
       move_genre: 'このまま更新すると「%{current}」から「{genre}」の記録に変わります。'
       ai_hint: 'くわしく書くほど、自分に合った問題になります。'
@@ -257,7 +256,7 @@ ja:
       search_error: '検索中にエラーが発生しました。'
     notices:
       created: '学習記録が作成されました！'
-      earned_badge: '%{days}日のバッジを獲得しました！'
+      earned_badge: '%{days}日の%{kind}を獲得しました！'
       updated: '学習記録の変更をしました。'
       destroyed: '学習記録の削除をしました。'
     meta:
@@ -282,23 +281,14 @@ ja:
     write_today: '本日の記録を書く'
 
   study_answers:
+    correct: '正解'
+    incorrect: '不正解'
+    back_to_study_logs: '投稿一覧へ'
     result_page:
-      title: 'AIによる採点結果'
-      correct: '✅ 正解です！'
-      incorrect: '❌ 不正解です...'
-      score_title: '今回の得点'
-      points: '点'
-      correct_rate: '正答率'
-      question: '問題'
+      title: '採点結果'
+      correct_answer: '正解'
       your_answer: 'あなたの回答'
       explanation: '解説'
-      back_to_study_logs: '学習記録一覧へ'
-      history_link: '過去の回答一覧'
-
-    answer_page:
-      title: '問題に回答してください'
-      select_prompt: 'あなたの回答を選んでください'
-      submit_button: '回答を送信'
 
     explanation_missing: '解説の取得に失敗しました。'
     answer_not_found: '回答が見つかりません。'
@@ -306,25 +296,15 @@ ja:
 
     history:
       title: '過去の回答一覧'
-      headers:
-        question_title: '問題タイトル'
-        your_answer: 'あなたの回答'
-        correct_answer: '正解'
-        explanation: '解説'
-        answered_at: '回答日時'
-        result: '結果'
-        details: '詳細'
-      result:
-        correct: '正解'
-        incorrect: '不正解'
+      empty: 'まだ回答がありません。'
       details_link: '結果を見る'
-      back_to_study_logs: '学習記録一覧へ'
 
   study_challenges:
     show:
       title: '問題'
-      answer_button: '問題を回答する'
-    prompt: 'この学習内容に基づいて、問題に挑戦してみませんか？'
+      choose: '答えを1つ選んでください'
+      answer_button: '回答する'
+    prompt: 'この学習内容に基づいて、|問題に挑戦してみませんか？'
     accept: 'はい、挑戦する'
     decline: '本日はここまで'
     create:
@@ -333,7 +313,7 @@ ja:
       already_made: 'この記録の問題は、もう作られています。'
       limit: 'AIの問題を作れるのは、1日%{count}回までです。また明日挑戦してください。'
     questions_left: '本日は、あと%{count}回挑戦できます'
-    no_questions_left: '本日のAIの問題は、すべて挑戦しました。また明日挑戦してください。'
+    no_questions_left: '本日のAIの問題は、|すべて挑戦しました。|また明日挑戦してください。'
     review:
       title: '復習の問題'
       remember: '%{days}日前に学んだ「%{content}」、'
@@ -342,8 +322,11 @@ ja:
       not_now: 'この記録の復習は、今はできません。'
 
   study_badges:
-    title: '学習バッジ'
-    lead: '記録した日数に応じて、ジャンルごとにバッジがもらえます。休んでも日数は減りません。'
+    title: 'スタンプとバッジ'
+    lead: '記録した日数に応じてスタンプがたまり、|21日達成するとバッジがもらえます。|休んでも日数は減りません。'
+    stamp: 'スタンプ'
+    badge: 'バッジ'
+    stamped: '達成'
     names:
       first_study_log: 'はじめの一歩'
       two_days: '2日達成'
@@ -353,11 +336,11 @@ ja:
       fourteen_days: '14日達成'
       twenty_one_days: '21日達成'
     description: '1つのジャンルで、%{days}日分の学習記録を投稿した人がもらえるバッジ'
-    next_badge: '次のバッジまで、'
+    next_badge: '次の%{kind}まで、'
     days_left: 'あと%{days}日'
-    next_record: '次の記録で、新しいバッジがもらえます。'
+    next_record: '次の記録で、新しい%{kind}がもらえます。'
     next_record_short: '次の記録でもらえます'
-    completed: 'おめでとうございます！すべてのバッジがそろいました。'
+    completed: 'おめでとうございます！スタンプもバッジもそろいました。'
     day: '%{days}日目'
     done_today: '本日の記録ができました。また明日も書きましょう。'
     next_genre: '次のジャンルを決める'
@@ -445,7 +428,7 @@ ja:
       google_hint: 'Googleで登録した方へ：パスワードをまだ決めていない場合は、下のリンクからメールを送り、パスワードを決めてください。'
       send_password_mail: 'パスワード設定'
       achieved_genres: '21日達成したジャンル'
-      posts: '%{name}さんの投稿'
+      posts: '%{name}さんの|投稿'
       no_posts: 'まだ投稿がありません。'
       write_today: '本日の記録を書く'
       choose_genre: 'ジャンルを決める'
@@ -461,7 +444,7 @@ ja:
     items:
       - '登録した情報（メールアドレス、ユーザー名、画像など）'
       - '学習記録、ジャンル'
-      - 'バッジ、コメント、いいね、AIの問題と回答'
+      - 'スタンプとバッジ、コメント、いいね、AIの問題と回答'
       - '自分の投稿に付いた、ほかの人のコメントといいね'
     irreversible: '削除したものは、元に戻せません。'
     agree: 'すべて削除され、元に戻せないことを確認しました'

@@ -41,7 +41,7 @@ class Notification < ApplicationRecord
 
   def message
     if badge?
-      text = I18n.t("notifications.messages.badge", name: source.study_badge.name)
+      text = I18n.t("notifications.messages.badge", name: source.study_badge.name, kind: source.study_badge.kind)
       return source.study_genre ? I18n.t("notifications.messages.in_genre", genre: source.study_genre.display_name, text: text) : text
     end
 

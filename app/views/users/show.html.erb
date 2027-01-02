@@ -4,8 +4,8 @@
 <% genre = @user.current_genre %>
 <% form_user = @form_user || @user # 保存できなかったときは、入力した内容を残す %>
 
-<div class="w-full flex flex-col md:flex-row justify-center items-start gap-6 max-w-6xl mx-auto px-4 py-8">
-  <section class="w-full md:flex-1 bg-white p-6 sm:p-8 rounded-xl shadow" data-controller="profile-edit"
+<div class="w-full grid grid-cols-1 md:grid-cols-2 items-start gap-6 max-w-6xl mx-auto px-4 py-8">
+  <section class="bg-white p-6 sm:p-8 rounded-xl shadow" data-controller="profile-edit"
            data-action="click->profile-edit#open:capture turbo:before-frame-render->profile-edit#remember turbo:frame-load->profile-edit#opened">
     <h1 class="text-2xl sm:text-3xl font-bold text-center text-green-700"><%= t('users.profile.title') %></h1>
 
@@ -56,7 +56,7 @@
     <% end %>
   </section>
 
-  <div class="w-full md:flex-1 space-y-6">
+  <div class="space-y-6">
     <% achieved_genres = StudyBadgeService.achieved_genres(@user) %>
     <% if achieved_genres.any? %>
       <section id="achieved_genres" class="bg-white p-6 sm:p-8 rounded-xl shadow">
@@ -73,12 +73,12 @@
     <% end %>
 
     <section class="bg-white p-6 sm:p-8 rounded-xl shadow">
-      <h2 class="text-xl sm:text-2xl font-bold text-center text-green-700 break-words"><%= t('users.profile.posts', name: @user.name) %></h2>
+      <h2 class="text-xl sm:text-2xl font-bold text-center text-green-700 break-words"><%= phrases(t('users.profile.posts', name: @user.name)) %></h2>
 
       <% if @study_logs.total_count.positive? %>
         <%# ページを変えても、左で編集している内容が消えないように、一覧だけを入れ替える %>
         <%= turbo_frame_tag "profile_posts", class: "block", autoscroll: true, data: { autoscroll_block: "start", turbo_action: "advance" } do %>
-          <ul class="mt-6 space-y-3 scroll-mt-64 md:scroll-mt-28">
+          <ul class="mt-6 space-y-3 scroll-mt-32 md:scroll-mt-28">
             <%= render partial: "study_logs/row", collection: @study_logs, as: :study_log, locals: { show_genre: true } %>
           </ul>
           <%# 保存できずに出し直した画面でも、入力した内容がリンクに入らないようにする %>

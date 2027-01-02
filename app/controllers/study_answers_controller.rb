@@ -2,21 +2,20 @@ class StudyAnswersController < ApplicationController
   before_action :authenticate_user!
   before_action :set_study_challenge_and_log
 
+  # 前にあった回答の画面。今は、問題の画面でそのまま答える
   def answer
-    @study_answer = @study_challenge.study_answers.new
+    redirect_to study_challenge_path(@study_challenge)
   end
 
   def submit_answer
     user_answer = study_answer_params[:user_answer]
 
     unless StudyAnswer::CHOICES.include?(user_answer)
-      return redirect_to(answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge),
-                         alert: t("study_answers.choose_answer"))
+      return redirect_to(study_challenge_path(@study_challenge), alert: t("study_answers.choose_answer"))
     end
 
     if @study_challenge.correct_answer.blank?
-      redirect_to answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge),
-                  alert: t("study_answers.explanation_missing")
+      redirect_to study_challenge_path(@study_challenge), alert: t("study_answers.explanation_missing")
       return
     end
 
@@ -31,38 +30,19 @@ class StudyAnswersController < ApplicationController
       redirect_to result_study_log_study_challenge_study_answers_path(@study_log, @study_challenge)
     else
       Rails.logger.error("StudyAnswer Save Failed: #{@study_answer.errors.full_messages.join(', ')}")
-      flash.now[:alert] = @study_answer.errors.full_messages.join("、")
-      render :answer, status: :unprocessable_content
+      redirect_to study_challenge_path(@study_challenge), alert: @study_answer.errors.full_messages.join("、")
     end
   end
 
+  # 何度か答えたときは、いちばん新しい回答の結果を見せる
   def result
-    all_challenges = @study_log.study_challenges.includes(:study_answers)
-    answers_by_challenge = StudyAnswer
-                             .where(user: current_user, study_challenge: all_challenges.ids)
-                             .order(created_at: :desc)
-                             .group_by(&:study_challenge_id)
-
-    @study_answer = answers_by_challenge[@study_challenge.id]&.first
-
-    unless @study_answer
-      redirect_to answer_study_log_study_challenge_study_answers_path(@study_log, @study_challenge),
-                  alert: t("study_answers.answer_not_found")
-      return
-    end
-
-    @user_answer = @study_answer.user_answer
-    @correct_answer = @study_answer.correct_answer
-    @explanation = @study_answer.explanation
-
-    # 答えた問題だけを、いちばん新しい回答で採点する
-    latest_answers = answers_by_challenge.values.map(&:first)
-    @score = latest_answers.count { |answer| answer.user_answer == answer.correct_answer }
-    @total = latest_answers.size
+    @study_answer = current_user.study_answers.where(study_challenge: @study_challenge).order(created_at: :desc, id: :desc).first
+    redirect_to study_challenge_path(@study_challenge), alert: t("study_answers.answer_not_found") unless @study_answer
   end
 
   def history
-    @study_answers = current_user.study_answers.includes(:study_challenge).order(created_at: :desc)
+    @study_answers = current_user.study_answers.includes(study_challenge: { study_log: :study_genre })
+                                 .order(created_at: :desc, id: :desc).page(params[:page]).per(10)
   end
 
   private

@@ -39,7 +39,7 @@ RSpec.describe StudyBadgeService do
   it "同じ日に何度記録しても、バッジも通知も増えない" do
     3.times { record(Date.new(2027, 1, 1)) }
     expect(user.study_badges.count).to eq(1)
-    expect(user.notifications.map(&:message)).to eq([ "Rubyの「はじめの一歩」バッジを獲得しました！" ])
+    expect(user.notifications.map(&:message)).to eq([ "Rubyの「はじめの一歩」スタンプを獲得しました！" ])
   end
 
   it "ほかの人と同じバッジを使い回す" do

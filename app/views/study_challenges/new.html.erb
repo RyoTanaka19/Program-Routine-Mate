@@ -1,24 +1,17 @@
-<div class="flex justify-center px-4 min-h-[600px]">
-  <div class="text-center max-w-md w-full mt-12">
-    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-green-700">
-      <%= @questions_left.zero? ? t("study_challenges.no_questions_left") : t("study_challenges.prompt") %>
-    </h2>
+<% content_for :main_class, "flex items-center justify-center px-4 py-10" %>
+<% button = "inline-flex items-center justify-center h-12 px-6 font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600" %>
+<% none_left = @questions_left.zero? %>
+<div class="w-full max-w-xl bg-white rounded-xl shadow p-6 sm:p-10 text-center">
+  <h1 class="text-xl sm:text-2xl font-bold text-green-700"><%= phrases(t(none_left ? "study_challenges.no_questions_left" : "study_challenges.prompt")) %></h1>
 
-    <% if @questions_left.zero? %>
-      <%= link_to t("study_answers.result_page.back_to_study_logs"), study_logs_path, class: "inline-block bg-green-700 hover:bg-green-800 text-white px-6 py-3 rounded text-base sm:text-lg" %>
-    <% else %>
-    <p class="mb-6 text-sm text-gray-600"><%= t("study_challenges.questions_left", count: @questions_left) %></p>
+  <% if none_left %>
+    <%= link_to t("study_answers.back_to_study_logs"), study_logs_path, class: "#{button} mt-6 bg-green-700 text-white hover:bg-green-800" %>
+  <% else %>
+    <p class="mt-4 text-sm text-gray-600"><%= t("study_challenges.questions_left", count: @questions_left) %></p>
 
-    <%= form_with url: study_log_study_challenges_path(@study_log), method: :post, local: true do %>
-      <div class="flex flex-col sm:flex-row justify-center gap-4">
-        <%= submit_tag t("study_challenges.accept"), 
-                      data: { action: "click->loading#show" }, 
-                      class: "bg-green-500 text-white px-6 py-3 rounded text-base sm:text-lg" %>
-        <%= link_to t("study_challenges.decline"), 
-                    study_logs_path, 
-                    class: "bg-gray-200 text-gray-700 hover:bg-gray-300 px-6 py-3 rounded text-base sm:text-lg" %>
-      </div>
+    <%= form_with url: study_log_study_challenges_path(@study_log), method: :post, local: true, class: "mt-6 flex flex-col sm:flex-row justify-center gap-4" do %>
+      <%= submit_tag t("study_challenges.accept"), data: { action: "click->loading#show" }, class: "#{button} bg-green-700 text-white hover:bg-green-800 cursor-pointer" %>
+      <%= link_to t("study_challenges.decline"), study_logs_path, class: "#{button} border border-gray-400 bg-white text-gray-700 hover:bg-gray-100" %>
     <% end %>
-    <% end %>
-  </div>
+  <% end %>
 </div>
