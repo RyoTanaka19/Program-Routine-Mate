@@ -70,4 +70,35 @@ RSpec.describe "学習バッジ", type: :request do
     expect(past.css("[data-earned='true']").size).to eq(5)
     expect(user.notifications.newest.first.message).to eq("Rubyの「はじめの一歩」バッジを獲得しました！")
   end
+
+  it "21日達成のバッジは、ジャンルの絵で見せ、絵のない前のジャンルは名前を出す" do
+    genre = create(:study_genre, user: user, name: "Ruby")
+    get study_badges_path
+    badge = page.at_css("[data-badge='21']")
+    expect(badge.at_css("[data-genre-mark] img")["src"]).to include("genre_badges/ruby")
+    expect(badge.text.squish).to include("Ruby 21日達成", "あと21日")
+    expect(page.at_css("[data-badge='14'] [data-genre-mark]")).to be_nil
+
+    genre.update_column(:name, StudyGenre::RETIRED_GENRES["Go"])
+    get study_badges_path
+    expect(page.at_css("[data-badge='21'] [data-genre-mark]").text.strip).to eq("Go")
+  end
+
+  it "どのジャンルにも、絵を用意している" do
+    expect(GenreBadge::IMAGES.keys).to match_array(StudyGenre::GENRES.keys)
+    GenreBadge::IMAGES.each_value { |name| expect(Rails.root.join("app/assets/images/genre_badges/#{name}.svg")).to exist }
+  end
+
+  it "マイページには、21日達成したジャンルだけを並べ、ほかの人も見られる" do
+    ruby = create(:study_genre, user: user, name: "Ruby", created_at: 2.months.ago)
+    20.times { |i| create(:study_log, user: user, study_genre: ruby, date: 30.days.ago.to_date + i) }
+    get user_path(user)
+    expect(page.at_css("#achieved_genres")).to be_nil
+
+    create(:study_log, user: user, study_genre: ruby, date: Time.zone.today)
+    create(:study_genre, user: user, name: "Java")
+    sign_in create(:user)
+    get user_path(user)
+    expect(page.css("#achieved_genres li").map { |li| li.text.strip }).to eq([ "Ruby" ])
+  end
 end

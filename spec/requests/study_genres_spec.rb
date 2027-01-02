@@ -239,4 +239,21 @@ RSpec.describe "StudyGenres", type: :request do
       expect(flash[:alert]).to eq("指定されたジャンルは見つかりません。")
     end
   end
+
+  StudyGenre::RETIRED_GENRES.each do |label, name|
+    it "選べなくしたジャンル（#{label}）は新しく決められないが、前の記録は見られる" do
+      owner = create(:user)
+      sign_in owner
+      expect { post study_genres_path, params: { study_genre: { name: name } } }.not_to change(StudyGenre, :count)
+
+      old = build(:study_genre, user: owner, name: name).tap { |genre| genre.save!(validate: false) }
+      create(:study_log, user: owner, study_genre: old)
+      expect(old.display_name).to eq(label)
+      [ study_genre_path(old), study_genres_path, study_badges_path, study_logs_path, user_path(owner) ].each do |path|
+        get path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(label)
+      end
+    end
+  end
 end
