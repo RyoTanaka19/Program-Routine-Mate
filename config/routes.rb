@@ -14,8 +14,9 @@ resources :users, only: [ :show ] do
   end
 
   collection do
-    get "companions"
-    get "ranking", to: redirect("/users/companions") # 前の投稿日数ランキングの場所
+    # 前の「今週学習した人」とランキングの場所
+    get "companions", to: redirect("/study_logs")
+    get "ranking", to: redirect("/study_logs")
   end
 end
 
