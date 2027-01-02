@@ -9,10 +9,11 @@ RSpec.describe "いいね", type: :request do
     expect(response).to redirect_to(new_user_session_path)
   end
 
-  it "いいねすると、通知を予約する。同じ投稿に2回はできない" do
+  it "いいねすると、通知が届く。同じ投稿に2回はできない" do
     sign_in user
+    study_log # 投稿したときのスタンプの通知は、数えない
     expect { 2.times { post study_log_study_like_path(study_log) } }.to change(study_log.study_likes, :count).by(1)
-    expect(NotificationJob).to have_been_enqueued.with(StudyLike.last.notification.id).once
+      .and have_broadcasted_to("notification_channel_#{study_log.user_id}").once
   end
 
   it "取り消せるのは、自分のいいねだけ" do

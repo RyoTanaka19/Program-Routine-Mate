@@ -16,12 +16,6 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Bundle and process CSS [https://github.com/rails/cssbundling-rails]
 gem "cssbundling-rails"
-# Use Redis adapter to run Action Cable in production
-# gem "redis", ">= 4.0.1"
-
-# Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
-# gem "kredis"
-
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 
@@ -75,8 +69,6 @@ gem "omniauth-rails_csrf_protection"
 # メールの送信
 gem "resend"
 
-gem "redis", "~> 6.1"
-
 # AIの問題を作る（Claude）
 gem "anthropic"
 gem "ransack"
@@ -86,7 +78,6 @@ gem "dotenv-rails"
 gem "mini_magick"
 gem "omniauth"
 gem "omniauth-google-oauth2"
-gem "sidekiq"
 gem "rspec-rails"
 gem "simplecov", require: false
 gem "factory_bot_rails"

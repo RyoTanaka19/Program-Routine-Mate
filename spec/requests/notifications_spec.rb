@@ -177,7 +177,7 @@ RSpec.describe "通知", type: :request do
   end
 
   it "すぐに届ける仕組みが止まっていても、コメントと通知は残る" do
-    allow(NotificationJob).to receive(:perform_later).and_raise("Redisにつながらない")
+    allow(ActionCable.server).to receive(:broadcast).and_raise("つながらない")
     expect { comment }.to change(StudyComment, :count).by(1).and change(Notification, :count).by(1)
   end
 end

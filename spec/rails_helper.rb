@@ -77,7 +77,4 @@ RSpec.configure do |config|
   # テストでは、メールの宛先を外へ調べに行かない
   config.before { allow(MailDomain).to receive(:accepts_mail?).and_return(true) }
   config.include Devise::Test::IntegrationHelpers, type: :request
-
-  # 前のテストで予約した処理を残さない
-  config.before { ActiveJob::Base.queue_adapter.enqueued_jobs.clear }
 end

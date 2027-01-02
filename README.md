@@ -126,7 +126,7 @@ GitHubと連携し、このWebアプリからリポジトリを作成できる�
 | 開発環境       | Docker                                                                   |
 | インフラ       | Render / Amazon S3                                                       |
 | 認証           | Devise / Google 認証                                                     |
-| 非同期処理     | ActionCable / Redis / Sidekiq/                                            |
+| リアルタイム通信 | ActionCable |
 | ライブラリ     | Cal-Heatmap.js / Chart.js / FullCalendar.js / Aos.js                           |
 | API            | OpenAI API / Wikipedia REST API / Google Sheets API / Resend             |
 | VCS            | GitHub                                                                   |

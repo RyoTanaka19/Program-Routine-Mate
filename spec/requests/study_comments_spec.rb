@@ -17,11 +17,11 @@ RSpec.describe "コメント", type: :request do
   context "ログインしているとき" do
     before { sign_in user }
 
-    it "コメントすると、投稿した人への通知を予約する" do
+    it "コメントすると、投稿した人への通知が、その人の画面に届く" do
       expect { comment("すごい") }.to change(study_log.study_comments, :count).by(1)
+        .and have_broadcasted_to("notification_channel_#{study_log.user_id}").once
       expect(response).to redirect_to(study_log_path(study_log))
       expect(StudyComment.last).to have_attributes(user: user, text: "すごい")
-      expect(NotificationJob).to have_been_enqueued.with(StudyComment.last.notification.id)
     end
 
     it "自分の投稿へのコメントは、通知しない" do
